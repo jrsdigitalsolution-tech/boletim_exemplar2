@@ -1,0 +1,70 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { accessiblePrimary, contrastRatio } from './index';
+
+const css = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8');
+const token = (name: string) => {
+  const m = css.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`));
+  if (!m) throw new Error(`token ${name} ausente`);
+  return m[1]!;
+};
+
+describe('contraste dos tokens (WCAG 2.2)', () => {
+  const white = '#ffffff';
+  const bg = token('bg');
+
+  it.each(['green-800', 'green-900', 'green-600', 'ink-900', 'ink-700', 'ink-500'])('%s ≥ 4,5:1 sobre branco e fundo', (t) => {
+    expect(contrastRatio(token(t), white)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(token(t), bg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('borda de controles ≥ 3:1 (1.4.11)', () => {
+    expect(contrastRatio(token('line-400'), white)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('primária sobre verde suave ≥ 4,5:1 (chips e seleção)', () => {
+    expect(contrastRatio(token('green-800'), token('green-100'))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each([
+    ['success', 'success-soft'],
+    ['warning', 'warning-soft'],
+    ['danger', 'danger-soft'],
+    ['info', 'info-soft'],
+  ])('status %s sobre %s ≥ 4,5:1', (fg, bgSoft) => {
+    const get = (n: string) => css.match(new RegExp(`--color-${n}:\\s*(#[0-9a-f]{6})`))![1]!;
+    expect(contrastRatio(get(fg), get(bgSoft))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('verde do livro e limão da logo reprovam para texto — uso apenas decorativo', () => {
+    expect(contrastRatio(token('green-400'), white)).toBeLessThan(3);
+    expect(contrastRatio(token('lime'), white)).toBeLessThan(3);
+  });
+
+  it('azul do monograma ≥ 4,5:1 sobre branco, fundo e azul suave', () => {
+    expect(contrastRatio(token('blue-700'), white)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(token('blue-700'), bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(token('blue-700'), token('blue-100'))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('texto branco sobre as cores do gradiente institucional ≥ 4,5:1', () => {
+    for (const c of ['#035219', '#066b1f', '#0d3de1']) expect(contrastRatio('#ffffff', c)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('textos (inclusive o sutil) ≥ 4,5:1 sobre o tom mais escuro de cada fundo tingido de card', () => {
+    const tints = [...css.matchAll(/--tint-\w+: linear-gradient\([^)]*?(#[0-9a-f]{6}) 100%\)/g)].map((m) => m[1]!);
+    expect(tints).toHaveLength(5);
+    for (const t of tints) for (const ink of ['ink-900', 'ink-700', 'ink-500', 'green-800']) expect(contrastRatio(token(ink), t), `${ink} sobre ${t}`).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('série do gráfico na cor da marca ≥ 3:1 sobre branco (1.4.11)', () => {
+    const series = css.match(/--color-chart-series:\s*(#[0-9a-f]{6})/)![1]!;
+    expect(contrastRatio(series, white)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('tema institucional sempre resulta em primária acessível', () => {
+    for (const c of ['#ffcc00', '#6da88a', '#00aaff', '#ff6b6b', '#245c45']) {
+      expect(contrastRatio(accessiblePrimary(c), white)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});

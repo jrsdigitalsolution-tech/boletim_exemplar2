@@ -1,0 +1,101 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font: 600 0.9375rem/1 var(--font-text);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard),
+    transform var(--motion-instant) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard);
+}
+.button > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.button { max-width: 100%; }
+.button[data-pressed] {
+  transform: scale(0.97);
+}
+.button[data-focus-visible],
+.button:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.button[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.button[data-pending] {
+  cursor: progress;
+}
+
+.sm { min-height: 36px; padding: 0 var(--space-3); font-size: 0.875rem; }
+.md { min-height: 44px; padding: 0 var(--space-4); }
+.lg { min-height: 52px; padding: 0 var(--space-6); font-size: 1rem; }
+
+.primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-1);
+}
+.primary[data-hovered]:not([data-disabled]),
+.primary:hover {
+  background: var(--color-primary-hover);
+  box-shadow: var(--shadow-2);
+}
+.secondary {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border-color: var(--color-border);
+}
+.secondary[data-hovered]:not([data-disabled]),
+.secondary:hover {
+  background: var(--color-accent-soft);
+}
+.ghost {
+  background: transparent;
+  color: var(--color-text);
+}
+.ghost[data-hovered]:not([data-disabled]),
+.ghost:hover {
+  background: var(--color-surface-muted);
+}
+.danger {
+  background: var(--color-surface);
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+.danger[data-hovered]:not([data-disabled]),
+.danger:hover {
+  background: var(--color-danger-soft);
+}
+
+.icon { padding: 0; aspect-ratio: 1; }
+.icon.sm { width: 36px; }
+.icon.md { width: 44px; }
+
+/* Celular: botão com rótulo recolhido vira botão de ícone circular (nome acessível preservado). */
+@media (max-width: 767px) {
+  .collapsible { padding: 0; aspect-ratio: 1; border-radius: var(--radius-full); }
+  .collapsible.sm { width: 36px; }
+  .collapsible.md { width: 40px; min-height: 40px; }
+  .collapsible :global(.collapse-label) { display: none; }
+}
+
+.spin { animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .spin { animation-duration: 2.4s; }
+}

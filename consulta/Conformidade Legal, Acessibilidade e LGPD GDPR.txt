@@ -1,0 +1,33 @@
+Conformidade Legal, Acessibilidade e LGPD/GDPR
+Contexto Principal: Adequar a aplicação aos requisitos jurídicos de privacidade de dados, transparência comercial, acessibilidade e prevenção contra práticas enganosas (dark patterns)
+
+Atue como um consultor especialista em conformidade legal (LGPD/GDPR), UX ética e acessibilidade web. Revise a aplicação para atender aos seguintes requisitos:
+
+1. Privacidade e Proteção de Dados:
+   - Adicionar Política de Privacidade e Termos de Uso claros.
+   - Exibir banner de gestão de consentimento de cookies e bloquear rastreadores/pixels até a autorização explícita do usuário.
+   - Adicionar caixa de seleção (checkbox) dedicada para o aceite dos termos no cadastro.
+   - Separar o aceite de termos jurídicos da opção de receber e-mails de marketing.
+   - Registrar e armazenar os logs auditáveis de aceite dos termos pelos usuários.
+   - Permitir aos usuários solicitar download/acesso e a exclusão definitiva dos seus dados armazenados.
+   - Estabelecer prazos claros de retenção de dados e praticar minimização da coleta.
+   - Publicar lista transparente de suboperadores/provedores de dados utilizados.
+   - Bloquear o uso não autorizado de dados dos usuários para treinamento de modelos de IA.
+   - Obter consentimento explícito dos responsáveis legais para coleta de dados de crianças/menores.
+
+2. Transparência Comercial e Prevenção contra Dark Patterns:
+   - Permitir cancelamento fácil de assinaturas e descadastro de e-mails de marketing com 1 clique.
+   - Informar de forma visível sobre renovações automáticas antes da cobrança.
+   - Adicionar Política de Reembolso clara e transparente.
+   - Remover elementos enganosos (dark patterns), como contagens regressivas falsas, depoimentos inventados ou afirmações de marketing sem comprovação.
+   - Remover taxas ou custos escondidos na etapa de checkout.
+   - Remover declarações falsas de certificação/conformidade (ex: alegar conformidade SOC 2 sem auditoria).
+   - Estabelecer métricas realistas de SLA/disponibilidade do serviço.
+   - Exibir dados de contato, endereço e identificadores legais da empresa de forma acessível.
+
+3. Acessibilidade e Transparência Visual:
+   - Garantir contraste adequado de cores em todos os textos e componentes da interface.
+   - Incluir descrições em texto alternativo (alt text) para todas as imagens.
+   - Garantir suporte completo à navegação por teclado.
+   - Identificar de forma visível quando um conteúdo ou imagem for gerado por inteligência artificial.
+   - Respeitar marcas registradas e licenças de código aberto, fontes e imagens de terceiros.

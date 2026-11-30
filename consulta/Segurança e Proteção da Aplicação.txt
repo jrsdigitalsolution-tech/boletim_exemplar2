@@ -1,0 +1,36 @@
+Segurança e Proteção da Aplicação
+Contexto Principal: Realizar uma auditoria e implementação completa de segurança em uma aplicação web/mobile para proteger contra invasões, vazamento de chaves e vulnerabilidades.
+
+Atue como um especialista em cibersegurança e segurança web. Analise e aplique as seguintes diretrizes de segurança no meu projeto:
+
+1. Autenticação e Sessão:
+   - Configure autenticação adequada com hash seguro de senhas (ex: Argon2id).
+   - Restringir rotas administrativas com validação de permissão no servidor.
+   - Proteger cookies de sessão com as flags Secure, HttpOnly e SameSite.
+   - Garantir que links de redefinição de senha expirem e não sejam reutilizáveis.
+
+2. Proteção de Dados e Infraestrutura:
+   - Esconder chaves de API no servidor/cofre de segredos (nunca expor no cliente).
+   - Exigir conexões HTTPS em todo o tráfego.
+   - Garantir que as variáveis de ambiente sensíveis nunca sejam enviadas ao navegador.
+   - Desativar o modo de depuração (debug) em ambiente de produção.
+   - Verificar e bloquear o acesso público a arquivos expostos (.env, dumps de banco, .git).
+   - Escanear o histórico do Git em busca de segredos vazados e revogar chaves comprometidas.
+
+3. Proteção contra Ataques e Injeções:
+   - Usar consultas parametrizadas/prepared statements para mitigar SQL Injection.
+   - Implementar proteção contra XSS (codificação de dados na saída).
+   - Adicionar proteção contra CSRF em formulários e requisições de alteração de dados.
+   - Configurar limites de requisições (rate limiting) contra ataques de força bruta e DoS.
+   - Restringir as políticas de CORS para origens autorizadas.
+   - Adicionar cabeçalhos de segurança (Content-Security-Policy, HSTS, X-Frame-Options).
+
+4. Validações e Regras de Negócio:
+   - Validar todas as entradas e formulários no lado do servidor.
+   - Validar no servidor o preço e o cálculo de pagamentos antes da confirmação do pedido.
+   - Restringir tipos Mime e tamanho máximo de arquivos enviados por upload.
+
+5. Monitoramento e Manutenção:
+   - Registrar e monitorar atividades suspeitas (ex: múltiplas falhas de login).
+   - Atualizar dependências com vulnerabilidades conhecidas e remover pacotes não utilizados.
+   - Gerar um relatório final detalhando falhas encontradas, itens corrigidos e pendências.

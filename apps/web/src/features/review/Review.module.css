@@ -1,0 +1,42 @@
+.list { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; }
+.item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); padding: var(--space-4); }
+.info { flex: 1 1 220px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.name { display: inline-flex; align-items: center; min-height: var(--tap-min); color: var(--color-text); font: 600 1rem/1.3 var(--font-text); text-decoration: none; }
+.name:hover { color: var(--color-primary); text-decoration: underline; }
+.meta { font: var(--text-caption); color: var(--color-text-muted); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.warn { font: var(--text-body); }
+.item > :nth-child(3) { flex: none; }
+.section { display: none; }
+
+/* ---------- Celular: lista agrupada nativa (linhas compactas, ações em botões redondos de ícone) ---------- */
+@media (max-width: 767px) {
+  .section {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 var(--space-2) var(--space-2);
+    font: 600 0.75rem/1.2 var(--font-text);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .section span { padding: 1px 8px; border-radius: var(--radius-full); background: var(--color-accent-soft); color: var(--color-primary); letter-spacing: 0; }
+  .list { gap: 0; overflow: hidden; border: 1px solid var(--color-divider); border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-1); }
+  .list > li + li { border-top: 1px solid var(--color-divider); }
+  .item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    flex-wrap: nowrap;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .info { gap: 0; }
+  .name { min-height: 28px; font-size: 0.9375rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; line-height: 28px; }
+  .meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .actions { flex-wrap: nowrap; gap: var(--space-2); }
+}

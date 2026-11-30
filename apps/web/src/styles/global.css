@@ -1,0 +1,140 @@
+@import '@semear/tokens/tokens.css';
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+/* Barras de rolagem invisíveis em todo o app (decisão do proprietário). A rolagem continua por toque,
+   roda do mouse, trackpad e teclado; áreas roláveis seguem focáveis (WCAG 2.1.1). */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--topbar-height) + var(--space-4));
+}
+body {
+  margin: 0;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 100dvh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: var(--text-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+/*
+ * Papel de parede "Semear": doodles escolares originais (traço verde), bem suaves, em camada fixa
+ * atrás de todo o conteúdo — o conteúdo rola por cima, como um papel de parede de app de mensagens.
+ * Cartões e superfícies continuam sólidos; só o fundo ganha textura.
+ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-size: var(--wallpaper-size);
+  background-repeat: repeat;
+  opacity: 0;
+  transition: opacity 600ms var(--ease-enter);
+}
+/*
+ * A imagem só é associada na revelação (main.tsx, após a primeira tela): antes disso a camada não baixa nem
+ * rasteriza nada — medido: associá-la desde o início somava ~1,3 s ao LCP com CPU 4× mais lenta.
+ */
+:root[data-wallpaper] body::before { background-image: url('./doodles.svg'); }
+:root[data-wallpaper-shown] body::before { opacity: var(--wallpaper-opacity); }
+@media (prefers-reduced-motion: reduce) {
+  body::before { transition: none; }
+}
+@media print {
+  body::before { display: none; }
+}
+h1, h2, h3, h4, p { margin: 0; }
+/* Nomes longos nunca estouram o layout. */
+h1, h2, h3, h4, p, dd, strong { overflow-wrap: break-word; }
+h1 { font: var(--text-h1); }
+h2 { font: var(--text-h2); }
+h3 { font: var(--text-h3); }
+a { color: var(--color-primary); }
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+img, svg { max-width: 100%; }
+input, textarea, select { font-size: max(16px, 1em); } /* evita zoom automático do iOS ao focar */
+button { font: inherit; }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: calc(var(--space-2) + var(--safe-top));
+  left: calc(var(--space-2) + var(--safe-left));
+  z-index: 1000;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+  transform: translateY(calc(-100% - var(--safe-top) - 24px));
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+.skip-link:focus { transform: translateY(0); }
+
+/* Faixa horizontal nativa: rolagem interna com encaixe, inércia e esmaecimento nas bordas. */
+.h-scroll {
+  /* position: elementos absolutos internos (ex.: textos .sr-only) ficam presos à rolagem e não alargam a página. */
+  position: relative;
+  contain: inline-size; /* largura vem do contêiner, nunca do conteúdo rolável */
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--space-4);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 20px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 20px), transparent 100%);
+}
+.h-scroll::-webkit-scrollbar { display: none; }
+.h-scroll > * { flex: none; scroll-snap-align: start; }
+
+/* Link com aparência de botão que vira ícone no celular (o nome acessível fica no aria-label). */
+@media (max-width: 767px) {
+  .collapse-link { padding: 0 !important; width: 40px; min-height: 40px !important; aspect-ratio: 1; border-radius: var(--radius-full) !important; }
+  .collapse-link .collapse-label { display: none; }
+}
+
+/* Transições entre páginas (View Transitions API, acionadas pelo React Router). */
+::view-transition-old(root) { animation: vt-out var(--motion-fast) var(--ease-exit) both; }
+::view-transition-new(root) { animation: vt-in 240ms var(--ease-enter) both; }
+::view-transition-group(*) { animation-duration: var(--motion-slow); animation-timing-function: var(--ease-standard); }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}

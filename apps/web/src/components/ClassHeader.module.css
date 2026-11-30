@@ -1,0 +1,52 @@
+.art {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(160deg, var(--color-surface), var(--color-accent-soft));
+  box-shadow: var(--shadow-1);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  margin: calc(-1 * var(--space-2)) 0 var(--space-5);
+  border-bottom: 1px solid var(--color-divider);
+}
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  color: var(--color-text-muted);
+  font: 600 0.9375rem/1 var(--font-text);
+  text-decoration: none;
+  transition: color var(--motion-fast) var(--ease-standard);
+}
+.tab:hover { color: var(--color-text); }
+.tab:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: -2px; }
+.active, .active:hover { color: var(--color-primary); }
+.active::after {
+  content: '';
+  position: absolute;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--color-primary);
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-danger); }
+
+@container page (max-width: 600px) {
+  .art { width: 56px; height: 56px; border-radius: var(--radius-lg); }
+  .art svg { width: 48px; height: 48px; }
+  /* Celular: duas abas de largura igual, como um seletor nativo. */
+  .tabs { margin-bottom: var(--space-4); }
+  .tab { flex: 1 1 0; padding: 0 var(--space-2); font-size: 0.875rem; }
+}

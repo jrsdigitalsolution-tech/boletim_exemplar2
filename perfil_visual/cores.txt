@@ -1,0 +1,14 @@
+#245C45
+Primária
+
+#6DA88A
+Secundária
+
+#DCEDE2
+Suave
+
+#F5F8F4
+Fundo
+
+#FFFFFF
+Branco

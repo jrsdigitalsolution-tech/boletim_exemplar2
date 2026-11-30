@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360" fill="none" stroke="#035219" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Papel de parede "Semear": doodles escolares originais, traço contínuo. Bloco repetível 360×360. -->
+
+  <!-- lápis -->
+  <g transform="translate(22 30) rotate(-35)">
+    <path d="M0 8h34l8 4-8 4H0z" />
+    <path d="M34 8v8M6 8v8" />
+    <path d="M42 12h3" />
+  </g>
+
+  <!-- livro aberto -->
+  <g transform="translate(96 18)">
+    <path d="M2 6c8-4 16-4 22 0 6-4 14-4 22 0v26c-8-4-16-4-22 0-6-4-14-4-22 0z" />
+    <path d="M24 6v26M8 13h10M8 19h10M30 13h10M30 19h10" />
+  </g>
+
+  <!-- maçã -->
+  <g transform="translate(178 24)">
+    <path d="M16 10c-6-4-14 0-14 9 0 9 6 17 11 17 2 0 3-1 4-1s2 1 4 1c5 0 11-8 11-17 0-9-8-13-14-9" />
+    <path d="M17 10c0-4 1-7 4-9M18 7c3-3 7-3 9-1-3 3-6 3-9 1z" />
+  </g>
+
+  <!-- estrela -->
+  <g transform="translate(262 30) rotate(12)">
+    <path d="M14 0l4 9 10 1-8 7 3 10-9-5-9 5 3-10-8-7 10-1z" />
+  </g>
+
+  <!-- broto (marca Semear) -->
+  <g transform="translate(320 18)">
+    <path d="M12 36V20M12 22c-8 0-12-5-12-12 8 0 12 5 12 12zM12 18c0-7 4-11 12-11 0 7-4 11-12 11z" />
+    <path d="M4 36h16" />
+  </g>
+
+  <!-- régua -->
+  <g transform="translate(20 110) rotate(18)">
+    <rect x="0" y="0" width="54" height="14" rx="2" />
+    <path d="M8 0v5M16 0v8M24 0v5M32 0v8M40 0v5M48 0v8" />
+  </g>
+
+  <!-- A B C -->
+  <g transform="translate(100 96)" stroke-width="2.2">
+    <path d="M0 22L7 2l7 20M3 15h8" />
+    <path d="M20 2v20h7c4 0 6-2 6-5s-2-5-6-5h-7M20 12h6c3 0 5-2 5-5s-2-5-5-5h-6" />
+    <path d="M52 5c-2-2-4-3-7-3-5 0-8 4-8 10s3 10 8 10c3 0 5-1 7-3" />
+  </g>
+
+  <!-- avião de papel -->
+  <g transform="translate(186 94) rotate(-10)">
+    <path d="M0 14L40 0 30 32 18 22z" />
+    <path d="M18 22L40 0M18 22v10l5-6" />
+    <path d="M-10 30c4-2 8-2 12 1" stroke-dasharray="2 4" />
+  </g>
+
+  <!-- lâmpada (ideia) -->
+  <g transform="translate(270 92)">
+    <path d="M14 0C6 0 0 6 0 13c0 5 3 8 6 11v4h16v-4c3-3 6-6 6-11 0-7-6-13-14-13z" />
+    <path d="M8 32h12M10 36h8M14 8v8M10 12h8" />
+  </g>
+
+  <!-- globo -->
+  <g transform="translate(26 186)">
+    <circle cx="18" cy="16" r="15" />
+    <path d="M3 16h30M18 1c-6 5-6 25 0 30M18 1c6 5 6 25 0 30" />
+    <path d="M18 31v6M10 38h16" />
+  </g>
+
+  <!-- 1 2 3 -->
+  <g transform="translate(96 182) rotate(-8)" stroke-width="2.2">
+    <path d="M2 6l6-4v20M2 22h12" />
+    <path d="M22 6c1-3 4-4 7-4 4 0 6 3 6 6 0 5-7 9-13 14h14" />
+    <path d="M44 4c2-2 4-2 6-2 4 0 6 2 6 5s-3 5-6 5c3 0 7 2 7 5 0 4-3 6-7 6-3 0-5-1-7-3" />
+  </g>
+
+  <!-- mochila -->
+  <g transform="translate(184 172)">
+    <path d="M6 10c0-6 4-9 10-9h4c6 0 10 3 10 9v24H6z" />
+    <path d="M13 1V-3h10v4M10 20h16v8H10zM6 16h24" />
+  </g>
+
+  <!-- pincel -->
+  <g transform="translate(258 180) rotate(40)">
+    <path d="M0 4h30M0 4c0 0 0 4 0 4h30" />
+    <path d="M30 2l6 0 8 6-8 6h-6z" />
+    <path d="M44 8c3 0 6-2 8-1-1 3-4 4-8 1z" />
+  </g>
+
+  <!-- nota musical -->
+  <g transform="translate(326 182)">
+    <path d="M8 28V4l14-3v22" />
+    <ellipse cx="5" cy="28" rx="5" ry="4" />
+    <ellipse cx="19" cy="23" rx="5" ry="4" />
+  </g>
+
+  <!-- lupa -->
+  <g transform="translate(22 270) rotate(-15)">
+    <circle cx="13" cy="13" r="11" />
+    <path d="M21 21l12 12" stroke-width="3" />
+    <path d="M8 10c1-3 3-4 6-4" />
+  </g>
+
+  <!-- coração -->
+  <g transform="translate(98 274)">
+    <path d="M14 26C4 18 0 13 0 8 0 3 4 0 8 0c3 0 5 2 6 4 1-2 3-4 6-4 4 0 8 3 8 8 0 5-4 10-14 18z" />
+  </g>
+
+  <!-- tesoura -->
+  <g transform="translate(160 262) rotate(25)">
+    <circle cx="6" cy="26" r="6" />
+    <circle cx="22" cy="26" r="6" />
+    <path d="M10 21L26 0M18 21L2 0" />
+  </g>
+
+  <!-- sol -->
+  <g transform="translate(228 266)">
+    <circle cx="16" cy="16" r="7" />
+    <path d="M16 0v4M16 28v4M0 16h4M28 16h4M5 5l3 3M24 24l3 3M27 5l-3 3M8 24l-3 3" />
+  </g>
+
+  <!-- giz de cera -->
+  <g transform="translate(296 262) rotate(-30)">
+    <path d="M6 0h12v30H6z" />
+    <path d="M6 30l6 10 6-10M6 8h12M6 22h12" />
+  </g>
+
+  <!-- relógio -->
+  <g transform="translate(330 320)">
+    <circle cx="14" cy="14" r="13" />
+    <path d="M14 6v8l6 4" />
+  </g>
+
+  <!-- preenchimento extra (densidade de papel de parede de mensagens) -->
+  <!-- nuvem -->
+  <path d="M136 74c-6 0-9-4-9-8 0-5 4-8 9-8 1-6 6-9 11-9 6 0 10 4 11 9 5 0 8 3 8 8s-4 8-9 8z" />
+  <!-- clipe -->
+  <path d="M232 60V44c0-5 4-8 8-8s8 3 8 8v20c0 3-2 5-5 5s-5-2-5-5V46" />
+  <!-- + − × ÷ -->
+  <g stroke-width="2.2">
+    <path d="M76 150v12M70 156h12" />
+    <path d="M300 146h12M300 154h12" />
+    <path d="M150 140l8 8M158 140l-8 8" />
+    <path d="M246 232h12M252 226v.5M252 238v.5" />
+  </g>
+  <!-- triângulo -->
+  <path d="M62 236l12-20 12 20z" />
+  <!-- estrelinhas -->
+  <path d="M150 208l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" />
+  <path d="M344 100l1.5 3.5 3.5.5-2.6 2.4.7 3.6-3.1-1.8-3.1 1.8.7-3.6L339 104l3.5-.5z" />
+  <path d="M200 340l1.5 3.5 3.5.5-2.6 2.4.7 3.6-3.1-1.8-3.1 1.8.7-3.6L195 344l3.5-.5z" />
+  <!-- gotas de tinta -->
+  <path d="M300 206c-4 5-6 8-6 11a6 6 0 0012 0c0-3-2-6-6-11z" />
+  <path d="M70 318c-3 4-5 6-5 9a5 5 0 0010 0c0-3-2-5-5-9z" />
+  <!-- folhinha -->
+  <path d="M206 128c8-8 18-8 22-6-2 9-10 14-22 6zM206 128l14-4" />
+  <!-- borracha -->
+  <g transform="translate(134 312) rotate(-20)">
+    <rect x="0" y="0" width="26" height="12" rx="3" />
+    <path d="M10 0v12" />
+  </g>
+  <!-- dado/bloco -->
+  <g transform="translate(338 236)">
+    <rect x="0" y="0" width="16" height="16" rx="3" />
+    <circle cx="5" cy="5" r="1" />
+    <circle cx="11" cy="11" r="1" />
+  </g>
+  <!-- espiral -->
+  <path d="M262 340c0-3 3-5 5-4 3 1 3 5 0 6-4 1-8-2-7-6 1-5 7-7 11-4" />
+
+  <!-- pontos e traços soltos -->
+  <g stroke-width="1.6">
+    <circle cx="74" cy="72" r="2" />
+    <circle cx="176" cy="88" r="2" />
+    <path d="M236 92l5 5M241 92l-5 5" />
+    <circle cx="80" cy="176" r="2.5" />
+    <circle cx="246" cy="150" r="2" />
+    <path d="M318 130l4 4M322 130l-4 4" />
+    <circle cx="70" cy="262" r="2" />
+    <path d="M150 236c3 3 3 7 0 10" />
+    <circle cx="300" cy="236" r="2.5" />
+    <path d="M38 336l5 5M43 336l-5 5" />
+    <circle cx="110" cy="342" r="2" />
+    <path d="M224 312c4-3 8-3 12 0" />
+    <circle cx="350" cy="58" r="2" />
+    <circle cx="10" cy="168" r="2" />
+    <path d="M120 248l4 4M124 248l-4 4" />
+  </g>
+</svg>

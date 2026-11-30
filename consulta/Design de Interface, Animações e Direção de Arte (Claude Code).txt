@@ -1,0 +1,17 @@
+Design de Interface, Animações e Direção de Arte (Claude Code)
+Contexto Principal: Aplicar competências (skills) de UI/UX no Claude Code para aprimorar o aspeto visual, micro-interações, tipografia e identidade visual de uma aplicação, evitando layouts genéricos criados por IA.
+
+Atua como um especialista em UI/UX Design e Front-end Design. Refina a interface e a experiência visual do meu projeto aplicando as seguintes diretrizes de design:
+
+1. Animações e Micro-interações (Inspiração: Emil Kowalski):
+   - Adicionar animações e transições fluidas, naturais e profissionais entre estados e páginas.
+   - Implementar micro-interações de interface para tornar o manuseamento do sistema mais orgânico e responsivo.
+
+2. Auditoria Visual e Consistência (Inspiração: Impeccable):
+   - Analisar e corrigir falhas de design na aplicação.
+   - Otimizar a tipografia, ajuste de cores, espaçamentos e margens.
+   - Fortalecer a hierarquia visual e garantir a consistência em todos os componentes e ecrãs.
+
+3. Direção de Arte e Identidade (Inspiração: Taste Skill):
+   - Definir uma direção de arte diferenciada para afastar a interface do aspeto padrão e genérico gerado por IA.
+   - Desenvolver um visual com personalidade própria, elevado bom gosto e componentes estilizados.

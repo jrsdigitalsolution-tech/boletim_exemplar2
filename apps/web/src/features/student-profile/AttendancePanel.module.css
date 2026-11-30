@@ -1,0 +1,71 @@
+.stack { display: flex; flex-direction: column; gap: var(--space-4); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
+/* Tablet e celular: grade 2 × 2 compacta (sem empilhar quatro cards). */
+@container page (max-width: 900px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+}
+.notes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.muted { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); font: var(--text-body-sm); color: var(--color-text-muted); }
+.notes .muted { margin: 0; }
+.muted svg { flex: none; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-4); }
+.title { font: var(--text-h3); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; font: var(--text-caption); color: var(--color-text-muted); }
+.legend li { display: inline-flex; align-items: center; gap: 4px; }
+
+.months { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); align-items: start; gap: var(--space-5); }
+.month { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.month caption { padding-bottom: var(--space-2); text-align: left; font: 600 0.9375rem/1.3 var(--font-text); }
+.month caption::first-letter { text-transform: uppercase; }
+.month th { padding-bottom: 2px; font: var(--text-caption); color: var(--color-text-muted); text-transform: capitalize; }
+.month td { padding: 0; }
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  font: 600 0.8125rem/1 var(--font-text);
+  font-variant-numeric: tabular-nums;
+}
+.num { line-height: 1; }
+.dash { display: inline-block; width: 10px; height: 2px; border-radius: 1px; background: currentColor; opacity: 0.6; }
+/* Cores de status sempre com ícone (a cor nunca é a única pista). */
+.m-PRESENT { color: var(--color-success); }
+.m-ABSENT { color: var(--color-danger); }
+.m-JUSTIFIED { color: var(--color-info); }
+.mNone { color: var(--color-text-subtle); }
+.cell.m-PRESENT { background: var(--color-success-soft); }
+.cell.m-ABSENT { background: var(--color-danger-soft); box-shadow: inset 0 0 0 1.5px currentColor; }
+.cell.m-JUSTIFIED { background: var(--color-info-soft); }
+.cell.mNone { background: var(--color-surface-muted); }
+/* ---------- Celular: carrossel de meses ---------- */
+.carouselNav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
+.carouselMonth { font: 700 1rem/1.2 var(--font-display); }
+.carouselMonth::first-letter { text-transform: uppercase; }
+.carousel {
+  position: relative; /* textos .sr-only dos dias ficam presos à rolagem */
+  contain: inline-size;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.carousel::-webkit-scrollbar { display: none; }
+.carousel:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
+.carousel > .month { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.carousel caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.footNote { margin-top: var(--space-3); }
+.footNote .muted { margin-top: 0; }
+.dots { display: flex; justify-content: center; gap: 6px; margin-top: var(--space-2); }
+.dot, .dotActive { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--color-divider); transition: width var(--motion-base) var(--ease-standard), background-color var(--motion-base); }
+.dotActive { width: 18px; background: var(--color-primary); }
+@media (max-width: 767px) {
+  .head { margin-bottom: var(--space-3); }
+  .legend { gap: var(--space-1) var(--space-3); }
+}
+
+.future { color: var(--color-text-subtle); border: 1px dashed var(--color-divider); }

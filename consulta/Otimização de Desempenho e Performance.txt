@@ -1,0 +1,36 @@
+Otimização de Desempenho e Performance
+Contexto Principal: Otimizar a velocidade, eficiência de carregamento e resposta da aplicação no front-end e back-end para evitar perda de usuários por lentidão.
+
+Atue como um engenheiro de performance web e otimização de software. Aplique as seguintes boas práticas de desempenho no projeto:
+
+1. Otimização de Interface (Front-end):
+   - Adicionar telas de carregamento com Skeleton UI.
+   - Converter e servir imagens em formatos leves (WebP ou AVIF) com lazy loading para itens fora da tela.
+   - Aplicar debounce em campos de busca e autocomplete para reduzir chamadas de API.
+   - Implementar UI otimista (atualizar a interface imediatamente antes do retorno da resposta do servidor).
+   - Transmitir respostas geradas por IA via streaming (token por token).
+   - Virtualizar listas longas para renderizar apenas os elementos visíveis na tela.
+   - Evitar re-renderizações desnecessárias na árvore de componentes.
+
+2. Otimização de Rede e Ativos:
+   - Servir arquivos estáticos por meio de uma CDN e ativar o cache do navegador.
+   - Ativar compressão de dados (Brotli ou GZIP) no servidor.
+   - Dividir os bundles de JavaScript por página (code splitting) e remover dependências não utilizadas.
+   - Carregar scripts de terceiros de forma assíncrona/após o carregamento principal da página.
+   - Hospedar fontes no próprio domínio e limitar a variedade de pesos carregados.
+
+3. Otimização de Banco de Dados e Back-end:
+   - Evitar chamadas duplicadas à API e executar requisições independentes em paralelo.
+   - Paginar resultados de consultas e selecionar apenas as colunas estritamente necessárias.
+   - Corrigir problemas de consultas N+1 e criar índices no banco para buscas frequentes.
+   - Reutilizar conexões com o banco de dados (Connection Pooling).
+   - Implementar cache de dados com Redis para as informações mais acessadas.
+   - Mover tarefas pesadas/lentas (como geração de relatórios e envios de e-mail) para filas em segundo plano.
+   - Adicionar tempo limite (timeout) e política de retentativa para APIs externas.
+   - Manter os servidores de aplicação na mesma região/proximidade física do banco de dados.
+   - Adotar estratégias de Server-Side Rendering (SSR) ou Static Site Generation (SSG).
+
+4. Monitoramento e Testes:
+   - Implementar rastreamento de requisições lentas com OpenTelemetry.
+   - Configurar balanceamento de carga para distribuir o tráfego entre instâncias.
+   - Monitorar métricas de desempenho real do usuário (RUM) e testar a aplicação simulando dispositivos básicos e redes lentas (3G).
