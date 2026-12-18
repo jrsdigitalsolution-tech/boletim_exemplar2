@@ -58,6 +58,7 @@ export type AssessmentStatus = AssessmentResult['status'];
 export const assessmentInputSchema = z.object({
   id: z.string(),
   kind: z.enum(['REGULAR', 'RECOVERY']),
+  /** Peso na média; na fórmula SUM (soma de pontos) é o valor máximo da atividade. */
   weight: decimalString,
   result: assessmentResultSchema,
 });

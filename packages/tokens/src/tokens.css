@@ -1,57 +1,72 @@
 /* Design tokens — Semear. Fonte única para cores, tipografia, espaço, forma, elevação e movimento.
    A cor primária pode ser sobrescrita por instituição (ver applyInstitutionTheme). */
 :root {
-  /* Paleta base — identidade do Colégio Prof.(a) Rosana Ponte (cores extraídas da logo). */
+  /* Paleta base — identidade do Colégio Prof.(a) Rosana Ponte (cores extraídas da logo).
+     Predominância do azul do monograma CRP (decisão do proprietário, 15/12/2026); verde e limão do anel como acentos. */
+  --navy-900: #0b1f5c; /* marinho CRP — barra lateral e superfícies de marca */
+  --navy-800: #102a9c;
+  --blue-700: #1738c8; /* azul CRP — primária (8,6:1 sobre branco) */
+  --blue-600: #0d3de1; /* azul exato do monograma */
+  --blue-500: #2f5bea; /* realce sobre fundos claros (≥ 4,5:1) */
+  --blue-200: #c9d5fa;
+  --blue-100: #e8edfc;
+  --blue-50: #f3f6fe;
   --green-900: #023a12;
   --green-800: #035219; /* verde institucional (anel da logo) */
-  --green-600: #066b1f; /* verde de texto/ícone derivado da logo (6,7:1) */
+  --green-600: #066b1f; /* verde de texto/ícone (6,7:1) — sucesso */
   --green-400: #0bbb22; /* verde do livro — somente decorativo */
   --green-100: #e3f2e4;
-  --green-50: #f0f7f0;
-  --lime: #c8e801; /* limão da logo — somente decorativo (realces) */
-  --blue-700: #0d3de1; /* azul do monograma CRP (7,6:1) */
-  --blue-100: #e8eefd;
-  --ink-900: #20332a;
-  --ink-700: #4a5e54;
-  --ink-500: #5e6f66;
-  --line-400: #7d8e85;
-  --line-200: #e3eae5;
+  --lime: #c8e801; /* limão da logo — somente decorativo, ou texto sobre marinho (11:1) */
+  --lime-100: #f3f8cc; /* papel de post-it limão (fundo; textos testados em tokens.test.ts) */
+  --sun-100: #fdf3d4; /* papel de post-it amarelo-sol (idem) */
+  --ink-900: #101c3f;
+  --ink-700: #46526e;
+  --ink-500: #5a6582;
+  --line-400: #7c87a3;
+  --line-200: #e2e7f2;
   --white: #ffffff;
-  --bg: #f4f8f3;
+  --bg: #f3f6fb; /* porcelana fria */
   --sun: #f2c46d;
   --sky: #9cc7e0;
   --clay: #e8a989;
+  /* Fitas adesivas dos post-its: translúcidas, nos tons da logo e nos decorativos (só enfeite, sem texto). */
+  --tape-lime: color-mix(in srgb, var(--lime) 55%, transparent);
+  --tape-sky: color-mix(in srgb, var(--sky) 70%, transparent);
+  --tape-sun: color-mix(in srgb, var(--sun) 65%, transparent);
+  --tape-clay: color-mix(in srgb, var(--clay) 60%, transparent);
 
   /* Semânticos */
   --color-bg: var(--bg);
   --color-surface: var(--white);
-  --color-surface-muted: var(--green-50);
+  --color-surface-muted: var(--blue-50);
   --color-text: var(--ink-900);
   --color-text-muted: var(--ink-700);
   --color-text-subtle: var(--ink-500);
-  --color-primary: var(--green-800);
-  --color-primary-hover: var(--green-900);
+  --color-primary: var(--blue-700);
+  --color-primary-hover: var(--navy-800);
   --color-on-primary: var(--white);
-  --color-accent: var(--green-600);
-  --color-accent-soft: var(--green-100);
+  --color-accent: var(--blue-700);
+  --color-accent-soft: var(--blue-100);
   --color-decorative: var(--green-400);
   --color-border: var(--line-400);
   --color-divider: var(--line-200);
-  --color-focus-ring: var(--green-800);
-  --color-overlay: rgb(20 35 28 / 0.4);
-  --color-brand-secondary: var(--blue-700);
-  --color-brand-secondary-soft: var(--blue-100);
+  --color-focus-ring: var(--blue-700);
+  --color-overlay: rgb(11 31 92 / 0.42);
+  --color-brand-secondary: var(--green-600);
+  --color-brand-secondary-soft: var(--green-100);
   --color-highlight: var(--lime);
-  /* Gradiente institucional (verde → azul da logo), para superfícies de marca com texto branco. */
-  --brand-gradient: linear-gradient(135deg, #035219 0%, #066b1f 52%, #0d3de1 130%);
-  /* Fundos suaves de cards (tingidos com as cores da marca; texto escuro mantém ≥ 4,5:1). */
-  --tint-green: linear-gradient(160deg, #f7fcf7 0%, #e1f2e2 100%);
-  --tint-blue: linear-gradient(160deg, #f7f9ff 0%, #e8eefd 100%);
-  --tint-lime: linear-gradient(160deg, #fcfdf2 0%, #eef6c6 100%);
+  /* Superfície de marca (marinho → azul CRP), sempre com texto branco (≥ 7:1 em todo o degradê). */
+  --brand-gradient: linear-gradient(140deg, #0b1f5c 0%, #102a9c 55%, #1738c8 100%);
+  /* Anel da logo como motivo gráfico (verde → limão → azul). */
+  --brand-ring: conic-gradient(from 200deg, #035219, #0bbb22, #c8e801, #0bbb22, #035219 55%, #1738c8 75%, #035219);
+  /* Fundos suaves de cards (texto escuro mantém ≥ 4,5:1). */
+  --tint-green: linear-gradient(160deg, #f8fcf8 0%, #e6f3e7 100%);
+  --tint-blue: linear-gradient(160deg, #f8faff 0%, #e8edfc 100%);
+  --tint-lime: linear-gradient(160deg, #fcfdf3 0%, #eff6cc 100%);
   --tint-warm: linear-gradient(160deg, #fffcf5 0%, #fbedcf 100%);
   --tint-red: linear-gradient(160deg, #fffafa 0%, #fce9e6 100%);
-  /* Gráficos: série única na cor da marca (contraste ≥ 3:1 sobre branco). */
-  --color-chart-series: #09831e;
+  /* Gráficos: série única no azul da marca (≥ 3:1 sobre branco). */
+  --color-chart-series: #1738c8;
   --color-chart-track: var(--line-200);
   --color-chart-grid: var(--line-200);
 
@@ -61,12 +76,12 @@
   --color-warning-soft: #fbf0d9;
   --color-danger: #a33a2b;
   --color-danger-soft: #fbe7e4;
-  --color-info: #0d3de1;
-  --color-info-soft: #e8eefd;
+  --color-info: #1738c8;
+  --color-info-soft: #e8edfc;
 
   /* Papel de parede (doodles): sutil o bastante para não competir com o texto sobre o fundo. */
   --wallpaper-opacity: 0.085; /* texto secundário sobre um traço continua ≥ 5:1 */
-  --wallpaper-size: 280px; /* bloco de 360 reduzido: padrão bem preenchido */
+  --wallpaper-size: 340px; /* bloco de 440 reduzido: desenhos de ~16 a ~40 px, como papel de parede de mensagens */
 
   /* Tipografia */
   --font-display: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
@@ -92,18 +107,20 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
-  /* Forma */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-2xl: 28px;
+  /* Forma: cantos levemente arredondados (decisão do proprietário, 16/12/2026); círculo só em fotos, pontos e botões redondos. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
   --radius-full: 999px;
 
   /* Elevação */
-  --shadow-1: 0 1px 2px rgb(32 51 42 / 0.06), 0 1px 1px rgb(32 51 42 / 0.04);
-  --shadow-2: 0 4px 12px rgb(32 51 42 / 0.07), 0 1px 3px rgb(32 51 42 / 0.05);
-  --shadow-3: 0 12px 32px rgb(32 51 42 / 0.1), 0 2px 6px rgb(32 51 42 / 0.05);
+  --shadow-1: 0 1px 2px rgb(16 28 63 / 0.05), 0 1px 1px rgb(16 28 63 / 0.03);
+  --shadow-2: 0 6px 16px -4px rgb(16 28 63 / 0.1), 0 1px 3px rgb(16 28 63 / 0.05);
+  --shadow-3: 0 18px 40px -8px rgb(11 31 92 / 0.18), 0 2px 6px rgb(16 28 63 / 0.06);
+  /* Elevação de destaque (padrão da biblioteca de referência do proprietário): sombra ampla + curta + filete. */
+  --shadow-lift: 0 18px 42px -16px rgb(11 31 92 / 0.2), 0 3px 12px rgb(11 31 92 / 0.04), 0 0 0 1px rgb(11 31 92 / 0.04);
 
   /* Movimento (espelha motion.ts) */
   --motion-instant: 80ms;
@@ -113,6 +130,7 @@
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
   --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --ease-soft: cubic-bezier(0.2, 0.75, 0.22, 1); /* estados e entradas suaves (160–260 ms) */
 
   /* Áreas seguras (notch, ilha dinâmica, barra de gestos). Via variáveis para permitir simulação em testes. */
   --safe-top: env(safe-area-inset-top, 0px);
@@ -134,7 +152,7 @@
 }
 
 @media (max-width: 767px) {
-  :root { --header-h: var(--mobile-header-height); --wallpaper-size: 240px; }
+  :root { --header-h: var(--mobile-header-height); --wallpaper-size: 300px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

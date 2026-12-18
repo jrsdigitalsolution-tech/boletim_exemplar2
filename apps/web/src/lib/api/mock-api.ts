@@ -29,11 +29,12 @@ import {
   type ReportCardState,
   type ReportCardSummary,
 } from '@semear/contracts';
-import { computeAttendance, computePeriodResult } from '@semear/grading-engine';
+import { computeAnnualResult, computeAttendance, computePeriodResult, type PeriodResult } from '@semear/grading-engine';
 import {
   attendanceSheetId,
   componentsFor,
   createDb,
+  demoFamily,
   currentPeriodId,
   experienceFields,
   indicators,
@@ -52,7 +53,10 @@ import {
   ConflictError,
   NetworkError,
   type Api,
+  type AnnualReport,
   type AttendanceDay,
+  type FamilyHome,
+  type FamilyNotice,
   type AttendanceTotals,
   type ClassSummary,
   type Dashboard,
@@ -96,7 +100,14 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
     return clone(await fn());
   }
 
-  const actorName = (a: Actor) => (a.role === 'gestor' ? 'Gestão (demonstração)' : (db.teachers.find((t) => t.id === a.userId)?.name ?? 'Usuário'));
+  const actorName = (a: Actor) =>
+    a.role === 'gestor'
+      ? 'Gestão (demonstração)'
+      : a.role === 'responsavel'
+        ? a.userId === demoFamily.guardian.id
+          ? demoFamily.guardian.name
+          : 'Responsável'
+        : (db.teachers.find((t) => t.id === a.userId)?.name ?? 'Usuário');
 
   function guard(permission: Permission, scope?: { classId?: string; studentId?: string }) {
     const actor = getActor();
@@ -182,6 +193,17 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
     return { schoolDays: marks.length, recordedDays: t.recorded, present: t.present, absent: t.absent, justified: t.justified, absences: t.absences };
   }
 
+  /**
+   * A frequência do boletim vem da chamada diária: enquanto o boletim do período atual não é publicado,
+   * o servidor a recalcula e ignora o que o cliente enviar.
+   */
+  function withRollAttendance<T extends ReportCardDraft>(rcId: string, draft: T): T {
+    const rc = db.reportCards.get(rcId)!;
+    if (rc.periodId !== currentPeriodId || isPublished(rc.state)) return draft;
+    const t = totalsOf(rc.studentId, rc.classId);
+    return { ...draft, attendance: { totalClasses: t.recordedDays, absences: t.absences } };
+  }
+
   function validateEntries(classId: string, entries: AttendanceEntries): AttendanceEntries {
     const parsed = attendanceEntriesSchema.safeParse(entries);
     if (!parsed.success) throw new ApiError(422, 'Dados inválidos: ' + parsed.error.issues[0]?.message);
@@ -225,8 +247,7 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
         ? Object.fromEntries(
             Object.entries(draft.components).map(([cid, comp]) => {
               const r = computePeriodResult(rule, comp.assessments.map(toAssessmentInput));
-              const att = computeAttendance(rule, comp.attendance.totalClasses, comp.attendance.absences);
-              return [cid, { status: r.status, value: r.value, attendancePercent: att.percent }];
+              return [cid, { status: r.status, value: r.value }];
             }),
           )
         : {};
@@ -249,7 +270,9 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
     const rc = db.reportCards.get(rcId)!;
     const list = versions.get(rc.studentId) ?? [];
     const prev = list.filter((v) => v.reportCardId === rcId);
-    const snapshot = computeSnapshot(rcId, db.drafts.get(rcId)!);
+    const draft = withRollAttendance(rcId, db.drafts.get(rcId)!);
+    db.drafts.set(rcId, draft);
+    const snapshot = computeSnapshot(rcId, draft);
     const v: PublishedVersion = {
       id: `v-${rcId}-${prev.length + 1}`,
       reportCardId: rcId,
@@ -291,8 +314,83 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
     const rc = getRcOr404(rcId);
     const kind = stageKindOf(db.classes.find((c) => c.id === rc.classId)!);
     if ((kind === 'INFANTIL') !== (draft.kind === 'INFANTIL')) throw new ApiError(422, 'Modelo de registro incompatível com a etapa');
-    const parsed = draft.kind === 'INFANTIL' ? infantilDraftSchema.safeParse(draft) : makeFundamentalDraftSchema(rule.scale).safeParse(draft);
+    const parsed = draft.kind === 'INFANTIL' ? infantilDraftSchema.safeParse(draft) : makeFundamentalDraftSchema(rule).safeParse(draft);
     if (!parsed.success) throw new ApiError(422, 'Dados inválidos: ' + parsed.error.issues[0]?.message);
+  }
+
+  const isPublished = (state: ReportCardState) => state === 'PUBLISHED' || state === 'RECTIFIED';
+  const tryPeriod = (assessments: Parameters<typeof toAssessmentInput>[0][]): PeriodResult | null => {
+    try {
+      return computePeriodResult(rule, assessments.map(toAssessmentInput));
+    } catch {
+      return null; // valores inválidos não entram no boletim
+    }
+  };
+  const publishedAt = (studentId: string, rcId: string) =>
+    (versions.get(studentId) ?? []).find((v) => v.reportCardId === rcId && v.current)?.publishedAt ?? null;
+
+  function annualReport(studentId: string, actor: Actor): AnnualReport {
+    const s = getStudentOr404(studentId);
+    const c = db.classes.find((x) => x.id === s.classId)!;
+    const stage = stages.find((x) => x.id === c.stageId)!;
+    const cards = periods.map((p) => db.reportCards.get(reportCardId(studentId, p.id))!);
+    const visibility = cards.map((rc): AnnualReport['periods'][number]['visibility'] =>
+      isPublished(rc.state) ? 'PUBLISHED' : actor.role === 'responsavel' ? 'HIDDEN' : 'DRAFT',
+    );
+    const drafts = cards.map((rc, i) => (visibility[i] === 'HIDDEN' ? null : db.drafts.get(rc.id)!));
+    const fund = drafts.map((d) => (d?.kind === 'FUNDAMENTAL' ? d : null));
+    let totalClasses = 0;
+    let absences = 0;
+    for (const d of drafts) {
+      if (!d) continue;
+      totalClasses += d.attendance.totalClasses;
+      absences += d.attendance.absences;
+    }
+    return {
+      student: s,
+      className: c.name,
+      stageName: stage.name,
+      stageKind: stage.kind,
+      shift: c.shift,
+      schoolYear: String(schoolYears[0]!.year),
+      ruleLabel: rule.label,
+      passingGrade: rule.passingGrade,
+      periods: periods.map((p, i) => ({
+        id: p.id,
+        name: p.name,
+        status: p.status,
+        visibility: visibility[i]!,
+        publishedAt: visibility[i] === 'PUBLISHED' ? publishedAt(studentId, cards[i]!.id) : null,
+      })),
+      components:
+        stage.kind === 'INFANTIL'
+          ? []
+          : componentsFor(stage.kind).map((comp) => {
+              const results = fund.map((d) => (d?.components[comp.id] ? tryPeriod(d.components[comp.id]!.assessments) : null));
+              const complete = results.filter((r): r is PeriodResult => r?.status === 'COMPLETE');
+              const all = results.every((r) => r?.status === 'COMPLETE');
+              return {
+                id: comp.id,
+                name: comp.name,
+                values: results.map((r) => (r?.status === 'COMPLETE' ? r.value : null)),
+                mean: complete.length > 0 ? computeAnnualResult(rule, complete).value : null,
+                outcome: all ? computeAnnualResult(rule, complete).outcome : 'INCOMPLETE',
+              };
+            }),
+      fields:
+        stage.kind === 'INFANTIL'
+          ? experienceFields.map((f) => ({
+              id: f.id,
+              name: f.name,
+              indicators: drafts.map((d) => {
+                const id = d?.kind === 'INFANTIL' ? d.fields[f.id]?.indicatorId : null;
+                return indicators.find((x) => x.id === id)?.label ?? null;
+              }),
+            }))
+          : [],
+      opinions: drafts.map((d) => d?.generalOpinion.trim() || null),
+      attendance: { totalClasses, absences, percent: computeAttendance(rule, totalClasses, absences).percent },
+    };
   }
 
   const api: Api = {
@@ -340,10 +438,12 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
           periodElapsedPercent: period.status === 'CLOSED' ? 100 : elapsed,
           byClass: classes.map((c) => {
             const cc = cards.filter((x) => x.classId === c.id);
+            const stage = stages.find((s) => s.id === c.stageId)!;
             return {
               classId: c.id,
               name: c.name,
-              stageName: stages.find((s) => s.id === c.stageId)!.name,
+              stageName: stage.name,
+              stageKind: stage.kind,
               filledPercent: filledPercent(cc),
               total: cc.length,
               published: cc.filter((x) => x.state === 'PUBLISHED').length,
@@ -444,12 +544,12 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
       call(() => {
         const s = getStudentOr404(studentId);
         const actor = guard('student.view', { classId: s.classId, studentId });
+        // Ficha da equipe: traz o boletim corrente e a frequência do rascunho, ainda não publicados.
+        // A família usa só os endpoints do portal, que entregam apenas o que já foi publicado.
+        if (actor.role === 'responsavel') throw new ApiError(403, 'Você não tem permissão para acessar este recurso');
         const current = db.reportCards.get(reportCardId(s.id, currentPeriodId))!;
         const draft = db.drafts.get(current.id)!;
-        const att = draft.kind === 'INFANTIL' ? draft.attendance : Object.values(draft.components).reduce(
-          (acc, c) => ({ totalClasses: acc.totalClasses + c.attendance.totalClasses, absences: acc.absences + c.attendance.absences }),
-          { totalClasses: 0, absences: 0 },
-        );
+        const att = withRollAttendance(current.id, draft).attendance;
         const birth = new Date(s.birthDate);
         const now = new Date();
         const age = now.getFullYear() - birth.getFullYear() - (now < new Date(now.getFullYear(), birth.getMonth(), birth.getDate()) ? 1 : 0);
@@ -466,12 +566,15 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
     getReportCard: (studentId, periodId) =>
       call(() => {
         const s = getStudentOr404(studentId);
-        guard('reportCard.view', { classId: s.classId, studentId });
+        const actor = guard('reportCard.view', { classId: s.classId, studentId });
         const id = reportCardId(studentId, periodId);
         const summary = getRcOr404(id);
+        if (actor.role === 'responsavel' && !isPublished(summary.state)) throw new ApiError(404, 'Boletim ainda não publicado');
+        const draft = withRollAttendance(id, db.drafts.get(id)!);
+        db.drafts.set(id, draft);
         return {
           summary,
-          draft: db.drafts.get(id)!,
+          draft,
           changeLog: db.changeLogs.get(id) ?? [],
           student: s,
           classSummary: classSummary(s.classId),
@@ -487,6 +590,7 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
         if (!isEditable(rc.state)) throw new ApiError(423, 'Boletim bloqueado para edição neste estado');
         if (rc.rowVersion !== expected) throw new ConflictError({ summary: clone(rc), draft: clone(db.drafts.get(rcId)!) }, rc.rowVersion);
         validateDraft(rcId, draft);
+        draft = withRollAttendance(rcId, draft);
         const at = fmtNow();
         const next: ReportCardSummary = {
           ...rc,
@@ -566,7 +670,9 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
     getEvolution: (studentId) =>
       call((): Evolution => {
         const s = getStudentOr404(studentId);
-        guard('student.view', { classId: s.classId, studentId });
+        const actor = guard('student.view', { classId: s.classId, studentId });
+        // Evolução usa rascunhos em elaboração: restrita à equipe (famílias usam o boletim anual publicado).
+        if (actor.role === 'responsavel') throw new ApiError(403, 'Você não tem permissão para acessar este recurso');
         const kind = stageKindOf(db.classes.find((c) => c.id === s.classId)!);
         const drafts = periods.map((p) => db.drafts.get(reportCardId(studentId, p.id))!);
         if (kind === 'INFANTIL') {
@@ -614,6 +720,7 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
     simulateConcurrentEdit: (rcId) =>
       call(() => {
         const rc = getRcOr404(rcId);
+        guard('reportCard.edit', { classId: rc.classId, studentId: rc.studentId });
         if (!isEditable(rc.state)) return;
         const draft = clone(db.drafts.get(rcId)!);
         draft.generalOpinion = `${draft.generalOpinion} [Ajuste simultâneo feito pela coordenação]`.trim();
@@ -679,6 +786,72 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
         return next;
       }),
 
+    getAnnualReport: (studentId) =>
+      call(() => {
+        const s = getStudentOr404(studentId);
+        const actor = guard('reportCard.view', { classId: s.classId, studentId });
+        return annualReport(studentId, actor);
+      }),
+
+    getFamilyHome: () =>
+      call((): FamilyHome => {
+        const actor = guard('portal.view');
+        const notices: FamilyNotice[] = [];
+        const children = actor.studentIds.map((id) => {
+          const s = getStudentOr404(id);
+          guard('student.view', { classId: s.classId, studentId: id });
+          const c = db.classes.find((x) => x.id === s.classId)!;
+          const stage = stages.find((x) => x.id === c.stageId)!;
+          const first = s.name.split(' ')[0]!;
+          const totals = totalsOf(id, c.id);
+          const published = periods
+            .map((p) => ({ p, rc: db.reportCards.get(reportCardId(id, p.id))! }))
+            .filter(({ rc }) => isPublished(rc.state))
+            .map(({ p, rc }) => ({ periodId: p.id, periodName: p.name, publishedAt: publishedAt(id, rc.id) ?? rc.updatedAt }));
+          for (const r of published) {
+            notices.push({
+              id: `n-rc-${id}-${r.periodId}`,
+              at: r.publishedAt,
+              kind: 'REPORT',
+              studentId: id,
+              title: `Boletim do ${r.periodName} disponível`,
+              text: `O boletim de ${first} já pode ser consultado e baixado.`,
+              href: `/familia/${id}/boletim`,
+            });
+          }
+          // Aviso de falta somente no portal (decisão do proprietário): uma entrada por falta do bimestre atual.
+          for (const date of schoolDaysBetween(currentPeriod.startsOn, db.today)) {
+            const sh = db.attendance.get(attendanceSheetId(c.id, date));
+            const e = sh?.status === 'COMPLETED' ? sh.entries[id] : null;
+            if (!e || e.mark === 'PRESENT') continue;
+            const justified = e.mark === 'JUSTIFIED';
+            notices.push({
+              id: `n-att-${id}-${date}`,
+              at: sh!.completedAt ?? `${date}T12:00:00.000Z`,
+              kind: justified ? 'JUSTIFIED' : 'ABSENCE',
+              studentId: id,
+              title: justified ? 'Falta justificada' : 'Falta registrada',
+              text: `${first} não esteve presente em ${shortDate(date)}.`,
+              href: `/familia/${id}/frequencia`,
+            });
+          }
+          return {
+            student: s,
+            className: c.name,
+            stageName: stage.name,
+            stageKind: stage.kind,
+            shift: c.shift,
+            illustration: c.illustration,
+            teachers: db.teachers.filter((t) => c.teacherIds.includes(t.id)).map((t) => t.name),
+            currentPeriodName: currentPeriod.name,
+            attendancePercent: totals.recordedDays > 0 ? computeAttendance(rule, totals.recordedDays, totals.absences).percent : null,
+            absencesInPeriod: totals.absences,
+            latestReport: published.at(-1) ?? null,
+          };
+        });
+        return { guardianName: actorName(actor), children, notices: notices.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30) };
+      }),
+
     getStudentAttendance: (studentId) =>
       call((): StudentAttendance => {
         const s = getStudentOr404(studentId);
@@ -693,7 +866,9 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
           days: schoolDaysBetween(currentPeriod.startsOn, currentPeriod.endsOn).map((date) => {
             const sh = date > db.today ? undefined : db.attendance.get(attendanceSheetId(s.classId, date));
             const e = sh?.status === 'COMPLETED' ? (sh.entries[s.id] ?? null) : null;
-            return { date, mark: e?.mark ?? null, reason: e?.mark === 'JUSTIFIED' ? e.reason : null, future: date > db.today };
+            const recordedAt = e ? sh!.completedAt : null;
+            const correctedAt = e && sh!.updatedAt && sh!.updatedAt !== sh!.completedAt ? sh!.updatedAt : null;
+            return { date, mark: e?.mark ?? null, reason: e?.mark === 'JUSTIFIED' ? e.reason : null, future: date > db.today, recordedAt, correctedAt };
           }),
         };
       }),

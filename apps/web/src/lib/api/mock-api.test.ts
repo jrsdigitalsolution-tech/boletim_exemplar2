@@ -1,14 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { hashDocument, type Actor } from '@semear/contracts';
 import { createMockApi } from './mock-api';
-import { createDb, currentPeriodId, reportCardId, schoolToday } from './seed';
+import { createDb, currentPeriodId, demoFamily, reportCardId, schoolToday } from './seed';
+import { demoActors } from './index';
 import { ApiError, ConflictError, NetworkError } from './types';
 
 const gestor: Actor = { userId: 'g1', institutionId: 'inst-demo', role: 'gestor', classIds: [], studentIds: [] };
 const professor: Actor = { userId: 't3', institutionId: 'inst-demo', role: 'professor', classIds: ['c3'], studentIds: [] };
 const coord: Actor = { userId: 'k1', institutionId: 'inst-demo', role: 'coordenador', classIds: ['c3'], studentIds: [] };
 
-const TODAY = '2026-11-27'; // sexta-feira no 3º trimestre
+const TODAY = '2026-11-27'; // sexta-feira no 4º bimestre
 
 function setup(seed = 7) {
   let actor = gestor;
@@ -43,6 +44,20 @@ describe('API simulada — autorização e isolamento', () => {
     expect(await statusOf(api.getReportCard(outsider.id, currentPeriodId))).toBe(403);
     expect(await statusOf(api.getStudent(own.id))).toBe(200);
     expect(await statusOf(api.getDashboard({}))).toBe(403);
+  });
+
+  it('simulação de edição simultânea exige permissão de editar o boletim da turma', async () => {
+    const { api, db, as } = setup();
+    const outsider = db.students.find((s) => s.classId !== 'c3')!;
+    const own = db.students.find((s) => s.classId === 'c3')!;
+    as(professor);
+    const before = (await api.getReportCard(own.id, currentPeriodId)).summary.rowVersion;
+    expect(await statusOf(api.simulateConcurrentEdit(reportCardId(outsider.id, currentPeriodId)))).toBe(403);
+    expect(await statusOf(api.simulateConcurrentEdit(reportCardId(own.id, currentPeriodId)))).toBe(200);
+    expect((await api.getReportCard(own.id, currentPeriodId)).summary.rowVersion).toBe(before + 1);
+    as(gestor);
+    const untouched = (await api.getReportCard(outsider.id, currentPeriodId)).summary;
+    expect(untouched.updatedByName).not.toBe('Coordenação (simulação)');
   });
 
   it('dados de responsáveis só para quem tem permissão', async () => {
@@ -94,14 +109,17 @@ describe('API simulada — boletins', () => {
     const d = await api.getReportCard(rc.studentId, currentPeriodId);
     if (d.draft.kind !== 'FUNDAMENTAL') throw new Error('esperado fundamental');
     const full = structuredClone(d.draft);
+    // O cliente tenta impor a frequência; o servidor a substitui pelos totais da chamada diária.
+    full.attendance = { totalClasses: 40, absences: 40 };
     for (const c of Object.values(full.components)) {
-      c.attendance = { totalClasses: 40, absences: 1 };
-      for (const a of c.assessments) if (a.kind === 'REGULAR') Object.assign(a, { status: 'GRADED', value: '8' });
+      for (const a of c.assessments) if (a.kind === 'REGULAR') Object.assign(a, { status: 'GRADED', value: a.weight });
     }
     full.generalOpinion = 'Parecer de teste (fictício).';
     as(professor);
     const saved = await api.saveDraft(rc.id, full, d.summary.rowVersion);
     expect(saved.pendingCount).toBe(0);
+    const roll = d.attendanceSuggestion!;
+    expect((await api.getReportCard(rc.studentId, currentPeriodId)).draft.attendance).toEqual({ totalClasses: roll.recordedDays, absences: roll.absences });
     expect((await api.transition(rc.id, 'SUBMIT')).state).toBe('AWAITING_REVIEW');
     expect(await statusOf(api.transition(rc.id, 'APPROVE'))).toBe(403);
     as(coord);
@@ -154,7 +172,7 @@ describe('API simulada — chamada diária', () => {
   it('"hoje" letivo recua do fim de semana para a sexta e respeita o período', () => {
     expect(schoolToday(new Date('2026-11-29T15:00:00Z'))).toBe('2026-11-27'); // domingo
     expect(schoolToday(new Date('2026-11-28T02:30:00Z'))).toBe('2026-11-27'); // sexta 23h30 em Brasília
-    expect(schoolToday(new Date('2027-03-10T12:00:00Z'))).toBe('2026-12-11'); // após o período
+    expect(schoolToday(new Date('2027-03-10T12:00:00Z'))).toBe('2026-12-18'); // após o período
   });
 
   it('escopo: docente só na própria turma; coordenação só consulta; gestão não registra do zero', async () => {
@@ -229,6 +247,9 @@ describe('API simulada — chamada diária', () => {
     expect(att.absenceStreak).toBe(flagged[0]!.absenceStreak);
     const detail = await api.getReportCard(s.id, currentPeriodId);
     expect(detail.attendanceSuggestion).toEqual(att.totals);
+    // A frequência do boletim do período atual é a da chamada diária (publicado, fica a da publicação).
+    if (!['PUBLISHED', 'RECTIFIED'].includes(detail.summary.state))
+      expect(detail.draft.attendance).toEqual({ totalClasses: att.totals.recordedDays, absences: att.totals.absences });
     expect(att.totals.recordedDays).toBe(att.days.filter((d) => d.mark).length);
     expect(att.totals.schoolDays).toBe(att.days.filter((d) => !d.future).length);
     expect(att.days.filter((d) => d.future).every((d) => d.mark === null)).toBe(true);
@@ -248,5 +269,92 @@ describe('API simulada — falha de conexão', () => {
   it('sem conexão as chamadas falham explicitamente (nunca silenciosamente)', async () => {
     const { api } = setup();
     await expect(api.listClasses()).rejects.toBeInstanceOf(NetworkError);
+  });
+});
+
+describe('API simulada — portal das famílias', () => {
+  const familia: Actor = { ...demoActors.familia, studentIds: [...demoActors.familia.studentIds] };
+  const family = () => {
+    const t = setup(2026); // a família de demonstração existe na semente padrão
+    t.as(familia);
+    return t;
+  };
+
+  it('ficha da equipe (boletim corrente e frequência do rascunho) é negada à família, mesmo para a própria filha', async () => {
+    const { api } = family();
+    for (const id of familia.studentIds) expect(await statusOf(api.getStudent(id))).toBe(403);
+  });
+
+  it('família de demonstração: duas filhas (Infantil e Fundamental) vinculadas à responsável', () => {
+    const db = createDb(2026, TODAY);
+    expect(familia.studentIds).toEqual([...demoFamily.studentIds]);
+    const stageOf = (id: string) => db.classes.find((c) => c.id === db.students.find((s) => s.id === id)!.classId)!.stageId;
+    expect(familia.studentIds.map(stageOf)).toEqual(['st-inf', 'st-ini']);
+    for (const id of familia.studentIds) expect(db.guardians.get(id)![0]).toMatchObject({ id: 'r1', name: demoFamily.guardian.name });
+  });
+
+  it('só os filhos vinculados; nada da área da equipe (IDOR/BOLA)', async () => {
+    const { api, db } = family();
+    const home = await api.getFamilyHome();
+    expect(home.guardianName).toBe(demoFamily.guardian.name);
+    expect(home.children.map((c) => c.student.id)).toEqual(['s18', 's61']);
+    const other = db.students.find((s) => !familia.studentIds.includes(s.id))!;
+    expect(await statusOf(api.getAnnualReport(other.id))).toBe(403);
+    expect(await statusOf(api.getStudentAttendance(other.id))).toBe(403);
+    expect(await statusOf(api.getEvolution('s61'))).toBe(403);
+    expect(await statusOf(api.getDashboard({}))).toBe(403);
+    expect(await statusOf(api.listReviewQueue())).toBe(403);
+    expect(await statusOf(api.getAttendanceDay(home.children[1]!.student.classId, TODAY))).toBe(403);
+    expect(await api.listClasses()).toEqual([]);
+    expect(await statusOf(api.saveDraft(reportCardId('s61', currentPeriodId), {} as never, 1))).toBe(403);
+  });
+
+  it('só conteúdo publicado: bimestre em elaboração fica oculto', async () => {
+    const { api, db } = family();
+    for (const id of familia.studentIds) {
+      const annual = await api.getAnnualReport(id);
+      for (const [i, p] of annual.periods.entries()) {
+        const published = db.reportCards.get(reportCardId(id, p.id))!.state === 'PUBLISHED';
+        expect(p.visibility).toBe(published ? 'PUBLISHED' : 'HIDDEN');
+        if (published) continue;
+        expect(annual.components.every((c) => c.values[i] === null)).toBe(true);
+        expect(annual.fields.every((f) => f.indicators[i] === null)).toBe(true);
+        expect(annual.opinions[i]).toBeNull();
+        expect(await statusOf(api.getReportCard(id, p.id))).toBe(404);
+      }
+    }
+    // a equipe vê o mesmo bimestre como rascunho
+    const staff = createMockApi({ getActor: () => gestor, latencyMs: [0, 0], seed: 2026, today: TODAY });
+    const hidden = (await api.getAnnualReport('s61')).periods.findIndex((p) => p.visibility === 'HIDDEN');
+    if (hidden >= 0) expect((await staff.getAnnualReport('s61')).periods[hidden]!.visibility).toBe('DRAFT');
+  });
+
+  it('avisos: boletins publicados e faltas do bimestre, do mais recente ao mais antigo', async () => {
+    const { api } = family();
+    const { notices } = await api.getFamilyHome();
+    expect(notices.length).toBeGreaterThan(0);
+    expect(notices.map((n) => n.at)).toEqual([...notices.map((n) => n.at)].sort().reverse());
+    expect(notices.every((n) => familia.studentIds.includes(n.studentId) && n.href.startsWith(`/familia/${n.studentId}/`))).toBe(true);
+    expect(notices.some((n) => n.kind === 'REPORT')).toBe(true);
+  });
+});
+
+describe('API simulada — boletim anual (soma de pontos)', () => {
+  it('média dos bimestres disponíveis; situação só com os 4 bimestres', async () => {
+    const { api, db } = setup();
+    const s = db.students.find((x) => x.classId === 'c3')!;
+    const annual = await api.getAnnualReport(s.id);
+    expect(annual.periods.map((p) => p.name)).toEqual(['1º bimestre', '2º bimestre', '3º bimestre', '4º bimestre']);
+    expect(annual.passingGrade).toBe('6');
+    for (const c of annual.components) {
+      const vals = c.values.filter((v): v is string => v !== null).map(Number);
+      for (const v of vals) {
+        expect(v).toBeGreaterThanOrEqual(0);
+        expect(v).toBeLessThanOrEqual(10);
+      }
+      if (vals.length) expect(Math.abs(Number(c.mean) - vals.reduce((a, b) => a + b, 0) / vals.length)).toBeLessThanOrEqual(0.05);
+      if (c.values.some((v) => v === null)) expect(c.outcome).toBe('INCOMPLETE');
+      else expect(c.outcome).toBe(Number(c.mean) >= 6 ? 'MET' : 'NOT_MET');
+    }
   });
 });

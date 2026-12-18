@@ -92,6 +92,10 @@ describe('autorização com escopo', () => {
     expect(can(resp, 'student.view', { institutionId: 'i1', studentId: 's1' })).toBe(true);
     expect(can(resp, 'student.view', { institutionId: 'i1', studentId: 's2' })).toBe(false);
     expect(can(resp, 'reportCard.edit', { institutionId: 'i1', studentId: 's1' })).toBe(false);
+    expect(can(resp, 'attendance.view', { institutionId: 'i1', studentId: 's1' })).toBe(true);
+    expect(can(resp, 'attendance.view', { institutionId: 'i1', classId: 'c1' })).toBe(false);
+    expect(can(resp, 'portal.view')).toBe(true);
+    for (const a of [prof, gestor]) expect(can(a, 'portal.view')).toBe(false);
   });
 
   it('permissão revogada deixa de produzir efeito', () => {
@@ -101,14 +105,14 @@ describe('autorização com escopo', () => {
 });
 
 describe('formulários de boletim', () => {
-  const schema = makeFundamentalDraftSchema({ min: '0', max: '10' });
+  const schema = makeFundamentalDraftSchema({ scale: { min: '0', max: '10' }, periodFormula: 'WEIGHTED_MEAN' });
   const draft = (status: 'PENDING' | 'GRADED' | 'ABSENT' | 'EXEMPT', value: string, absences = 2): FundamentalDraft => ({
     kind: 'FUNDAMENTAL',
     generalOpinion: 'ok',
+    attendance: { totalClasses: 40, absences },
     components: {
       mat: {
         opinion: '',
-        attendance: { totalClasses: 40, absences },
         assessments: [{ id: 'a1', label: 'Prova', kind: 'REGULAR', weight: '1', status, value }],
       },
     },
@@ -121,6 +125,17 @@ describe('formulários de boletim', () => {
     expect(schema.safeParse(draft('ABSENT', '')).success).toBe(true);
   });
 
+  it('soma de pontos: a nota não passa do valor da atividade', () => {
+    const sum = makeFundamentalDraftSchema({ scale: { min: '0', max: '10' }, periodFormula: 'SUM' });
+    const d = draft('GRADED', '3,5');
+    d.components.mat!.assessments[0]!.weight = '3';
+    const r = sum.safeParse(d);
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.message).toBe('Esta atividade vale até 3 pontos');
+    d.components.mat!.assessments[0]!.value = '3';
+    expect(sum.safeParse(d).success).toBe(true);
+  });
+
   it('faltas não podem superar aulas', () => {
     expect(schema.safeParse(draft('GRADED', '7', 41)).success).toBe(false);
   });
@@ -129,6 +144,8 @@ describe('formulários de boletim', () => {
     expect(toAssessmentInput(draft('GRADED', ' 7,5 ').components.mat!.assessments[0]!).result).toEqual({ status: 'GRADED', value: '7.5' });
     expect(countPending(draft('PENDING', ''))).toBe(1);
     expect(countPending(draft('GRADED', '7'))).toBe(0);
+    // A frequência vem da chamada diária: sem chamada registrada não vira pendência de quem edita.
+    expect(countPending({ ...draft('GRADED', '7'), attendance: { totalClasses: 0, absences: 0 } })).toBe(0);
   });
 
   it('educação infantil não tem campo de nota e exige registros qualitativos', () => {
@@ -140,5 +157,6 @@ describe('formulários de boletim', () => {
     };
     expect(infantilDraftSchema.safeParse({ ...inf, fields: { eu: { ...inf.fields.eu, nota: '9' } } }).data?.fields.eu).not.toHaveProperty('nota');
     expect(countPending(inf)).toBe(2);
+    expect(countPending({ ...inf, attendance: { totalClasses: 0, absences: 0 } })).toBe(2);
   });
 });

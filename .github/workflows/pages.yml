@@ -26,8 +26,9 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Validação (tipos, lint, testes unitários)
+      - name: Validação (guarda do repositório, tipos, lint, testes unitários)
         run: |
+          npm run guard
           npm run typecheck
           npm run lint
           npm test

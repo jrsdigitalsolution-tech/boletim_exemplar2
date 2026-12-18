@@ -73,8 +73,8 @@ describe('apuração do período', () => {
   });
 
   it('soma (avaliações que compõem a nota) e rejeita soma acima da escala', () => {
-    expect(computePeriodResult(rule({ periodFormula: 'SUM' }), [g('3'), g('4.5')]).value).toBe('7.5');
-    expect(() => computePeriodResult(rule({ periodFormula: 'SUM' }), [g('6'), g('6')])).toThrow(/fora da escala/);
+    expect(computePeriodResult(rule({ periodFormula: 'SUM' }), [g('3', '5'), g('4.5', '5')]).value).toBe('7.5');
+    expect(() => computePeriodResult(rule({ periodFormula: 'SUM' }), [g('6', '6'), g('6', '6')])).toThrow(/fora da escala/);
   });
 
   it('nota zero é diferente de pendente', () => {
@@ -144,6 +144,24 @@ describe('apuração do período', () => {
         return a.value === b.value;
       }),
     );
+  });
+});
+
+describe('soma de pontos (bimestre)', () => {
+  const sum = rule({ periodFormula: 'SUM', passingGrade: '6' });
+  it('cada atividade respeita o próprio valor máximo', () => {
+    expect(computePeriodResult(sum, [g('4', '4'), g('2.5', '3'), g('2', '2'), g('0.5', '1')]).value).toBe('9.0');
+    expect(() => computePeriodResult(sum, [g('3.5', '3')])).toThrow(/acima do máximo da atividade \(3 pontos\)/);
+  });
+  it('falta na atividade conta zero e recuperação substitui se maior', () => {
+    expect(computePeriodResult(sum, [g('3', '4'), absent('3'), g('2', '2')]).value).toBe('5.0');
+    const r = computePeriodResult(sum, [g('2', '4'), g('1', '3'), g('1', '2'), rec('6.5')]);
+    expect(r).toMatchObject({ value: '6.5', recoveryApplied: true });
+  });
+  it('média anual dos 4 bimestres define a situação', () => {
+    const p = (v: string) => computePeriodResult(sum, [g(v, '10')]);
+    expect(computeAnnualResult(sum, [p('7'), p('5'), p('6'), p('6.5')])).toEqual({ status: 'COMPLETE', value: '6.1', outcome: 'MET' });
+    expect(computeAnnualResult(sum, [p('5'), p('5'), p('6'), p('6')]).outcome).toBe('NOT_MET');
   });
 });
 

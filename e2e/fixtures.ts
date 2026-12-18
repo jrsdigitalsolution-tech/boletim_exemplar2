@@ -35,7 +35,7 @@ export async function expectAccessible(page: Page, context: string) {
 }
 
 /** Troca o perfil de demonstração: faixa do topo no desktop; no celular, pelo painel da conta (avatar). */
-export async function switchProfile(page: Page, label: 'Gestão' | 'Professor(a)') {
+export async function switchProfile(page: Page, label: 'Gestão' | 'Professor(a)' | 'Família') {
   await page.getByRole('dialog').waitFor({ state: 'detached' }); // painel anterior terminando de fechar
   const visible = page.locator('[aria-label="Perfil de demonstração"]').filter({ visible: true });
   const account = page.getByRole('button', { name: 'Conta e perfil de demonstração' });

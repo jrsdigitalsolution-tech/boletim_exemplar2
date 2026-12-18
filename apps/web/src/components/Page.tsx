@@ -1,9 +1,10 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import * as m from 'motion/react-m';
 import { Book } from '@semear/illustrations';
-import { Breadcrumbs, Button, ErrorState, cx } from '@semear/ui';
+import { Info } from 'lucide-react';
+import { Breadcrumbs, Button, ErrorState, IconButton, Modal, cx } from '@semear/ui';
 import { motion as tokens } from '@semear/tokens';
 import { ApiError, NetworkError } from '../lib/api';
 import { useIsMobile } from '../lib/hooks';
@@ -24,6 +25,7 @@ export function PageHeader({
   leading,
   titleId,
   centered = false,
+  compact = false,
   extra,
 }: {
   title: ReactNode;
@@ -34,6 +36,8 @@ export function PageHeader({
   titleId?: string;
   /** Celular: cabeçalho centralizado estilo "cartão de contato" (perfil). */
   centered?: boolean;
+  /** Celular: título só na barra (pequeno) e subtítulo atrás de um ícone de informação. */
+  compact?: boolean;
   /** Conteúdo abaixo do título (ex.: atalhos em botões redondos). */
   extra?: ReactNode;
 }) {
@@ -43,6 +47,8 @@ export function PageHeader({
   const back = crumbs?.filter((c) => c.to).at(-1);
   const backTo = back?.to;
   const backLabel = back?.label;
+  const inBar = compact && isMobile;
+  const [infoOpen, setInfoOpen] = useState(false);
 
   // Publica título e destino de volta para a barra do celular (o set ignora valores iguais).
   useEffect(() => {
@@ -54,6 +60,10 @@ export function PageHeader({
   useEffect(() => {
     if (!header) return;
     if (!isMobile || !h1.current) return header.setCollapsed(false);
+    if (compact) {
+      header.setCollapsed(true);
+      return () => header.setCollapsed(false);
+    }
     // Altura da barra fixa (0 quando ela deixa de ser fixa, em telas baixas).
     const top = Math.max(0, Math.round(document.querySelector('[data-topbar]')?.getBoundingClientRect().bottom ?? 52));
     const io = new IntersectionObserver(([e]) => header.setCollapsed(!e!.isIntersecting), { rootMargin: `-${top}px 0px 0px 0px` });
@@ -62,11 +72,20 @@ export function PageHeader({
       io.disconnect();
       header.setCollapsed(false);
     };
-  }, [header, isMobile]);
+  }, [header, isMobile, compact]);
 
   const mobileActions = isMobile && header?.actionsSlot;
+  const info = inBar && subtitle && (
+    <IconButton label="Sobre esta página" icon={<Info size={20} />} aria-haspopup="dialog" onPress={() => setInfoOpen(true)} />
+  );
+  const barContent = (actions || info) && (
+    <div className={s.barActions}>
+      {info}
+      {actions}
+    </div>
+  );
   return (
-    <header className={cx(s.header, centered && s.centered)}>
+    <header className={cx(s.header, centered && s.centered, inBar && s.inBar)}>
       {crumbs && (
         <div className={s.crumbs}>
           <Breadcrumbs
@@ -86,15 +105,20 @@ export function PageHeader({
       <div className={s.row}>
         {leading && <span className={s.leading}>{leading}</span>}
         <div className={s.titles}>
-          <h1 id={titleId} ref={h1}>
+          <h1 id={titleId} ref={h1} className={inBar ? 'sr-only' : undefined}>
             {title}
           </h1>
-          {subtitle && <div className={s.subtitle}>{subtitle}</div>}
+          {subtitle && !inBar && <div className={s.subtitle}>{subtitle}</div>}
         </div>
         {actions && !mobileActions && <div className={s.actions}>{actions}</div>}
       </div>
       {extra}
-      {actions && mobileActions && createPortal(<div className={s.barActions}>{actions}</div>, mobileActions)}
+      {barContent && mobileActions && createPortal(barContent, mobileActions)}
+      {info && (
+        <Modal isOpen={infoOpen} onOpenChange={setInfoOpen} title={typeof title === 'string' ? title : 'Sobre esta página'} size="sm">
+          <p className={s.infoText}>{subtitle}</p>
+        </Modal>
+      )}
     </header>
   );
 }

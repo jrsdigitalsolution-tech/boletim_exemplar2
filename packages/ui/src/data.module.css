@@ -8,7 +8,7 @@
 .padded { padding: var(--space-5); }
 /* Fundos tingidos da identidade visual (verde, azul e limão da logo; quente e vermelho para alertas). */
 .tint-green { background: var(--tint-green); border-color: #d6ebd7; }
-.tint-blue { background: var(--tint-blue); border-color: #d9e2fb; }
+.tint-blue { background: var(--tint-blue); border-color: var(--blue-200); }
 .tint-lime { background: var(--tint-lime); border-color: #e6efbd; }
 .tint-warm { background: var(--tint-warm); border-color: #f1e2c1; }
 .tint-red { background: var(--tint-red); border-color: #f3d3ce; }
@@ -23,7 +23,7 @@
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: 0.02em;
-  box-shadow: inset 0 0 0 1px rgb(32 51 42 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(16 28 63 / 0.06);
 }
 
 .tableWrap { overflow-x: auto; }

@@ -52,6 +52,76 @@ export interface Api {
   /** Conclui a chamada ou, se já concluída, registra uma correção. Exige todos os alunos marcados. */
   completeAttendance(classId: string, date: string, entries: AttendanceEntries, expectedRowVersion: number): Promise<AttendanceSheet>;
   getStudentAttendance(studentId: string): Promise<StudentAttendance>;
+  /** Boletim do ano: os 4 bimestres lado a lado. Para responsáveis, só bimestres publicados. */
+  getAnnualReport(studentId: string): Promise<AnnualReport>;
+  /** Início do portal das famílias: filhos vinculados e avisos (boletins publicados e faltas). */
+  getFamilyHome(): Promise<FamilyHome>;
+}
+
+export interface AnnualPeriod {
+  id: string;
+  name: string;
+  status: AssessmentPeriod['status'];
+  /** Conteúdo visível: publicado (oficial) ou, para a equipe, em elaboração. */
+  visibility: 'PUBLISHED' | 'DRAFT' | 'HIDDEN';
+  publishedAt: string | null;
+}
+
+export interface AnnualReport {
+  student: Student;
+  className: string;
+  stageName: string;
+  stageKind: Stage['kind'];
+  shift: ClassGroup['shift'];
+  schoolYear: string;
+  ruleLabel: string;
+  passingGrade: string | null;
+  periods: AnnualPeriod[];
+  /** Fundamental: pontos de cada bimestre (`null` = indisponível) e média anual. A frequência é a do ano, em `attendance`. */
+  components: {
+    id: string;
+    name: string;
+    values: (string | null)[];
+    /** Média dos bimestres disponíveis (parcial até o fim do ano). */
+    mean: string | null;
+    /** Situação só quando os 4 bimestres estão disponíveis. */
+    outcome: 'MET' | 'NOT_MET' | 'NO_CRITERION' | 'INCOMPLETE';
+  }[];
+  /** Educação Infantil: indicador de cada campo de experiência por bimestre. */
+  fields: { id: string; name: string; indicators: (string | null)[] }[];
+  opinions: (string | null)[];
+  attendance: { totalClasses: number; absences: number; percent: string | null };
+}
+
+export interface FamilyChild {
+  student: Student;
+  className: string;
+  stageName: string;
+  stageKind: Stage['kind'];
+  shift: ClassGroup['shift'];
+  illustration: ClassGroup['illustration'];
+  teachers: string[];
+  currentPeriodName: string;
+  /** Frequência nas chamadas do bimestre atual. */
+  attendancePercent: string | null;
+  absencesInPeriod: number;
+  latestReport: { periodId: string; periodName: string; publishedAt: string } | null;
+}
+
+export interface FamilyNotice {
+  id: string;
+  at: string;
+  kind: 'REPORT' | 'ABSENCE' | 'JUSTIFIED';
+  studentId: string;
+  title: string;
+  text: string;
+  href: string;
+}
+
+export interface FamilyHome {
+  guardianName: string;
+  children: FamilyChild[];
+  notices: FamilyNotice[];
 }
 
 export interface SchoolContext {
@@ -80,7 +150,7 @@ export interface Dashboard {
   reportCardTotal: number;
   period: AssessmentPeriod;
   periodElapsedPercent: number;
-  byClass: { classId: string; name: string; stageName: string; filledPercent: number; total: number; published: number }[];
+  byClass: { classId: string; name: string; stageName: string; stageKind: Stage['kind']; filledPercent: number; total: number; published: number }[];
   byTeacher: { teacherId: string; name: string; classNames: string[]; filledPercent: number; pending: number }[];
   activities: Activity[];
   pendencies: { id: string; text: string; count: number; href: string }[];
@@ -175,7 +245,8 @@ export interface StudentAttendance {
   percent: string | null;
   absenceStreak: number;
   /** Dias letivos do período inteiro (futuros sem marcação). */
-  days: { date: string; mark: AttendanceMark | null; reason: JustificationReason | null; future: boolean }[];
+  /** `recordedAt`: conclusão da chamada do dia; `correctedAt`: última correção, se houve. */
+  days: { date: string; mark: AttendanceMark | null; reason: JustificationReason | null; future: boolean; recordedAt: string | null; correctedAt: string | null }[];
 }
 
 export type Evolution =

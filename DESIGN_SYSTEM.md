@@ -13,7 +13,7 @@ Traços distintivos (para não parecer template):
   - O contraste do texto secundário sobre o traço é ≥ 5:1. Não aparece na impressão.
   - Revelado com fade depois que a primeira tela assenta (`main.tsx`); a imagem só é associada nesse momento.
 - **Barras de rolagem invisíveis** em todo o app (`scrollbar-width: none` e `::-webkit-scrollbar`), por decisão do proprietário. A rolagem e o foco por teclado continuam funcionando.
-- **Raios generosos e consistentes** (cards 20 px, controles 12 px) com *squircle* aproximado via `border-radius` maior em cards de destaque.
+- **Cantos levemente arredondados e consistentes** (cartões 10 px, controles e chips 6 px, selos 4 px). Círculo só em fotos, pontos e botões redondos de ícone; nada de pílulas (decisão do proprietário, 16/12/2026).
 - **Ilustrações de "argila digital"** como âncora emocional nas telas de entrada, estados vazios e cards de turma — nunca como enfeite em telas de trabalho denso (editor).
 - **Indicadores de progresso em forma de anel/broto**, não barras genéricas; nunca usados para comparar alunos.
 - **Densidade adaptável**: modo confortável (padrão) e compacto (editor/tabelas).
@@ -21,6 +21,14 @@ Traços distintivos (para não parecer template):
 Evitar: gradientes chamativos, glassmorphism, neon, sombras duras, dashboards cheios de gráficos sem pergunta clara.
 
 ## 2. Cores
+
+> **Atualização (15/12/2026, [ADR-0015](docs/adr/0015-predominancia-do-azul-e-padroes-mobile.md)):** o **azul da logo passa a predominar**:
+> - primária `#1738C8` (azul CRP);
+> - marinho `#0B1F5C` na barra lateral e nas superfícies de marca;
+> - fundo porcelana `#F3F6FB`;
+> - verde `#066B1F` e limão `#C8E801` como acentos (sucesso, indicador ativo, anel da logo).
+>
+> Cartões são brancos e a cor fica no selo do ícone. O que vem abaixo é histórico.
 
 > **Atualização (30/11/2026, ADR-0013):** a paleta foi harmonizada com a logo do Colégio Prof.(a) Rosana Ponte. Primária `#035219` (verde institucional), secundária `#0D3DE1` (azul do monograma), gráficos `#09831E`, decorativos `#0BBB22` e `#C8E801`, e fundos de card tingidos (`--tint-*`). Os valores abaixo da paleta original ficam como histórico; a fonte da verdade é `packages/tokens/src/tokens.css`, com contraste verificado por teste.
 
@@ -85,11 +93,12 @@ Status sempre acompanhado de ícone + texto (não depender só da cor).
 - Espaçamento em escala de 4 px: `4 8 12 16 20 24 32 40 48 64`.
 - Grid: 4 colunas (< 640 px), 8 (640–1024), 12 (≥ 1024); gutter 16/24 px; conteúdo máx. 1280 px.
 - Breakpoints: `sm 640 · md 768 · lg 1024 · xl 1280`.
-- Raios: `sm 8 · md 12 · lg 16 · xl 20 · 2xl 28 · full`.
+- Raios: `sm 4 · md 6 · lg 8 · xl 10 · 2xl 12 · full` (`full` só para círculos).
 - Elevação (sombras suaves em duas camadas, cor da tinta com baixa opacidade):
   - `e1: 0 1px 2px rgb(32 51 42 / .06), 0 1px 1px rgb(32 51 42 / .04)`
   - `e2: 0 4px 12px rgb(32 51 42 / .07), 0 1px 3px rgb(32 51 42 / .05)`
   - `e3: 0 12px 32px rgb(32 51 42 / .10), 0 2px 6px rgb(32 51 42 / .05)` (modais, popovers)
+  - `--shadow-lift`: ampla + curta + filete de 1 px. É usada em blocos de destaque, como a faixa e as listas da Revisão.
 - Foco: anel de 2 px `--color-focus-ring` + offset 2 px, sempre visível em navegação por teclado (`:focus-visible`), área mínima de alvo 24×24 px (WCAG 2.5.8), preferencialmente 44×44 px em toque.
 
 ## 5. Iconografia e ilustração
@@ -135,6 +144,22 @@ Cada componente terá: props tipadas, estados (default, hover, focus, active, di
     - **faixa de alunos** com gesto de deslizar;
     - grupo de rádio como **seletor segmentado**;
     - **listas agrupadas** (bloco único com divisórias) e **títulos de seção em maiúsculas**;
-    - **`StatusAvatar`** (status como selo de ícone no avatar);
-    - **cabeçalho de cartão de contato** (`PageHeader centered` + atalhos redondos);
+    - **cabeçalho de cartão de contato** (`PageHeader centered` numa placa branca, com a barra de atalhos no pé: colunas iguais separadas por fios, ícone sobre rótulo, sem botões redondos);
     - **contadores nas abas**.
+
+## Folha do documento e resumos em casas
+
+- **Folha do documento** (perfil do aluno: boletim atual e boletim do ano): um só bloco branco. No topo, uma faixa com o que é o documento, a situação e as ações (baixar como `IconButton` com nome acessível; "Abrir no editor" com rótulo), presa à folha por um fio. Não há cartão separado em cima nem moldura dupla; a faixa não sai na impressão (`.no-print`).
+- **Documento não oficial**: selo em forma de carimbo âmbar (`--color-warning` sobre `--color-warning-soft`, contorno `currentColor`), com ícone e texto por extenso. Não usa maiúsculas.
+- **Matérias no celular**: blocos separados por fios, sem cartão dentro da folha. No boletim do ano, os quatro bimestres ficam em colunas divididas por fios finos. Abaixo, uma faixa com "Média anual/parcial", com rótulo e número centralizados. A frequência é uma só no ano (vem da chamada diária) e fica no rodapé. A área da média recebe a cor clara da situação (`*-soft`), e o selo ao lado do nome diz a situação por extenso.
+- **Resumo em casas** (frequência): uma folha branca com quatro casas do mesmo molde. Ficam em 4 colunas no computador e em 2 × 2 no celular, separadas por fios. A cor de status fica só no selo do ícone. A subgrade alinha os números entre as casas.
+- **Calendário de presença**: o mês inteiro, de segunda a sexta, sempre com 5 semanas e células de 44 px. Os dias úteis fora do bimestre aparecem só como número apagado, e o leitor de tela anuncia a situação de cada dia. No celular, a nota explicativa fica atrás de um ⓘ.
+
+## Post-its (papel, tinta e fita)
+
+- Papéis: `--lime-100`, `--blue-100`, `--green-100`, `--sun-100`. Tintas aprovadas: `ink-900`, `ink-700`, `green-800`, `blue-700`, `navy-900`, todas com contraste ≥ 4,5:1, testado em `tokens.test.ts`.
+- Fitas: `--tape-lime`, `--tape-sky`, `--tape-sun`, `--tape-clay`. São translúcidas, só enfeite e nunca levam texto.
+- Em listas, aplique `.postit-mix` no contêiner para alternar papel, tinta e fita pela posição. Cada post-it lê `var(--paper)`, `var(--ink)` e `var(--tape)`, com limão como padrão. Fora de listas (ex.: o bloco de recados do painel, que muda de ordem), use `.mix-1` a `.mix-4` direto no post-it.
+- Papel com significado (etapa da turma, faltas seguidas) define o próprio `--paper`; nesse caso, só a fita varia.
+- Inclinação de até ±1,5°. O post-it endireita ao apontar e fica parado com movimento reduzido.
+

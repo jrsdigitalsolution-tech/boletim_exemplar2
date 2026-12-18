@@ -18,3 +18,5 @@ Status possíveis: Proposto · Aceito · Substituído por ADR-XXXX.
 | [0011](0011-responsividade-e-transicoes.md) | Responsividade, áreas seguras e transições | Aceito |
 | [0012](0012-chamada-diaria.md) | Chamada diária (módulo de presença) | Aceito (premissas a validar) |
 | [0013](0013-identidade-visual-institucional.md) | Identidade visual institucional (logo, paleta, fundos) | Aceito (logo vetorial a validar com a escola) |
+| [0014](0014-bimestres-soma-de-pontos-e-portal-das-familias.md) | Bimestres, soma de pontos e portal das famílias | Aceito (regras a validar com a escola) |
+| [0015](0015-predominancia-do-azul-e-padroes-mobile.md) | Predominância do azul da logo e padrões de app no celular | Aceito (a validar com a escola) |

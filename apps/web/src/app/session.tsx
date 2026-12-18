@@ -14,7 +14,11 @@ interface SessionValue {
 
 const SessionContext = createContext<SessionValue | null>(null);
 
-const names: Record<DemoProfile, string> = { gestor: 'Gestão (demonstração)', professor: 'Eduardo Machado (docente fictício)' };
+const names: Record<DemoProfile, string> = {
+  gestor: 'Gestão (demonstração)',
+  professor: 'Eduardo Machado (docente fictício)',
+  familia: 'Adriana Santana (responsável fictícia)',
+};
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();

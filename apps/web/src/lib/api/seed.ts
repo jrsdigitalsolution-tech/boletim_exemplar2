@@ -63,11 +63,12 @@ export const stages: Stage[] = [
 ];
 
 export const periods: AssessmentPeriod[] = [
-  { id: 'p1', schoolYearId: 'sy-2026', name: '1º trimestre', order: 1, startsOn: '2026-02-02', endsOn: '2026-05-08', status: 'CLOSED' },
-  { id: 'p2', schoolYearId: 'sy-2026', name: '2º trimestre', order: 2, startsOn: '2026-05-11', endsOn: '2026-08-28', status: 'CLOSED' },
-  { id: 'p3', schoolYearId: 'sy-2026', name: '3º trimestre', order: 3, startsOn: '2026-08-31', endsOn: '2026-12-11', status: 'CURRENT' },
+  { id: 'p1', schoolYearId: 'sy-2026', name: '1º bimestre', order: 1, startsOn: '2026-02-02', endsOn: '2026-04-17', status: 'CLOSED' },
+  { id: 'p2', schoolYearId: 'sy-2026', name: '2º bimestre', order: 2, startsOn: '2026-04-20', endsOn: '2026-07-03', status: 'CLOSED' },
+  { id: 'p3', schoolYearId: 'sy-2026', name: '3º bimestre', order: 3, startsOn: '2026-07-27', endsOn: '2026-10-02', status: 'CLOSED' },
+  { id: 'p4', schoolYearId: 'sy-2026', name: '4º bimestre', order: 4, startsOn: '2026-10-05', endsOn: '2026-12-18', status: 'CURRENT' },
 ];
-export const currentPeriodId = 'p3';
+export const currentPeriodId = 'p4';
 export const TIME_ZONE = 'America/Sao_Paulo';
 
 /**
@@ -83,19 +84,22 @@ export function schoolToday(now = new Date()): string {
 }
 export const attendanceSheetId = (classId: string, date: string) => `att-${classId}-${date}`;
 
-/** Regra FICTÍCIA de demonstração. Não fixa média mínima nem frequência mínima: esses critérios são da instituição. */
+/**
+ * Regra de DEMONSTRAÇÃO conforme as decisões do proprietário: soma de pontos por bimestre (até 10),
+ * aprovação com média anual 6. Recuperação, frequência mínima e fechamento anual: a validar com a escola.
+ */
 export const rule: GradingRule = gradingRuleSchema.parse({
   id: 'rule-demo',
-  version: 1,
-  label: 'Regra de demonstração v1 (fictícia)',
+  version: 2,
+  label: 'Soma de pontos por bimestre — demonstração (a validar)',
   scale: { min: '0', max: '10' },
   decimals: 1,
   rounding: { mode: 'HALF_UP', step: null },
-  periodFormula: 'WEIGHTED_MEAN',
+  periodFormula: 'SUM',
   absentPolicy: 'COUNTS_AS_ZERO',
   recoveryPolicy: 'REPLACE_IF_HIGHER',
   annual: { formula: 'ARITHMETIC_MEAN', basis: 'ROUNDED', periodWeights: null },
-  passingGrade: null,
+  passingGrade: '6',
   minimumAttendancePercent: null,
 });
 
@@ -140,6 +144,9 @@ const OPINIONS = [
   'Participa com interesse; recomenda-se continuar estimulando a leitura em casa.',
   'Período de bons progressos, especialmente na colaboração com os colegas.',
 ];
+
+/** Responsável fictícia do portal de demonstração e suas duas filhas (mesmo sobrenome na semente). */
+export const demoFamily = { guardian: { id: 'r1', name: 'Adriana Santana', relationship: 'Mãe' }, studentIds: ['s18', 's61'] } as const;
 
 export interface Db {
   teachers: Teacher[];
@@ -217,16 +224,22 @@ export const stageKindOf = (c: ClassGroup): StageKind => stages.find((s) => s.id
 export const componentsFor = (kind: StageKind) => components.filter((c) => c.stageKinds.includes(kind));
 export const reportCardId = (studentId: string, periodId: string) => `rc-${studentId}-${periodId}`;
 
-const grade = (r: ReturnType<typeof rng>) => (Math.min(100, Math.max(40, Math.round(r.int(50, 100) - r.next() * 8))) / 10).toFixed(1);
+/** Pontos obtidos numa atividade que vale `max` (múltiplos de meio ponto). */
+const grade = (r: ReturnType<typeof rng>, max: string) => {
+  const frac = Math.min(1, Math.max(0.35, r.int(50, 100) / 100 - r.next() * 0.1));
+  return (Math.round(Number(max) * frac * 2) / 2).toFixed(1);
+};
 
 function fundamentalDraft(r: ReturnType<typeof rng>, kind: StageKind, fill: number, periodOrder: number): FundamentalDraft {
   const comps: FundamentalDraft['components'] = {};
+  let absences = 0;
   for (const c of componentsFor(kind)) {
     const base: Omit<AssessmentEntry, 'status' | 'value'>[] = [
-      { id: `${c.id}-av1`, label: `Avaliação ${periodOrder}.1`, kind: 'REGULAR', weight: '2' },
-      { id: `${c.id}-trab`, label: 'Trabalho', kind: 'REGULAR', weight: '1' },
-      { id: `${c.id}-ativ`, label: 'Atividades', kind: 'REGULAR', weight: '1' },
-      { id: `${c.id}-rec`, label: 'Recuperação', kind: 'RECOVERY', weight: '1' },
+      { id: `${c.id}-av1`, label: `Prova do ${periodOrder}º bimestre`, kind: 'REGULAR', weight: '4' },
+      { id: `${c.id}-trab`, label: 'Trabalho', kind: 'REGULAR', weight: '3' },
+      { id: `${c.id}-ativ`, label: 'Atividades', kind: 'REGULAR', weight: '2' },
+      { id: `${c.id}-part`, label: 'Participação', kind: 'REGULAR', weight: '1' },
+      { id: `${c.id}-rec`, label: 'Recuperação', kind: 'RECOVERY', weight: '10' },
     ];
     const assessments = base.map((a): AssessmentEntry => {
       if (a.kind === 'RECOVERY') return { ...a, status: 'PENDING', value: '' };
@@ -234,15 +247,16 @@ function fundamentalDraft(r: ReturnType<typeof rng>, kind: StageKind, fill: numb
       const roll = r.next();
       if (roll < 0.03) return { ...a, status: 'ABSENT', value: '' };
       if (roll < 0.05 && c.id === 'edf') return { ...a, status: 'EXEMPT', value: '' };
-      return { ...a, status: 'GRADED', value: grade(r) };
+      return { ...a, status: 'GRADED', value: grade(r, a.weight) };
     });
+    // Mesma ordem de sorteios de antes, para a semente gerar os mesmos alunos e notas.
+    if (fill > 0) absences = Math.max(absences, r.int(0, 4));
     comps[c.id] = {
       assessments,
-      attendance: fill > 0 ? { totalClasses: c.id === 'mat' || c.id === 'lp' ? 48 : 24, absences: r.int(0, 4) } : { totalClasses: 0, absences: 0 },
       opinion: fill >= 1 && r.next() < 0.3 ? r.pick(OPINIONS) : '',
     };
   }
-  return { kind: 'FUNDAMENTAL', components: comps, generalOpinion: fill >= 1 ? r.pick(OPINIONS) : '' };
+  return { kind: 'FUNDAMENTAL', components: comps, attendance: fill > 0 ? { totalClasses: 50, absences } : { totalClasses: 0, absences: 0 }, generalOpinion: fill >= 1 ? r.pick(OPINIONS) : '' };
 }
 
 function infantilDraft(r: ReturnType<typeof rng>, fill: number, periodOrder: number): InfantilDraft {
@@ -310,6 +324,8 @@ export function createDb(seed = 2026, today = schoolToday()): Db {
     }
   });
 
+  for (const id of demoFamily.studentIds) guardians.set(id, [{ ...demoFamily.guardian }, ...(guardians.get(id) ?? []).slice(1)]);
+
   const reportCards = new Map<string, ReportCardSummary>();
   const drafts = new Map<string, ReportCardDraft>();
   const changeLogs = new Map<string, ChangeLogEntry[]>();
@@ -343,14 +359,17 @@ export function createDb(seed = 2026, today = schoolToday()): Db {
       const draft = kind === 'INFANTIL' ? infantilDraft(r, fill, p.order) : fundamentalDraft(r, kind, fill, p.order);
       if (fill === 1 && draft.kind === 'FUNDAMENTAL') {
         for (const comp of Object.values(draft.components)) {
-          for (const a of comp.assessments) if (a.kind === 'REGULAR' && a.status === 'PENDING') Object.assign(a, { status: 'GRADED', value: grade(r) });
+          for (const a of comp.assessments) if (a.kind === 'REGULAR' && a.status === 'PENDING') Object.assign(a, { status: 'GRADED', value: grade(r, a.weight) });
         }
       }
       const id = reportCardId(s.id, p.id);
       const teacher = teachers.find((t) => t.id === c.teacherIds[0])!;
-      const day = p.status === 'CURRENT' ? r.int(10, 26) : 20;
-      const month = p.status === 'CURRENT' ? 11 : p.order === 1 ? 5 : 8;
-      const at = new Date(Date.UTC(2026, month - 1, day, r.int(11, 21), r.int(0, 59))).toISOString();
+      // Bimestres encerrados: publicados alguns dias após o fim; atual: atualizado em novembro.
+      const at = (
+        p.status === 'CURRENT'
+          ? new Date(Date.UTC(2026, 10, r.int(10, 26), r.int(11, 21), r.int(0, 59)))
+          : new Date(Date.parse(`${p.endsOn}T00:00:00Z`) + (4 * 24 + r.int(11, 21)) * 3_600_000 + r.int(0, 59) * 60_000)
+      ).toISOString();
       reportCards.set(id, {
         id,
         studentId: s.id,

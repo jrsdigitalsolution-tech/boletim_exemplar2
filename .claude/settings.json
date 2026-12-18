@@ -44,8 +44,37 @@
       "PowerShell(ls env:*)",
       "PowerShell(printenv*)",
       "PowerShell(gci env:*)",
+      "Bash(cat *.env*)",
+      "Bash(head *.env*)",
+      "Bash(tail *.env*)",
+      "Bash(less *.env*)",
+      "Bash(more *.env*)",
+      "Bash(type *.env*)",
+      "Bash(grep * *.env*)",
+      "Bash(source *.env*)",
+      "Bash(printenv*)",
+      "Bash(env)",
+      "Bash(export -p*)",
+      "Bash(set)",
+      "Bash(declare -x*)",
+      "Bash(compgen -e*)",
       "mcp__supabase-crm",
       "mcp__supabase-erp"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/guard.mjs\" --hook",
+            "timeout": 20,
+            "statusMessage": "Guarda do repositório"
+          }
+        ]
+      }
     ]
   }
 }

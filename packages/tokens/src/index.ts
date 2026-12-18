@@ -17,10 +17,10 @@ export const motion = {
 
 /** Cores de gráfico (espelham tokens.css) para bibliotecas que exigem valores literais. */
 export const chart = {
-  series: '#09831e',
-  track: '#e3eae5',
-  grid: '#e3eae5',
-  axis: '#4a5e54',
+  series: '#1738c8',
+  track: '#e2e7f2',
+  grid: '#e2e7f2',
+  axis: '#46526e',
 } as const;
 
 export type Easing = readonly [number, number, number, number];

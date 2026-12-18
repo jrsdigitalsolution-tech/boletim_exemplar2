@@ -13,8 +13,8 @@ const PAGES: PageCheck[] = [
   '/painel',
   '/turmas',
   '/turmas/c3',
-  '/turmas/c3/boletins/p3',
-  '/turmas/c1/boletins/p3',
+  '/turmas/c3/boletins/p4',
+  '/turmas/c1/boletins/p4',
   '/alunos/s40',
   '/alunos/s40?aba=presenca',
   '/revisao',
@@ -141,7 +141,7 @@ test.describe('áreas seguras (notch, ilha dinâmica, barra de gestos)', () => {
 
   test('retrato: conteúdo fora do notch e da barra de gestos', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/turmas/c3/boletins/p3');
+    await page.goto('/turmas/c3/boletins/p4');
     await settle(page);
     await simulate(page, { top: 47, right: 0, bottom: 34, left: 0 });
     const r = await page.evaluate(() => {
@@ -155,7 +155,7 @@ test.describe('áreas seguras (notch, ilha dinâmica, barra de gestos)', () => {
     const barItems = await page.locator('[data-topbar] :is(a, button)').filter({ visible: true }).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
     expect(barItems.length).toBeGreaterThan(0);
     expect(Math.min(...barItems)).toBeGreaterThanOrEqual(47);
-    await expect(page.getByRole('button', { name: /^Protótipo com dados fictícios/ })).toBeVisible(); // selo sempre visível
+    await expect(page.getByRole('button', { name: /^Conta e perfil de demonstração — protótipo com dados fictícios/ })).toBeVisible(); // selo sempre visível
     const footerBottom = await page.locator('footer').last().evaluate((f) => f.getBoundingClientRect().bottom);
     const tabTop = await page.locator('nav[aria-label="Navegação principal (móvel)"]').evaluate((n) => n.getBoundingClientRect().top);
     expect(footerBottom).toBeLessThanOrEqual(tabTop); // barra de ações acima da barra de abas
@@ -180,7 +180,7 @@ test.describe('padrões de app no celular', () => {
   test.skip(({ browserName }) => browserName === 'firefox');
 
   test('modal abre como bottom sheet de largura total', async ({ page }) => {
-    await page.goto('/turmas/c3/boletins/p3');
+    await page.goto('/turmas/c3/boletins/p4');
     await settle(page);
     await page.getByRole('button', { name: 'Pré-visualizar' }).click();
     const dialog = page.getByRole('dialog', { name: 'Pré-visualização' });

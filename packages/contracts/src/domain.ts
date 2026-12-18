@@ -1,6 +1,6 @@
 import '@semear/grading-engine/zod-config';
 import { z } from 'zod';
-import { assessmentResultSchema, decimalString, type AssessmentInput } from '@semear/grading-engine';
+import { assessmentResultSchema, decimalString, type AssessmentInput, type GradingRule } from '@semear/grading-engine';
 import type { Json } from './canonical-json';
 import type { ReportCardState } from './report-card-machine';
 
@@ -79,6 +79,7 @@ export const assessmentStatusLabels = {
   EXEMPT: 'Dispensada',
 } as const;
 
+/** Frequência do período: o servidor a preenche com os totais da chamada diária (não é digitada no boletim). */
 const attendance = z
   .object({
     totalClasses: z.number({ error: 'Informe as aulas dadas' }).int('Use número inteiro').min(0, 'Não pode ser negativo').max(400, 'Valor muito alto'),
@@ -86,7 +87,8 @@ const attendance = z
   })
   .refine((a) => a.absences <= a.totalClasses, { message: 'Faltas não podem superar as aulas dadas', path: ['absences'] });
 
-export function makeFundamentalDraftSchema(scale: { min: string; max: string }) {
+/** Na soma de pontos (`SUM`) cada atividade vale até o próprio `weight` (pontos máximos). */
+export function makeFundamentalDraftSchema({ scale, periodFormula }: Pick<GradingRule, 'scale' | 'periodFormula'>) {
   const entry = z
     .object({
       id: z.string(),
@@ -102,13 +104,16 @@ export function makeFundamentalDraftSchema(scale: { min: string; max: string }) 
       if (e.value.trim() === '' || Number.isNaN(n)) ctx.addIssue({ code: 'custom', path: ['value'], message: 'Informe a nota' });
       else if (n < Number(scale.min) || n > Number(scale.max))
         ctx.addIssue({ code: 'custom', path: ['value'], message: `Nota entre ${scale.min} e ${scale.max}` });
+      else if (periodFormula === 'SUM' && e.kind === 'REGULAR' && n > Number(e.weight))
+        ctx.addIssue({ code: 'custom', path: ['value'], message: `Esta atividade vale até ${e.weight.replace('.', ',')} pontos` });
     });
   return z.object({
     kind: z.literal('FUNDAMENTAL'),
     components: z.record(
       z.string(),
-      z.object({ assessments: z.array(entry), attendance, opinion: z.string().max(OPINION_MAX, `Máximo de ${OPINION_MAX} caracteres`) }),
+      z.object({ assessments: z.array(entry), opinion: z.string().max(OPINION_MAX, `Máximo de ${OPINION_MAX} caracteres`) }),
     ),
+    attendance,
     generalOpinion: z.string().max(OPINION_MAX, `Máximo de ${OPINION_MAX} caracteres`),
   });
 }
@@ -138,22 +143,20 @@ export function toAssessmentInput(e: AssessmentEntry): AssessmentInput {
   return { id: e.id, kind: e.kind, weight: e.weight, result: assessmentResultSchema.parse(result) };
 }
 
-/** Itens ainda não preenchidos (usado na validação de completude antes do envio e da publicação). */
+/** Itens ainda não preenchidos por quem edita (a frequência vem da chamada e não conta). Usado na validação de completude antes do envio e da publicação). */
 export function countPending(draft: ReportCardDraft): number {
   if (draft.kind === 'INFANTIL') {
     const fields = Object.values(draft.fields);
     return (
       fields.filter((f) => !f.indicatorId || f.observation.trim() === '').length +
-      (draft.generalOpinion.trim() === '' ? 1 : 0) +
-      (draft.attendance.totalClasses === 0 ? 1 : 0)
+      (draft.generalOpinion.trim() === '' ? 1 : 0)
     );
   }
   return (
     Object.values(draft.components).reduce(
       (n, c) =>
         n +
-        c.assessments.filter((a) => a.kind === 'REGULAR' && a.status === 'PENDING').length +
-        (c.attendance.totalClasses === 0 ? 1 : 0),
+        c.assessments.filter((a) => a.kind === 'REGULAR' && a.status === 'PENDING').length,
       0,
     ) + (draft.generalOpinion.trim() === '' ? 1 : 0)
   );

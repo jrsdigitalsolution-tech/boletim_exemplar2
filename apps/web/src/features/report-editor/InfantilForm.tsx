@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Controller, useFormContext, useWatch } from 'react-hook-form';
+import { Controller, useFormContext } from 'react-hook-form';
 import { Info } from 'lucide-react';
 import { OBSERVATION_MAX, OPINION_MAX, type InfantilDraft } from '@semear/contracts';
-import { IconButton, Modal, NumberField, RadioGroup, TextArea } from '@semear/ui';
+import { IconButton, Modal, RadioGroup, TextArea } from '@semear/ui';
 import type { AttendanceTotals, SchoolContext } from '../../lib/api';
 import { useIsMobile } from '../../lib/hooks';
 import { MobileHint } from '../../components/MobileHint';
-import { AttendanceSuggestion } from './AttendanceSuggestion';
+import { RollAttendance } from './AttendanceSuggestion';
 import s from './Editor.module.css';
 
 const INFANTIL_HINT =
@@ -27,14 +27,8 @@ function FieldInfo({ title, text }: { title: string; text: string }) {
 
 /** Educação infantil: acompanhamento qualitativo por campos de experiências. Não há campo de nota. */
 export function InfantilForm({ ctx, readOnly, attendance }: { ctx: SchoolContext; readOnly: boolean; attendance: AttendanceTotals | null }) {
-  const { control, setValue } = useFormContext<InfantilDraft>();
+  const { control } = useFormContext<InfantilDraft>();
   const isMobile = useIsMobile();
-  const att = useWatch({ control, name: 'attendance' });
-  const applyAttendance = (t: AttendanceTotals) => {
-    const opts = { shouldDirty: true, shouldValidate: true } as const;
-    setValue('attendance.totalClasses', t.recordedDays, opts);
-    setValue('attendance.absences', t.absences, opts);
-  };
   return (
     <div className={s.formStack}>
       <MobileHint title="Como registrar na Educação Infantil" tone="accent" desktop={<p className={s.hint}>{INFANTIL_HINT}</p>}>
@@ -72,31 +66,7 @@ export function InfantilForm({ ctx, readOnly, attendance }: { ctx: SchoolContext
           />
         </section>
       ))}
-      <fieldset className={s.attendance}>
-        <legend>Frequência no período</legend>
-        <Controller
-          control={control}
-          name="attendance.totalClasses"
-          render={({ field, fieldState }) => (
-            <NumberField label="Dias letivos" value={field.value} onChange={(n) => field.onChange(Number.isNaN(n) ? 0 : n)} maximumFractionDigits={0} isReadOnly={readOnly} error={fieldState.error?.message} />
-          )}
-        />
-        <Controller
-          control={control}
-          name="attendance.absences"
-          render={({ field, fieldState }) => (
-            <NumberField label="Faltas" value={field.value} onChange={(n) => field.onChange(Number.isNaN(n) ? 0 : n)} maximumFractionDigits={0} isReadOnly={readOnly} error={fieldState.error?.message} />
-          )}
-        />
-        {attendance && attendance.schoolDays > 0 && (
-          <AttendanceSuggestion
-            totals={attendance}
-            mode="apply"
-            applied={att.totalClasses === attendance.recordedDays && att.absences === attendance.absences}
-            onApply={readOnly ? undefined : () => applyAttendance(attendance)}
-          />
-        )}
-      </fieldset>
+      <RollAttendance ctx={ctx} totals={attendance} />
       <Controller
         control={control}
         name="generalOpinion"

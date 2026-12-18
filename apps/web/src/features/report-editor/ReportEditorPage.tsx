@@ -55,7 +55,7 @@ export function ReportEditorPage() {
         {roster.isPending ? (
           <LoadingRegion label="Carregando alunos">
             {Array.from({ length: 8 }, (_, i) => (
-              <Skeleton key={i} height={40} radius={10} />
+              <Skeleton key={i} height={40} radius={6} />
             ))}
           </LoadingRegion>
         ) : (
@@ -86,7 +86,7 @@ export function ReportEditorPage() {
           <LoadingRegion label="Carregando boletim">
             <Skeleton width="50%" height={28} />
             <Card>
-              <Skeleton height={220} radius={12} />
+              <Skeleton height={220} radius={6} />
             </Card>
           </LoadingRegion>
         ) : (
@@ -141,7 +141,7 @@ function Editor({ ctx, detail, rosterSelect, roster, prevId, nextId, position, o
   const swipe = useDragControls();
   const { summary, student, classSummary, period } = detail;
   const canEdit = can('reportCard.edit', { classId: summary.classId }) && isEditable(summary.state);
-  const schema = useMemo(() => (detail.draft.kind === 'INFANTIL' ? infantilDraftSchema : makeFundamentalDraftSchema(ctx.rule.scale)), [detail.draft.kind, ctx.rule.scale]);
+  const schema = useMemo(() => (detail.draft.kind === 'INFANTIL' ? infantilDraftSchema : makeFundamentalDraftSchema(ctx.rule)), [detail.draft.kind, ctx.rule]);
 
   const form = useForm<FieldValues>({
     resolver: zodResolver(schema as never),
@@ -238,19 +238,43 @@ function Editor({ ctx, detail, rosterSelect, roster, prevId, nextId, position, o
 
   return (
     <>
+      {/* Celular: o cabeçalho vira a ficha do aluno (post-it com fita, foto 3×4 e carimbo da situação). */}
+      <div className={cx(isMobile && s.studentSheet, isMobile && `mix-${(Number(student.id.replace(/\D/g, '')) % 4) + 1}`)}>
       <PageHeader
         crumbs={[
           { label: 'Turmas', to: '/turmas' },
           { label: classSummary.group.name, to: `/turmas/${classSummary.group.id}` },
           { label: `Boletins — ${period.name}` },
         ]}
-        leading={<Avatar name={student.name} seed={student.id} size={isMobile ? 48 : 56} />}
-        title={student.name}
+        leading={
+          isMobile ? (
+            <span className={s.sheetPhoto}>
+              <Avatar name={student.name} seed={student.id} size={56} />
+            </span>
+          ) : (
+            <Avatar name={student.name} seed={student.id} size={56} />
+          )
+        }
+        title={
+          isMobile ? (
+            <>
+              <span className={s.sheetFirst}>{student.name.split(' ')[0]}</span> <span className={s.sheetRest}>{student.name.split(' ').slice(1).join(' ')}</span>
+            </>
+          ) : (
+            student.name
+          )
+        }
         subtitle={
           <span className={s.subtitle}>
-            <StatusPill tone={ui.tone} icon={ui.icon}>
-              {ui.label}
-            </StatusPill>
+            {isMobile ? (
+              <span className={cx(s.sheetStamp, s[`tone-${ui.tone}`])}>
+                <ui.icon aria-hidden size={14} /> {ui.label}
+              </span>
+            ) : (
+              <StatusPill tone={ui.tone} icon={ui.icon}>
+                {ui.label}
+              </StatusPill>
+            )}
             {isMobile ? (
               <span className={s.metaIcons}>
                 <span title="Matrícula">
@@ -282,6 +306,7 @@ function Editor({ ctx, detail, rosterSelect, roster, prevId, nextId, position, o
           </>
         }
       />
+      </div>
 
       {isMobile ? (
         <StudentStrip rows={roster} currentId={student.id} onSelect={(id, dir) => navigateTo(id, dir)} />
@@ -349,7 +374,12 @@ function Editor({ ctx, detail, rosterSelect, roster, prevId, nextId, position, o
 
       <footer className={s.footerBar}>
         <div className={s.footerStatus}>
-          {canEdit && saveStatus !== 'idle' && <SaveIndicator status={saveStatus} lastSavedAt={autosave.lastSavedAt ? formatTime(autosave.lastSavedAt) : null} />}
+          {canEdit && saveStatus !== 'idle' && (
+            // Celular: salvamento automático só como ícone; o texto continua para o leitor de tela.
+            <span className={cx(isMobile && s.saveIcon)}>
+              <SaveIndicator status={saveStatus} lastSavedAt={autosave.lastSavedAt ? formatTime(autosave.lastSavedAt) : null} />
+            </span>
+          )}
           <span className={s.pendingInfo} id="pendencias-info">
             {pending > 0 ? `${pending} ${pending === 1 ? 'item pendente' : 'itens pendentes'}` : 'Todos os registros preenchidos'}
           </span>

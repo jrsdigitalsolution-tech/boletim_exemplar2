@@ -7,6 +7,8 @@ export * from './types';
 export const demoActors = {
   gestor: { userId: 'g1', institutionId: 'inst-demo', role: 'gestor', classIds: [], studentIds: [] },
   professor: { userId: 't8', institutionId: 'inst-demo', role: 'professor', classIds: ['c6', 'c7'], studentIds: [] },
+  /** Responsável fictícia com duas filhas: Infantil 5 (s18) e 3º ano B (s61). Conferido em mock-api.test.ts. */
+  familia: { userId: 'r1', institutionId: 'inst-demo', role: 'responsavel', classIds: [], studentIds: ['s18', 's61'] },
 } as const satisfies Record<string, Actor>;
 export type DemoProfile = keyof typeof demoActors;
 
@@ -40,4 +42,6 @@ export const qk = {
   reviewQueue: ['reviewQueue'] as const,
   attendanceDay: (classId: string, date: string) => ['attendanceDay', classId, date] as const,
   studentAttendance: (studentId: string) => ['studentAttendance', studentId] as const,
+  annualReport: (studentId: string) => ['annualReport', studentId] as const,
+  familyHome: ['familyHome'] as const,
 };

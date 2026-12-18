@@ -45,7 +45,7 @@ Plataforma web multi-instituição para gestão escolar. O primeiro módulo é *
 npm install --ignore-scripts      # dependências fixadas (ver ADR-0010)
 npx playwright install chromium firefox webkit   # somente para testes E2E
 npm run dev                       # http://localhost:5173
-npm run build && npm run preview  # build de produção em http://localhost:4173
+npm run preview                  # gera o build de produção e abre em http://localhost:4173
 ```
 
 ### Verificação

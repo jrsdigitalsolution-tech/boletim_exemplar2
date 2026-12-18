@@ -6,6 +6,8 @@
   place-items: center;
   padding: calc(var(--space-4) + var(--safe-top)) calc(var(--space-4) + var(--safe-right)) calc(var(--space-4) + var(--safe-bottom)) calc(var(--space-4) + var(--safe-left));
   background: var(--color-overlay);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
 }
 .overlay[data-entering] { animation: fade var(--motion-base) var(--ease-enter); }
 .overlay[data-exiting] { animation: fade var(--motion-fast) var(--ease-exit) reverse; }
@@ -128,13 +130,15 @@
     width: 40px;
     height: 5px;
     border-radius: 3px;
-    background: var(--color-divider);
+    background: color-mix(in srgb, var(--color-border) 45%, transparent);
     translate: -50% 0;
   }
   .modal[data-entering] { animation: sheet-in var(--motion-slow) var(--ease-enter); }
   .modal[data-exiting] { animation: sheet-in var(--motion-base) var(--ease-exit) reverse; }
   .header { padding: var(--space-6) var(--space-4) var(--space-2) calc(var(--space-4) + var(--safe-left)); }
   .body { padding: 0 calc(var(--space-4) + var(--safe-right)) var(--space-4) calc(var(--space-4) + var(--safe-left)); }
+  /* Folha sem rodapé: o fim do conteúdo não fica sob a barra de gestos. */
+  .body:last-child { padding-bottom: calc(var(--space-4) + var(--safe-bottom)); }
   .footer {
     padding: var(--space-3) calc(var(--space-4) + var(--safe-right)) calc(var(--space-3) + var(--safe-bottom)) calc(var(--space-4) + var(--safe-left));
     flex-wrap: nowrap;

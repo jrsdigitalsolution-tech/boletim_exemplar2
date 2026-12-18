@@ -1,164 +1,185 @@
-.section { margin-bottom: var(--space-10); }
-.stageTitle {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-  font: var(--text-h3);
-}
-.count { font: 500 0.8125rem/1 var(--font-text); color: var(--color-text-muted); }
-.grid {
+/* Turmas como "o que falta fazer": cartão com cabeçalho da turma e linhas de tarefa em frases simples. */
+.section { margin-bottom: var(--space-8); }
+.stageTitle { display: flex; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-3); font: var(--text-h3); }
+.count { font: 500 0.8125rem/1 var(--font-text); color: var(--color-text-muted); white-space: nowrap; }
+
+/* ---------- Resumo do dia: folhinha de calendário + frase + filtro, numa faixa só ---------- */
+.summary {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-}
-.card {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-4);
-  height: 100%;
-  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-4);
-  border: 1px solid var(--color-divider);
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  padding: var(--space-3);
   border-radius: var(--radius-xl);
   background: var(--color-surface);
-  box-shadow: var(--shadow-1);
+  box-shadow: var(--shadow-lift);
+}
+.cal { display: grid; width: 44px; overflow: hidden; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--color-divider); text-align: center; }
+.cal small { background: var(--color-primary); color: var(--color-on-primary); font: 700 0.6875rem/1.6 var(--font-text); }
+.cal strong { color: var(--color-text); font: 800 1.125rem/1.55 var(--font-display); font-variant-numeric: tabular-nums; }
+.summary p { display: flex; flex-direction: column; gap: 2px; min-width: 0; font: 600 0.9375rem/1.3 var(--font-text); color: var(--color-text); }
+.summaryDay { font: 500 0.8125rem/1.3 var(--font-text); color: var(--color-text-muted); }
+.summaryDay::first-letter { text-transform: uppercase; }
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  color: var(--color-text);
+  font: 600 0.875rem/1 var(--font-text);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--motion-instant) var(--ease-standard), background-color var(--motion-fast), color var(--motion-fast);
+}
+.filter:active { transform: scale(0.97); }
+.filter:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+.filter[aria-pressed='true'] { background: var(--color-primary); color: var(--color-on-primary); box-shadow: none; }
+.filterCount { min-width: 20px; padding: 2px 6px; border-radius: var(--radius-sm); background: var(--color-accent-soft); color: var(--color-primary); font: 700 0.75rem/1.2 var(--font-text); text-align: center; }
+.filter[aria-pressed='true'] .filterCount { background: rgb(255 255 255 / 0.2); color: inherit; }
+/* Tela muito estreita: o filtro desce para a própria linha. */
+@container page (max-width: 340px) {
+  .summary { grid-template-columns: auto minmax(0, 1fr); }
+  .filter { grid-column: 1 / -1; justify-content: center; }
+}
+
+/* ---------- Cartões ---------- */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.grid > li { display: flex; }
+.card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lift);
+}
+
+.skeletonCard { display: flex; flex-direction: column; gap: var(--space-3); }
+
+/* Post-it da turma colado no cartão: papel nas cores da logo (limão, azul, verde), levemente torto,
+   com fita no topo e a ponta de baixo dobrada. As cores "crescem" com as crianças. */
+.head {
+  --paper: var(--lime-100);
+  --ink: var(--green-800);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-4) var(--space-3) var(--space-1);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  border-radius: var(--radius-sm) var(--radius-sm) var(--radius-lg) var(--radius-sm);
+  background: var(--paper);
+  box-shadow: 0 1px 1px rgb(11 31 92 / 0.05), 0 10px 14px -10px rgb(11 31 92 / 0.35);
   color: var(--color-text);
   text-decoration: none;
-  transition:
-    box-shadow var(--motion-base) var(--ease-standard),
-    transform var(--motion-base) var(--ease-standard),
-    border-color var(--motion-base);
+  transform: rotate(-1deg);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--motion-base) var(--ease-soft), box-shadow var(--motion-base) var(--ease-soft);
 }
-.card:hover { box-shadow: var(--shadow-2); transform: translateY(-2px); border-color: var(--color-accent-soft); }
-.card:active { transform: scale(0.99); }
+.grid > li:nth-child(even) .head { transform: rotate(0.8deg); }
+.stage-FUNDAMENTAL_INICIAIS .head { --paper: var(--blue-100); --ink: var(--blue-700); }
+.stage-FUNDAMENTAL_FINAIS .head { --paper: var(--green-100); --ink: var(--navy-900); }
+/* Fita adesiva limão no topo. */
+.head::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 72px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--tape, var(--tape-lime));
+  box-shadow: 0 1px 2px rgb(11 31 92 / 0.08);
+  transform: translateX(-50%) rotate(-3deg);
+}
+/* Ponta dobrada no canto de baixo. */
+.head::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm) 0 var(--radius-lg) 0;
+  background: linear-gradient(315deg, var(--color-surface) 48%, color-mix(in srgb, var(--paper) 88%, var(--navy-900)) 52%);
+  box-shadow: -2px -2px 4px rgb(11 31 92 / 0.08);
+}
+/* Mouse ou toque: o post-it "descola" um pouco e fica reto. */
+.head:hover, .grid > li:nth-child(even) .head:hover { transform: rotate(0deg) translateY(-2px); box-shadow: 0 1px 1px rgb(11 31 92 / 0.05), 0 16px 20px -12px rgb(11 31 92 / 0.4); }
+.head:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
+
+/* Desenho da turma colado no post-it; balança no mouse ou toque. */
 .art {
   display: grid;
   place-items: center;
-  width: 92px;
-  height: 92px;
-  border-radius: var(--radius-xl);
-  background: linear-gradient(160deg, var(--color-surface-muted), var(--color-accent-soft));
-}
-.body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.name { font: 700 1.125rem/1.2 var(--font-display); width: fit-content; }
-.teachers { font: var(--text-body-sm); color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.meta { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-1); font: var(--text-caption); color: var(--color-text-muted); }
-.meta span { display: inline-flex; align-items: center; gap: 4px; }
-.progress { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.progressLabel { font: var(--text-caption); color: var(--color-text-muted); white-space: nowrap; }
-.skeletonCard { display: flex; flex-direction: column; gap: var(--space-3); }
-.meta span { white-space: nowrap; }
-/* Fundo do card por etapa, nas cores da logo: Infantil (limão), Anos Iniciais (verde), Anos Finais (azul). */
-.stage-INFANTIL { background: var(--tint-lime); border-color: #e6efbd; }
-.stage-FUNDAMENTAL_INICIAIS { background: var(--tint-green); border-color: #d6ebd7; }
-.stage-FUNDAMENTAL_FINAIS { background: var(--tint-blue); border-color: #d9e2fb; }
-.stage-INFANTIL .art { background: linear-gradient(160deg, #fbfde9, #eef7c4); }
-.stage-FUNDAMENTAL_INICIAIS .art { background: linear-gradient(160deg, #f3faf3, #d9efda); }
-.stage-FUNDAMENTAL_FINAIS .art { background: linear-gradient(160deg, #f4f7ff, #dbe4fd); }
-/* Rodapé do card: situação da chamada em largura total (sem espremer o corpo). */
-.cardFoot {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-4);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--color-divider);
-  font: var(--text-caption);
-  color: var(--color-text-muted);
-}
-.cardFoot > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.att-COMPLETED svg { color: var(--color-success); }
-.att-IN_PROGRESS svg, .att-NOT_STARTED svg { color: var(--color-danger); }
-.cardFoot .alert { color: var(--color-danger); font-weight: 600; }
-
-/* Chamada de hoje: lista agrupada de toque rápido. */
-.todayList {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.todayRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 64px;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-divider);
+  width: 64px;
+  height: 64px;
+  border: 3px solid var(--color-surface);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: var(--shadow-1);
-  color: var(--color-text);
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-  transition: box-shadow var(--motion-base) var(--ease-standard), transform var(--motion-instant);
+  box-shadow: var(--shadow-2);
+  transform: rotate(-6deg);
+  transition: transform var(--motion-base) var(--ease-soft);
 }
-.todayRow:hover { box-shadow: var(--shadow-2); }
-.todayRow:active { transform: scale(0.99); }
-.todayIcon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--color-accent-soft); color: var(--color-primary); }
-.todayBody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.todayBody strong { font: 600 1rem/1.3 var(--font-text); }
-.todayBody small { font: var(--text-caption); color: var(--color-text-muted); }
-.chevron { flex: none; color: var(--color-text-subtle); }
+.head:hover .art, .head:active .art { transform: rotate(4deg) scale(1.06); }
 
-/* Espaço estreito (container): linha única e compacta (sem empilhar o progresso). */
-@container page (max-width: 520px) {
-  .card { gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3); border-radius: var(--radius-lg); }
-  .card:hover { transform: none; }
-  .card:active { transform: scale(0.985); background: var(--color-surface-muted); }
-  .art { width: 64px; height: 64px; border-radius: var(--radius-lg); }
-  .art svg { width: 56px; height: 56px; }
-  .name { font-size: 1rem; }
-  .progressLabel { display: none; }
-  .progress [role='progressbar'] { width: 46px !important; height: 46px !important; }
-  .todayRow { gap: var(--space-2); padding: var(--space-3); }
-  .todayIcon { display: none; }
-}
+.title { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.title strong { display: flex; flex-direction: column; color: var(--ink); font: 800 1.375rem/1.15 var(--font-display); letter-spacing: -0.01em; }
+.tag { font: 600 0.8125rem/1.3 var(--font-text); color: var(--color-text-muted); letter-spacing: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 2px var(--space-3); font: 500 0.8125rem/1.3 var(--font-text); color: var(--color-text-muted); }
+.meta > span { display: inline-flex; align-items: center; gap: 4px; }
+.meta svg { color: var(--ink); }
+.teachers { overflow: hidden; font: 0.8125rem/1.3 var(--font-text); color: var(--color-text-muted); text-overflow: ellipsis; white-space: nowrap; }
 
-/* ---------- Celular: seções e lista agrupada nativa (linhas no lugar de cartões altos) ---------- */
+/* ---------- Tarefas: uma frase por linha, botão com o que ele faz ---------- */
+.tasks { margin: 0; padding: 0; list-style: none; }
+.task { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: 52px; padding: var(--space-2) var(--space-4); }
+.task + .task { border-top: 1px solid var(--color-divider); }
+.taskIcon { color: var(--color-text-muted); }
+.taskText { display: flex; flex-direction: column; gap: 6px; min-width: 0; font: 500 0.875rem/1.35 var(--font-text); color: var(--color-text); }
+.action { flex: none; white-space: nowrap; }
+.roll-NOT_STARTED .taskIcon, .roll-IN_PROGRESS .taskIcon { color: var(--color-primary); }
+.roll-COMPLETED .taskIcon, .taskDone .taskIcon { color: var(--color-success); }
+.roll-COMPLETED .taskText, .taskDone .taskText { color: var(--color-text-muted); }
+.warn .taskIcon, .warn .taskText { color: var(--color-danger); }
+
+/* Uma bolinha por aluno, como a turma em fila: preenchida quando o boletim está pronto. O texto ao lado diz o número. */
+.num { color: var(--color-primary); font-weight: 700; }
+.meter { display: flex; flex-wrap: wrap; gap: 3px; }
+.meter i { width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--blue-100); transition: background-color var(--motion-base); }
+.meter i[data-on] { background: var(--color-primary); }
+/* Passar o mouse (ou tocar) no cartão: as bolinhas prontas dão um pulinho em onda. */
+.card:hover .meter i[data-on], .card:active .meter i[data-on] { animation: hop 420ms var(--ease-soft) both; animation-delay: calc(var(--i) * 22ms); }
+@keyframes hop { 45% { transform: translateY(-3px) scale(1.15); } }
+.taskDone .meter i[data-on] { background: var(--color-success); }
+
+.allGood { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-4); background: var(--color-success-soft); color: var(--color-success); font: 600 0.875rem/1.3 var(--font-text); }
+
+/* ---------- Celular: mesma estrutura, mais justa ---------- */
 @media (max-width: 767px) {
-  .section { margin-bottom: var(--space-5); }
-  /* Cabeçalho de seção no estilo dos apps do sistema: pequeno, em maiúsculas. */
-  .stageTitle {
-    justify-content: space-between;
-    margin: 0 var(--space-2) var(--space-2);
-    font: 600 0.75rem/1.3 var(--font-text);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-  }
-  .stageTitle, .count { min-width: 0; }
-  .count { flex: none; white-space: nowrap; letter-spacing: 0; text-transform: none; }
-  .grid { gap: 0; overflow: hidden; border: 1px solid var(--color-divider); border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-1); }
-  .grid > li + li { border-top: 1px solid var(--color-divider); }
-  .card {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 2px var(--space-3);
-    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    background: none;
-  }
-  .card:hover { transform: none; box-shadow: none; }
-  .card:active { transform: none; background: var(--color-surface-muted); }
-  .art { width: 52px; height: 52px; border-radius: 14px; }
-  .art svg { width: 44px; height: 44px; }
-  .name { font-size: 1rem; }
-  .teachers { font-size: 0.8125rem; }
-  .meta { gap: var(--space-2); margin-top: 0; }
-  .progressLabel { display: none; }
-  .progress [role='progressbar'] { width: 42px !important; height: 42px !important; }
-  /* Situação da chamada como linha de ícones sob o nome (sem divisória nem bloco extra). */
-  .cardFoot { grid-column: 2 / -1; gap: 2px var(--space-3); padding-top: 0; border-top: 0; font-size: 0.75rem; }
-  .todayList { gap: 0; overflow: hidden; border: 1px solid var(--color-divider); border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-1); }
-  .todayList > li + li { border-top: 1px solid var(--color-divider); }
-  .todayRow { min-height: 60px; border: 0; border-radius: 0; box-shadow: none; }
-  .todayRow:active { transform: none; background: var(--color-surface-muted); }
+  .section { margin-bottom: var(--space-6); }
+  .stageTitle { justify-content: space-between; margin: 0 var(--space-1) var(--space-2); font: 700 0.9375rem/1.3 var(--font-display); }
+  .summary { margin-bottom: var(--space-5); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); }
+  .summary p { font-size: 0.875rem; }
+  .grid { gap: var(--space-3); }
+  .head { margin: var(--space-4) var(--space-3) var(--space-1); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); }
+  .art { width: 56px; height: 56px; }
+  .art svg { width: 40px; height: 40px; }
+  .title strong { font-size: 1.25rem; }
+  .task { gap: var(--space-2) var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-3); }
+  .taskText { font-size: 0.8125rem; }
+  .meter { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .head, .art, .head:hover .art, .head:active .art { transition: none; }
+  .head:hover .art, .head:active .art { transform: rotate(-6deg); }
+  .meter i[data-on] { animation: none !important; }
 }

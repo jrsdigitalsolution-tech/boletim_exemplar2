@@ -4,6 +4,468 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Alterado — 2026-12-17 (cabeçalho do app da equipe, só no celular)
+- **Logo no canto direito:** o voltar e o título ficam à esquerda, e a logo da escola (link "Início") fica no canto direito, depois das ações da página. O título compacto, que aparece ao rolar, agora fica alinhado à esquerda.
+- **Perfil no menu inferior:** o ícone de perfil saiu do cabeçalho e virou o último item do menu de baixo, "Conta", com o frasco âmbar de "Dados fictícios" preso ao avatar (ADR-0011, adendo). O nome acessível não mudou.
+- O portal da família e o computador não mudaram.
+
+### Alterado — 2026-12-17 (frequência do boletim vem da chamada diária, celular e computador)
+- **Decisão do dono:** o preenchimento oficial da frequência vem da chamada diária. O boletim não tem mais campos de frequência para digitar.
+  - **Fundamental:** saíram "Frequência no componente", "Aulas dadas" e "Faltas" de cada disciplina. A frequência é uma só no bimestre (`attendance` no nível do boletim, no contrato `makeFundamentalDraftSchema`).
+  - **Infantil:** saíram "Dias letivos", "Faltas" e o botão "Usar estes valores".
+  - **Editor:** um bloco só de leitura, "Frequência no bimestre", mostra a porcentagem e a origem ("Da chamada diária: N faltas em D dias registrados"), com os dias ainda sem chamada concluída.
+  - **Servidor (API simulada):** `withRollAttendance` recalcula a frequência a partir das chamadas concluídas ao abrir, salvar e publicar o boletim do período atual, e ignora o que o cliente enviar. Publicado, fica a frequência da publicação.
+  - **Pendências:** a frequência não conta mais como item pendente de quem edita.
+  - **Boletim e boletim do ano:** saíram a coluna "Frequência" por disciplina e "Faltas no ano" por disciplina. Ficam a frequência do período (também no Fundamental) e a do ano, no rodapé, em dias letivos registrados.
+  - **A validar com a instituição:** usar a frequência diária (em dias) como frequência oficial do boletim, no lugar da contagem de aulas por disciplina.
+
+### Alterado — 2026-12-17 (editor do boletim, só no celular)
+- **Padrão escolar no editor:** ficha do aluno em post-it com fita, foto 3×4 e carimbo pontilhado da situação. Disciplinas como divisórias de fichário encostadas na folha das avaliações, que é de caderno (margem rosa, pautas azuis, "Vale N pontos"). Resultado em post-it amarelo e textos em papel pautado.
+- **Faixa de alunos:** retratos 3×4 em vez de círculos; o aluno aberto sobe, inclinado, com moldura azul. O selo da situação continua no canto, e "N de M" continua no topo.
+- **Salvamento:** só o ícone na barra de baixo; o texto continua para o leitor de tela.
+- No computador, o editor não mudou (conferido a 1440 px).
+
+### Alterado — 2026-12-17 (alunos da turma, só no celular)
+- **Carrossel de passaportes escolares:** a lista de alunos virou um carrossel que desliza para o lado, com um passaporte por aluno:
+  - capa na cor da etapa, com o nome da turma;
+  - página de dados no papel do post-it do aluno: foto 3×4, nome, matrícula;
+  - situação do boletim como carimbo pontilhado, pendências e faltas seguidas;
+  - "Abrir perfil" no pé.
+  Acabamento: a foto ocupa toda a moldura 3×4, levemente inclinada e com cantoneiras de álbum. O carimbo tem moldura dupla, com "Boletim" em cima e a situação embaixo. As pendências ganharam um selo próprio em vermelho-claro.
+  O carrossel traz a turma inteira (`pageSize: 100`), sem paginação e sem contador: basta deslizar. O passaporte vizinho aparece na borda. Busca, filtro e ordenação continuam. No computador, as carteirinhas e a paginação não mudaram.
+- **Teste `mobile.spec.ts` (título que encolhe):** passou a usar uma tela baixa (412 × 640), porque a página da turma agora cabe inteira no Pixel 7.
+
+### Alterado — 2026-12-17 (frequência do aluno, só no celular)
+- **Resumo:** a presença virou um post-it com fita, número grande e uma régua com marcas a cada 10%. Dias registrados, faltas e faltas justificadas viraram fichas com uma faixa na cor da situação; a ficha de faltas fica tingida quando há falta.
+- **Calendário:** cabeçalho em papel azul com a margem rosada do caderno. O título encolhe em telas estreitas para não quebrar.
+- **Sem legenda no celular (decisão do proprietário):** cada dia já mostra a marca. Tocar num dia abre a leitura rápida: data, situação por extenso, hora do registro, hora da correção (se houve) e o motivo, se justificada. Dia futuro não abre. A API simulada passou a enviar `recordedAt` e `correctedAt` em cada dia do `getStudentAttendance`.
+
+### Alterado — 2026-12-17 (chamada em cartões, só no celular)
+- **Fileira de ações redonda sobre o pé do cartão:** Voltar, Falta (grande), Justificada, Presente (grande) e Pular, só com ícones (decisão do proprietário). O nome acessível continua com a ação e o aluno. No celular, o "Desfazer" saiu da barra de baixo e virou o botão Voltar da fileira; ele fica desativado quando não há o que desfazer. Em telas de até 360 px, a fileira encolhe e mantém alvos de 44 px.
+- **Cartão do aluno:** faixa colorida de carteirinha com fita, foto maior (148 px), nome em duas linhas e a dica "Segure para justificar". O carimbo (Presente, Falta, Pular, Justificada) agora aparece entre a foto e o nome, com borda pontilhada. Os cartões de trás não mostram mais o texto por baixo do da frente.
+- **Altura mínima do cartão no celular:** 370 px. Em tela baixa, a página rola em vez de cortar o cartão.
+- **Sem barra de concluir durante a chamada no celular:** o salvamento é automático, então o "Salvo às …" virou só um ícone ao lado de "Aluno N de M" (o texto continua para o leitor de tela). A barra com "Concluir" só aparece quando a pilha acaba, sem conexão, ou na consulta e correção.
+- **Lista "Marcados" no celular:** mostra só a marcação de cada aluno. O lápis ("Editar marcação de …") abre um painel com o seletor só daquele aluno. Os testes e2e usam o novo auxiliar `expectMark`, que confere o selo no celular e o seletor no computador.
+
+### Corrigido — 2026-12-17
+- **Chamada em cartões:** a página voltava ao topo a cada marcação (o cartão em saída ancorava a rolagem). Resolvido com `overflow-x: clip` na pilha.
+
+### Processo — 2026-12-17
+- **Nova regra (AGENTS.md §4.2.1):** celular e computador são telas separadas. A cada ajuste, o agente pergunta qual tela é a prioridade. O foco atual é só o celular; a revisão completa do computador foi para a fila do HANDOFF.
+
+### Alterado — 2026-12-17 (Chamada em cartões)
+- **Pilha de cartões:** enquanto há aluno sem marcação, a chamada vira uma pilha de cartões brancos, com dois cartões atrás para dar profundidade. Cada cartão traz a foto (iniciais sintéticas), o nome com um ícone de mão levantada e o selo de faltas seguidas. Acima da pilha aparece "Aluno X de N" e o aviso de privacidade. Vale em todas as larguras.
+- **Gestos:**
+  - arrastar para a direita marca **Presente** e para a esquerda marca **Falta** (100 px ou 500 px/s);
+  - arrastar para cima **pula**: o aluno vai para o fim da pilha, sem marcação;
+  - segurar por 450 ms sem mover (tolerância de 8 px) marca **Justificada**, com um anel de progresso ao redor da foto.
+- **Durante o arraste:** o cartão gira levemente e mostra o carimbo escrito por extenso ("Presente", "Falta", "Pular"), com opacidade proporcional ao deslocamento.
+- **Justificada:** o cartão ganha o carimbo "Justificada" e fica no topo. A escolha do motivo usa o mesmo grupo de opções de antes, logo abaixo da pilha, e é trazida à vista. Escolhido o motivo, o cartão sai.
+- **Alternativas ao arraste (WCAG 2.5.7):**
+  - os botões Falta, Justificada, Pular e Presente ficam abaixo do cartão, com rótulo visível e nome acessível "Presente — Nome";
+  - as setas ← → ↑ funcionam no cartão em foco, e o foco segue para o próximo cartão;
+  - a região `aria-live` anuncia cada ação.
+- **Marcados e estado final:** a lista "Marcados" fica abaixo da pilha (no computador, ao lado dela), para corrigir qualquer aluno a qualquer momento. No fim aparece "Todos os N alunos marcados." e a lista de revisão antes de "Concluir chamada".
+- **Desfazer:** devolve o último aluno ao topo da pilha.
+- **Sem mudança:** consulta, correção, dias anteriores e o perfil de gestão continuam com a lista. Salvamento automático, conflitos, permissões e selos também não mudaram.
+
+### Corrigido — 2026-12-17 (preview do proprietário)
+- **`npm run preview`:** agora gera o build de produção antes de abrir em http://localhost:4173. Antes, mostrava o último build que existisse, muitas vezes antigo.
+- **Testes e2e:** passam a usar uma porta própria, a 4180 (script `preview:e2e`). Antes, os testes e o preview do proprietário disputavam a 4173, e os testes chegavam a reaproveitar um preview desatualizado.
+
+### Removido — 2026-12-17
+- `StatusAvatar` (componente e CSS): não era mais usado desde as carteirinhas da turma e a nova fila da revisão. Removido com autorização do proprietário.
+- **Guarda do repositório (`scripts/guard.mjs`):** agora ignora arquivos apagados que ainda não foram commitados. Antes ela tentava abri-los e falhava, o que quebrava o `npm run check` depois de qualquer exclusão.
+
+### Segurança — 2026-12-17 (API simulada: duas autorizações que faltavam, autorizadas pelo proprietário)
+- **`simulateConcurrentEdit`:** agora exige `reportCard.edit` no escopo da turma e do aluno. Antes, qualquer perfil podia alterar o rascunho de qualquer boletim, uma falha do tipo IDOR/BOLA.
+- **`getStudent`:** a ficha da equipe passou a ser negada (403) ao perfil responsável. Ela incluía o boletim corrente e a frequência calculada do rascunho, ainda não publicados. A família continua vendo só o que foi publicado, pelos endpoints do portal.
+- **Testes:** dois novos em `mock-api.test.ts`. Um confirma o 403 fora do escopo e que nada muda no boletim de outra turma. O outro confirma o 403 para a família, mesmo com as próprias filhas.
+
+### Alterado — 2026-12-17 (Chamada: data, semana e contagem numa folha de diário)
+- A data, a semana e a contagem da chamada viraram uma folha só de caderno, com margem rosada. Antes eram dois cartões separados.
+- **Semana:** é uma régua quadriculada com as setas nas pontas. O dia aberto fica com a coluna em azul-claro e a faixa do dia da semana preenchida; os dias futuros ficam hachurados.
+- **Contagem:** fecha a folha. P, F, J e ? aparecem como carimbos, cada um com o número e o nome escrito por extenso. Na tela mais estreita, as contagens ficam em 2 × 2, para "Justificadas" caber inteiro.
+- **Histórico (celular):** fica só o ícone, sem moldura.
+
+### Alterado — 2026-12-17 (Calendário de presença como diário de classe)
+- **Folha quadriculada:** fios azul-claros separam os dias, e a faixa dos dias da semana fica sublinhada pela margem rosada do caderno.
+- **Cada casa:** o número fica no canto, como numa agenda, e a marca da chamada fica no centro, maior.
+- **Falta e justificativa:** aparecem como carimbo, com a casa tingida e contornada na própria cor.
+- **Dias fora do bimestre ou futuros:** ficam com hachura leve.
+- A situação de cada dia continua escrita por extenso para leitores de tela.
+- Ponto de continuação entre agentes: novo [docs/HANDOFF.md](docs/HANDOFF.md) e a regra §4.3 no AGENTS.md.
+
+### Alterado — 2026-12-17 (Perfil do aluno, boletins e frequência)
+- **Topo do perfil (celular):** avatar, nome e metadados ficam numa placa branca, sem se misturar ao papel de parede. Os atalhos viraram uma barra no pé da placa, com colunas iguais e fios, no lugar dos botões redondos. "Docs" passou a se chamar "PDFs". Cada atalho tem nome acessível que diz o destino.
+- **Boletim atual:** a faixa do documento ficou presa à folha (um só bloco branco). "Baixar prévia" e "Baixar PDF" viraram botões de ícone de download, com nome acessível. O aviso "Em elaboração — documento não oficial" virou um carimbo âmbar com ícone, sem maiúsculas.
+- **Parecer pedagógico editável no perfil:** quem pode editar o boletim (`reportCard.edit` na turma, em estado editável) escreve o parecer ali mesmo. O texto é salvo pelo mesmo salvamento automático do editor (`saveDraft` com controle de versão), com estados de salvando, salvo, erro e sem conexão. Em caso de conflito, um diálogo deixa escolher entre a versão salva e a própria; nada é sobrescrito. Ao sair da seção, o texto é salvo na hora, e um aviso aparece se não for possível. Quem não pode editar só lê. A persistência real em banco fica para a fase de servidor.
+- **Boletim do ano:** cabeçalho em duas camadas: escola e título, depois, sob um fio, o aluno e seus dados. No celular, a folha continua branca e as matérias são blocos separados por fios, sem cartão dentro de cartão. As notas ficam em colunas divididas por fios finos. Média e faltas aparecem numa faixa com rótulo e número centralizados. A situação aparece sempre por extenso no selo ("Em andamento" inclusive), e a área da média recebe a cor clara da situação.
+- **Logo da escola** removida do cabeçalho do boletim do bimestre e do boletim do ano (perfil e portal da família).
+- **Boletim do bimestre no celular:** matérias separadas por fios, sem cartão dentro da folha.
+- **Frequência:** os quatro números do resumo ficam numa folha branca, em casas do mesmo molde e altura. A cor fica só no selo do ícone, e cada casa traz uma frase por extenso (ex.: "Nenhuma falta no bimestre"). O calendário mostra o mês inteiro, sempre com 5 semanas e células iguais. Os dias fora do bimestre aparecem só como número apagado. No celular, "Sobre estes registros" virou um ícone ⓘ.
+
+### Corrigido — 2026-12-17
+- Calendário de presença no celular: depois de uma mudança de largura (rotação, fontes, transição de página), o carrossel ficava entre dois meses e cortava a última coluna. Agora o mês à vista é reposto inteiro.
+
+### Alterado — 2026-12-17 (Portal da família, 2ª rodada: celular mais limpo)
+- **Avisos como agenda escolar:**
+  - cada aviso é uma linha com uma folhinha de calendário (dia e mês) na cor do tipo; o título diz o tipo por extenso;
+  - todos ficam numa única folha branca, separados por fios, sem um cartão por aviso;
+  - com mais de um filho, o rodapé diz de quem é o aviso (a data não se repete).
+- **Página de avisos:** o quadro grande do topo saiu. No celular, "Avisos" vai para a barra, e a explicação fica atrás de um ícone "i". Os filtros viram abas no alto da folha (Todos, Rosa, Mariana), com a contagem de cada um. Em telas estreitas, as abas cabem sem rolar.
+- **Início:**
+  - os cartões Boletim, Frequência e Avisos seguem o mesmo molde: rótulo, valor e duas linhas curtas e fixas (ex.: "sem faltas" / "no 4º bim."), sem quebra no meio da frase;
+  - a seção "Avisos de Rosa" mostra até 3 avisos; no celular, só a data e o título.
+- **Páginas de boletim, frequência e avisos no celular:** a faixa grande do título saiu. O título curto fica na barra (padrão `compact` do app), e a impressão do boletim vira ícone na barra. O h1 continua para leitores de tela. No desktop, a placa branca do título continua.
+- e2e do portal: o filtro de avisos confere que nenhum aviso da outra filha aparece.
+
+### Alterado — 2026-12-17 (Celular: título compacto em Turmas e Revisão)
+- No celular, **Turmas** e **Revisão e publicação** mostram o título pequeno direto na barra do topo, sem o título grande na página. O `h1` continua lá, só para leitores de tela.
+- O texto de apoio dessas páginas virou um ícone de informação na barra ("Sobre esta página"), que abre o texto num painel inferior.
+- Isso vale para qualquer página, pela opção `compact` do `PageHeader`. No computador nada muda.
+
+### Alterado — 2026-12-17 (Portal da família: cabeçalho, dock e leitura)
+- **Cabeçalho igual ao do app da equipe:**
+  - fica a logo e um único ícone, a bolinha do perfil com o frasco âmbar do selo de protótipo;
+  - nome acessível: "Conta e perfil de demonstração — protótipo com dados fictícios";
+  - saem o botão de selo separado e os avatares de troca de filhos.
+- **Troca de filho no menu de navegação:**
+  - com mais de um filho, a última aba mostra o avatar e o primeiro nome do filho em foco;
+  - ela abre o painel "Escolher filho(a)", com nome completo, turma e turno;
+  - no desktop, o mesmo item fica no fim da navegação do topo;
+  - a troca continua mantendo a seção aberta, e deslizar o cartão também troca.
+- **Dock no padrão do app:** barra marinho em vidro, flutuante, cantos de 12 px, pílula branca na aba ativa e rótulos visíveis. Mesma altura total. Em telas de 320 px, cada aba parte da largura do rótulo, para "Frequência" não ser cortada.
+- **Painel da conta igual ao do app:** perfil, "Visualizar como", Preferências (Modo noturno e Notificações, "Em breve", sem controle falso), escola e período, nota de privacidade e aviso completo de protótipo.
+- **Início:** os cartões Boletim, Frequência e Avisos perdem o ícone do topo e ficam só com o ícone grande de fundo.
+- **Leitura sobre o papel de parede:**
+  - o título das páginas de boletim, frequência e avisos fica numa placa branca;
+  - os filtros de avisos entram na placa do título;
+  - no celular, o boletim fica sobre uma folha branca, e os cartões das matérias ficam só com o fio;
+  - avisos e a nota de "tudo tranquilo" usam superfície branca opaca.
+- e2e do portal atualizados para a troca de filho pelo menu e o novo nome do botão da conta.
+
+### Alterado — 2026-12-17 (Turma: alunos como carteirinhas e barra de uma linha)
+- **Alunos como carteirinhas escolares** (pedido do proprietário):
+  - cartão branco com faixa fina no alto, na cor da etapa (limão, azul ou verde);
+  - foto 3×4 com as iniciais, nome em Manrope e "Matrícula" como dado de documento;
+  - situação do boletim como carimbo reto, o mesmo da Revisão, sempre por extenso;
+  - pendências e faltas seguidas na mesma linha; "Atualizado há…" discreto.
+- **Celular:** as carteirinhas viram linhas de uma lista agrupada. A faixa vira margem colorida à esquerda, e o carimbo continua.
+- **Sem visão em lista:** a alternância Cards/Lista e a tabela saíram (decisão do proprietário). A ordem vem só do botão de ordenar. Links antigos com `dir=desc` continuam valendo.
+- **Barra de ferramentas numa linha só, em todos os tamanhos:**
+  - a busca ocupa o espaço livre, com lupa de 16 px;
+  - filtro de status e ordem viram botões quadrados só com ícone (44 px). Eles abrem as opções em painel;
+  - o nome acessível diz o valor atual (ex.: "Filtrar por status: Todos os status");
+  - fora do padrão, o botão fica azul-claro e ganha um ponto.
+- A lista não anima mais a entrada a cada filtro. O movimento fica só no toque ou no mouse.
+- E2E de navegação atualizado: a lista de carteirinhas e o filtro pelo botão de ícone substituem a tabela.
+
+### Alterado — 2026-12-17 (Celular: barra superior, dock de navegação e painel da conta)
+- **Atalhos do docente no dock: Chamada, Boletins e Alunos.**
+  - Com uma turma, cada atalho abre direto a chamada, os boletins do bimestre ou os alunos.
+  - Com várias turmas, abre o painel "Escolha a turma" (etapa curta e turno), que marca "Chamada pendente hoje" quando for o caso.
+  - O ponto de chamada pendente passa para a aba Chamada.
+  - "Turmas" só fica ativa na própria lista; as subpáginas acendem o atalho correspondente.
+- **Barra superior com um ícone só:** a bolinha do perfil. O selo de protótipo virou um pequeno frasco âmbar preso a ela, sempre visível, com alvo de 44 px (ADR-0011, adendo de 17/12).
+- **Menu inferior como dock flutuante:**
+  - barra marinho em vidro, levemente arredondada e afastada das bordas e da área segura;
+  - a aba ativa ganha uma pílula branca que desliza entre as abas;
+  - os rótulos continuam visíveis;
+  - a altura total é a mesma de antes, então as barras de ação fixas continuam acima dele.
+- **Painel da conta reorganizado:**
+  - perfil em destaque;
+  - "Visualizar como", que quebra a linha em telas estreitas;
+  - Preferências (modo noturno e notificações), marcadas "Em breve" e sem controle falso;
+  - escola e período;
+  - aviso de protótipo.
+- **Cabeçalho da turma numa linha:** etapa, turno e professor ("Vinícius M." e "+1" quando houver mais), com o nome completo na dica e no leitor de tela. Em telas estreitas, a etapa usa a forma curta ("Fund. I") e o turno aparece só como ícone.
+- **Painel da escola:** o botão de filtros passa a ser quadrado, com o raio padrão.
+- **Painel da escola, Atividades recentes:** o nome da turma entre parênteses não quebra mais no meio.
+- **Painel da escola, Acompanhamento por professor:** no celular estreito, os nomes passam para a segunda linha em vez de serem cortados.
+- **Painel da escola, Pendências pedagógicas:** os aros da espiral não aparecem mais cortados na borda.
+
+### Alterado — 2026-12-17 (Painel mais enxuto: filtros num ícone, leituras sem barras, lápis por turma)
+- **Filtros num ícone:** os quatro filtros (período, etapa, turma e ano letivo) saem da faixa de chips e campos e viram um ícone redondo na linha do título "Painel da escola", à direita.
+  - Com filtro alterado, o ícone fica azul com a contagem (nome acessível "Filtros, 1 alterado").
+  - Ao tocar, abre um painel: meia tela a partir da base no celular, janela no computador.
+  - Abaixo do título do painel, uma linha de contexto com ícone mostra o que está aplicado, no padrão de cabeçalho da biblioteca de referência do proprietário.
+  - As escolhas valem na hora. "Limpar filtros" volta ao padrão e "Ver painel" fecha.
+- **Removidos por decisão do proprietário:**
+  - o post-it "Para hoje";
+  - a régua do bimestre (barra, datas e "% do prazo"). No celular, o cartão azul fica só com Alunos, Professores e Turmas;
+  - a barra colorida empilhada de "Boletins do 4º bimestre", que fica só com as leituras.
+- **Preenchimento por turma:**
+  - A nota "Sobre este indicador" vira um ícone "i" à direita do título, que abre o texto.
+  - As etapas abrem com uma divisória de caderno (marcador na cor da etapa e fio tracejado).
+  - Em cada turma, um lápis (borracha, corpo amarelo e ponta de grafite) avança sobre uma régua marcada a cada 10%.
+
+### Alterado — 2026-12-17 (Painel: pendências em bloco de recados)
+- **Pendências pedagógicas viram um bloco de post-its** preso por uma espiral de caderno, no lugar do quadro. Só a folha de cima aparece; as de baixo ficam tortas por trás.
+- **Arrastar a folha para o lado a arranca** como página de caderno: ela levanta em 3D presa pela espiral, curva para o lado puxado, dá um puxão ao rasgar e flutua para fora, caindo, com a borda picotada. Mostra a próxima. Depois da última, o bloco volta à primeira.
+- **Arrancar só muda a visualização:** nada é concluído nem apagado. Tocar na folha de cima abre a lista da pendência; arrastar não abre.
+- **Sem botões, por decisão do proprietário.** Alternativas ao arrasto (WCAG 2.5.7): tocar na folha de baixo ou usar as setas ← → no post-it focado. O leitor de tela anuncia "Pendência N de M".
+- Papel e fita por pendência com as classes `.mix-1` a `.mix-4` (as mesmas cores de `.postit-mix`).
+
+### Alterado — 2026-12-16 (Chamada e cabeçalho da turma no padrão das outras páginas)
+- **Cabeçalho da turma (Alunos e Chamada):**
+  - a ilustração virou adesivo colado (como na placa de Turmas);
+  - o subtítulo com pontinhos virou uma linha com a etapa em etiqueta, no papel da etapa e com o nome curto (Educação Infantil, Fundamental I, Fundamental II), mais o turno e os professores com ícones.
+  - O nome curto da etapa e o ícone do turno ficam num lugar só (`ClassHeader`) e são usados também por Turmas e pelo painel.
+- **Semana da chamada:**
+  - cada dia é uma folhinha de calendário, com faixa do dia da semana; o dia aberto tem a faixa azul;
+  - as setas viraram só o chevron, num círculo suave ao apontar ou tocar; quando não há semana para ir, a seta fica apagada;
+  - no celular, o histórico é um círculo azul-claro só com o ícone.
+- **Avisos** (concluída, em correção, somente consulta) ganharam contorno de carimbo.
+- **Nome da turma sem quebra:** em "Infantil 4 — Girassol", a série fica pequena acima e o nome próprio vira o título, como na placa de Turmas. O título acessível continua completo. Em telas estreitas, a ilustração fica menor e no alto.
+- **Legibilidade:** o cabeçalho da turma (com as abas Alunos e Chamada) e a barra de data e semana ficam sobre cartões brancos, sem disputar com o fundo desenhado. Os dias futuros ganharam fundo próprio.
+- **Resumo:** em vez de quatro quadrados coloridos, um cartão branco com barra empilhada e, numa única linha, as contagens com letra na cor da marcação: **P** presentes, **F** faltas, **J** justificadas e **?** a marcar. O nome completo de cada contagem vai para leitores de tela e aparece como dica ao apontar.
+- **Lista de alunos** em folha de caderno: margem rosada entre a foto e o nome e pauta azul-clara. Ao marcar no celular, a margem sai para não atravessar o seletor.
+
+### Alterado — 2026-12-16 (Painel: indicadores, boletins e preenchimento redesenhados)
+- **Régua do bimestre** no lugar do círculo de percentual:
+  - trilho com marcas a cada 10%, preenchido até hoje;
+  - datas de início e fim nas pontas;
+  - selo "Faltam N dias" ("Termina hoje" ou "Encerrado", quando for o caso).
+- **Boletins do bimestre:** a tabela com carimbos deu lugar a uma barra empilhada (parte do todo) com as quatro etapas.
+  - No celular, as etapas aparecem em lista compacta.
+  - No computador, ficam lado a lado com o número grande, alinhado pela base.
+  - "Não visíveis às famílias" virou uma nota no rodapé, porque se sobrepunha às outras linhas.
+  - As cores das etapas ficam só na barra e na chave, porque o texto já diz a etapa.
+- **Preenchimento por turma:** o gráfico de eixo deu lugar a linhas de texto, agrupadas por etapa (aba no papel de Turmas).
+  - Cada linha mostra a turma, quantos boletins foram publicados, uma barra fina e o percentual, e abre a turma.
+  - No celular, a barra ocupa a linha inteira, embaixo do nome.
+  - Saíram a opção "Gráfico / Tabela" e a legenda: o texto já é acessível e mostra tudo o que a tabela mostrava.
+
+### Alterado — 2026-12-16 (Painel no conceito de escola; post-its variados no projeto todo)
+- **Topo do painel:**
+  - folhinha de calendário com o dia e a data por extenso;
+  - um **bilhete "Para hoje"** (post-it com fita) com atalhos para o que pede ação: turmas sem chamada, boletins esperando revisão e boletins prontos para publicar;
+  - no celular, o bilhete fica logo abaixo do título.
+- **Pendências como quadro de recados:** post-its levemente tortos, com o número grande e a frase por extenso. Ao apontar, o bilhete endireita e sobe. "Faltas seguidas" fica sempre em papel rosado (alerta).
+- **Acompanhamento por professor e Atividades recentes** em folha de caderno: pauta azul-clara e margem rosada. Nas atividades, os pontos ficam sobre a margem, como num diário de classe.
+- A API simulada passa a informar `stageKind` em `byClass` (agrupamento por etapa).
+- **Post-its e fitas variados no projeto todo:**
+  - novo papel amarelo-sol (`--sun-100`, contraste testado);
+  - fitas nos tons decorativos já existentes (`--tape-lime`, `--tape-sky`, `--tape-sun`, `--tape-clay`);
+  - nas listas, papel, tinta e fita alternam pela posição (utilitário `.postit-mix` em `global.css`);
+  - em Turmas, o papel continua indicando a etapa e só a fita varia.
+
+### Alterado — 2026-12-16 (Revisão: fila como folha de caderno)
+- **Turma como post-it limão com fita,** colado no topo da lista. Mostra o nome da turma e quantos boletins há nela.
+- **Lista como folha de caderno:**
+  - margem rosada entre a foto e o nome;
+  - divisórias em azul-claro, como a pauta do caderno (mesmo desenho do campo do motivo).
+- **Situação com contorno de carimbo,** sempre reta e escrita por extenso. Quando o boletim muda de etapa diante do usuário (ao aprovar), o carimbo "bate" uma vez. Ao abrir a lista, nada se mexe.
+- **Diálogo de publicação no mesmo estilo:**
+  - post-it do boletim no topo;
+  - efeitos em linhas de caderno, com ícone em selo azul;
+  - corrigido o primeiro efeito, que quebrava em colunas por causa do trecho em negrito;
+  - o botão de confirmação passa a se chamar "Publicar" (antes "Confirmar publicação", que cortava no celular), o mesmo nome da ação na lista.
+- **Publicar usa o ícone de carimbo,** o mesmo da confirmação de publicação. Assim, no celular, Publicar não se confunde mais com Aprovar (visto).
+
+### Alterado — 2026-12-16 (Revisão: diálogo de devolução no estilo das Turmas)
+- **Post-it limão no topo do diálogo** (fita e ponta dobrada), com a foto, o nome do aluno, a turma e o bimestre. Fica claro de qual boletim se trata.
+- **Motivos frequentes viraram etiquetas com ícone,** numa fileira só e com larguras iguais, sem quebra nem lacuna. Os rótulos são curtos (Pareceres, Notas, Ortografia), mas no texto entra a frase completa:
+  - tocar marca a etiqueta, que fica azul e mostra um visto que "pula";
+  - tocar de novo desmarca e tira a linha do texto, sem mexer no que foi escrito à mão.
+- **O campo do motivo virou uma folha de caderno,** com pauta azul-clara e margem rosada; as linhas rolam junto com o texto.
+- **Regras mantidas:** motivo obrigatório, até 500 caracteres, e o nome dos botões.
+
+### Alterado — 2026-12-16 (Turmas: a plaquinha virou post-it)
+- **O topo do cartão é um post-it colado:**
+  - papel nas cores da logo: limão no Infantil, azul nos anos iniciais e verde nos anos finais;
+  - levemente torto, alternando o lado;
+  - fita limão no topo e ponta de baixo dobrada;
+  - ao passar o mouse, "descola" e fica reto.
+- **Texto colorido inspirado na logo:**
+  - o nome da turma na tinta da etapa: verde institucional, azul CRP ou marinho;
+  - os ícones de turno e alunos no mesmo tom;
+  - o número de boletins prontos em azul.
+- **Token novo `--lime-100`** (papel limão), com teste de contraste de todas as tintas de texto sobre os três papéis.
+- Saíram o cartão que levantava e as formas de fundo, substituídos pelo efeito de post-it. A fita passou do adesivo para o post-it.
+- **Resumo do dia compacto (celular e computador):**
+  - numa faixa só, com uma folhinha de calendário (mês e dia), o dia da semana e uma frase curta ("3 turmas sem chamada hoje");
+  - o filtro virou o botão "Só pendências", com o número ao lado;
+  - em telas muito estreitas, o filtro desce para a própria linha;
+  - no celular, a página não mostra o subtítulo, porque os títulos das etapas já mostram a organização.
+
+### Alterado — 2026-12-16 (Turmas com personalidade: a plaquinha da porta da sala)
+- **O topo de cada cartão virou a plaquinha da porta da sala:**
+  - faixa na cor da etapa: Infantil em verde-claro, anos iniciais em azul-claro, anos finais no marinho da marca. As cores "crescem" com as crianças;
+  - a ilustração da turma vira um adesivo com borda branca, levemente inclinado e preso por uma fita limão;
+  - círculos e anéis suaves ao fundo.
+- **Nome com destaque:** nas turmas do Infantil, o nome próprio aparece grande ("Girassol"), com a série pequena acima ("Infantil 4"). O nome acessível continua completo ("Infantil 4 — Girassol").
+- **Turno com símbolo:** sol para manhã, pôr do sol para tarde.
+- **Boletins prontos como bolinhas,** uma por aluno, como a turma em fila.
+- **Microanimações só em resposta ao gesto** (mouse ou toque):
+  - o cartão levanta;
+  - o adesivo balança e as formas deslizam;
+  - as bolinhas prontas dão um pulinho em onda.
+  - Com "reduzir movimento", tudo fica parado.
+- **Painel:** em telas de 320 px, a tabela de situação esconde o ícone e aperta o espaçamento, sem rolagem horizontal.
+- Imagem de referência da regressão visual de Turmas regravada (mudança intencional).
+
+### Alterado — 2026-12-16 (cantos levemente arredondados em todo o projeto)
+- **Nova escala de raios:** `sm 4 · md 6 · lg 8 · xl 10 · 2xl 12` px (antes 8 · 12 · 16 · 20 · 28). Cartões ficam com 10 px; controles, chips e abas com 6 px; selos e contadores com 4 px.
+- **Pílulas viraram retângulos levemente arredondados:** etiquetas de situação, chips de filtro, abas, etapas da Revisão, seletor de filho(a) e navegação do portal.
+- **Círculos continuam círculos:** fotos, pontinhos, botões redondos de ícone e barras finas de progresso.
+- **Raios escritos direto no código passaram para os tokens.** Os esqueletos de carregamento e as dicas dos gráficos acompanham a nova escala.
+
+### Alterado — 2026-12-16 (Painel: situação dos boletins em tabela)
+- **Os blocos de situação viraram uma tabela** com as colunas Situação, Boletins e Do total.
+  - Cada situação continua sendo link para a tela correspondente, e a linha inteira responde ao toque.
+  - No computador, uma barra fina mostra a fatia do total.
+  - "Não disponibilizados", que é a soma das situações ainda não publicadas, e o "Total" ficam no rodapé.
+- **Tamanhos padronizados:** rótulos e números em 15 px, percentuais em 13 px, ícones de 28 px e linhas da mesma altura. A tabela tem cantos menos arredondados (12 px).
+- Removida uma regra antiga que aumentava os números no celular.
+
+### Alterado — 2026-12-16 (perfil do aluno no celular: seções como subpáginas e documento oficial)
+- **Celular: o perfil vira um menu de seções.** No lugar da faixa de abas, as seções ficam numa lista agrupada, e cada linha traz um resumo:
+  - Boletim: boletim atual, boletim do ano e documentos;
+  - Acompanhamento: presença, evolução e histórico;
+  - Cadastro: visão geral.
+- **Cada seção abre como subpágina exclusiva**, com título próprio e "‹ nome do aluno" para voltar. A seção fica na URL (`?aba=`), então o voltar do aparelho retorna ao menu. O computador continua com as abas.
+- **Área do documento oficial no boletim**, acima da folha. Mostra:
+  - a situação do documento;
+  - o que ele significa para a família;
+  - os botões **Baixar PDF** (ou **Baixar prévia** enquanto não foi publicado) e **Abrir no editor**.
+- **Boletim do ano** com a mesma faixa e **Baixar PDF**.
+- **Documentos:** o botão "Ver e baixar" abre o documento publicado, com **Baixar PDF** no visualizador. Antes, o botão de PDF só exibia um aviso de indisponibilidade.
+- **PDF no protótipo:**
+  - é gerado pela impressão do navegador (ADR-0014), sai em A4 e o título da aba vira o nome sugerido do arquivo;
+  - traz só o documento, sem menus, botões nem papel de parede;
+  - sai com o selo "Dados fictícios — protótipo sem validade oficial";
+  - durante a impressão, a página mantém o layout da tela, para o visualizador não fechar no meio.
+- **O PDF oficial gerado no servidor, com hash do arquivo e armazenamento privado, continua previsto para a fase de produção** (ADR-0007 e ADR-0009, em stand-by). No protótipo, a versão publicada já fica guardada, imutável e com SHA-256, na API simulada em memória.
+- **Testes:** no celular, os testes abrem as seções pelo menu. Há um teste novo da subpágina do boletim (área do documento, sem rolagem horizontal, acessibilidade, voltar).
+
+### Alterado — 2026-12-16 (Revisão e publicação repaginada)
+- **Faixa azul da marca no topo**, com um carimbo vazado de fundo.
+  - O título diz quantos boletins esperam por você.
+  - As duas etapas do fluxo aparecem como botões: **1 Revisar** e **2 Publicar**, cada um com a sua contagem.
+  - Tocar numa etapa filtra a fila; tocar de novo mostra tudo. Os botões usam `aria-pressed`.
+- **Fila agrupada por turma**, em ordem alfabética. Cada linha mostra:
+  - o nome do aluno, que é link para o boletim;
+  - uma etiqueta da situação escrita por extenso, com ícone;
+  - há quanto tempo o boletim foi atualizado.
+- **Celular:**
+  - Devolver, Aprovar e Publicar viram botões só com ícone, de 44 px, sem quebra de linha (decisão do proprietário, adendo do ADR-0015);
+  - o nome acessível continua igual ao texto do computador.
+- **Animações em resposta a ações:**
+  - a pílula da etapa escolhida desliza;
+  - a etiqueta dá um leve "pulo" ao aprovar;
+  - a linha recolhe ao publicar ou devolver.
+  - Tudo respeita "reduzir movimento".
+- **Esqueleto de carregamento** no formato da faixa e das linhas.
+- **Diálogos:**
+  - Devolver: motivos frequentes que se somam ao texto, que pode ser editado. O campo continua obrigatório, com até 500 caracteres.
+  - Publicar: lista com ícones do que acontece (versão imutável, código SHA-256, registro de quem aprovou e quem publicou, aviso no portal). O botão de confirmação traz o carimbo.
+- **Comportamento mantido:** chave de idempotência, trava contra duplo clique, atualização imediata da fila, avisos de sucesso e de erro, e ações conforme o papel do usuário.
+- **Tokens novos:** `--shadow-lift` e `--ease-soft`. São padrões de sombra e de curva da biblioteca de componentes de referência do proprietário; as cores continuam as do Semear.
+
+### Alterado — 2026-12-16 (papel de parede mais preenchido)
+- **Doodles escolares encaixados pelo contorno real** de cada desenho (e não por um círculo em volta), no estilo de papel de parede de app de mensagens:
+  - as curvas se aproximam umas das outras, com cerca de 2 px de folga na tela;
+  - sobram cerca de 19% de vãos, preenchidos por brilhos e pontinhos.
+- **Seis faixas de tamanho**, do muito grande ao muito pequeno. As grandes ficam só para desenhos com detalhe (livro, mochila, globo, nuvem, maçã…), e as inclinações variam.
+- **Desenhos:** voltaram os existentes, e entraram novos de autoria própria (nuvem, clipe, folha, gota, triângulo, espiral, brilho).
+- **Bloco de 440 unidades, sem emenda:** quem cruza a borda reaparece do lado oposto. É exibido com 340 px no computador e 300 px no celular.
+- **Mesma transparência de antes:** o contraste do texto sobre o traço não muda. A imagem continua sendo carregada só depois da primeira tela.
+
+### Alterado — 2026-12-16 (Turmas: o que falta fazer)
+- **Cada turma diz o que falta, em frases simples:** "Falta a chamada de hoje", "8 de 25 boletins prontos", "1 aluno com faltas seguidas".
+- **Professora:** um botão com o que ele faz ao lado de cada tarefa ("Fazer chamada", "Continuar", "Preencher"). A mais urgente vem em azul cheio.
+- **Direção e coordenação:**
+  - veem a situação e os professores, sem botões de tarefa;
+  - o topo resume o dia ("3 turmas ainda não fizeram a chamada de hoje");
+  - há o filtro "Mostrar só turmas com pendências".
+- **Visual:**
+  - uma marquinha por aluno mostra a turma "enchendo" conforme os boletins ficam prontos;
+  - turma em dia aparece com "Tudo em dia por hoje";
+  - os anéis de porcentagem e o bloco separado "Chamada de hoje" foram substituídos pelos cartões.
+- Imagem de referência da regressão visual de Turmas regravada.
+
+### Adicionado — 2026-12-16 (regras valendo para qualquer agente)
+- **Guarda do repositório** (`scripts/guard.mjs`, `npm run guard`), que roda em `npm run check`, no CI e após cada edição do Claude Code. Barra:
+  - arquivos de segredo fora do `.gitignore` (pelo nome, sem abri-los);
+  - padrões de chave e token;
+  - arquivo fora de UTF-8, com BOM ou com acentos corrompidos;
+  - `env(safe-area-inset-*)` fora dos tokens;
+  - rótulos em maiúsculas sem justificativa.
+- **AGENTS.md §4.2 — Regras de design obrigatórias**, com a verificação visual antes de entregar. Skills de design ficam subordinadas a elas.
+- Instruções para outras ferramentas: `GEMINI.md` e `.github/copilot-instructions.md`, que apontam para o AGENTS.md.
+- Regras `deny` também para o Git Bash (`cat .env`, `printenv`, `env` etc.), antes só para o PowerShell.
+- ESLint passa a barrar também `caches` (Cache Storage).
+
+### Alterado — 2026-12-15 (portal da família como app, ADR-0015 adendo)
+- **Troca de filho(a) na barra superior:** os avatares ficam lado a lado; o filho ativo se abre com o nome. Um toque troca a página inteira:
+  - cores do tema do filho (azul, verde, roxo ou coral), com transição suave;
+  - conteúdo desliza no sentido da troca;
+  - no boletim e na frequência, a troca mantém a seção aberta.
+- **Cartão do filho:** degradê do tema, ícones grandes ao fundo (conforme a etapa), ilustração da turma e pontos indicadores. No celular, deslizar o cartão troca de filho(a), com a dica "Deslize para trocar".
+- **Atalhos com valor em destaque:** bimestre publicado, % de presença com as faltas do bimestre e número de avisos, cada um com ícone grande ao fundo.
+- **Saudação compacta;** no celular a barra mostra só a marca da escola (o nome segue para leitores de tela).
+- A seção "Seus filhos" e a troca dentro das páginas saíram: a barra superior faz as duas coisas.
+
+### Corrigido — 2026-12-15 (portal)
+- Tocar de novo durante uma transição de página não gera mais "erro não tratado" no navegador. Só essa interrupção esperada é silenciada.
+- O deslize de entrada só acontece numa troca de filho(a), e não ao abrir o portal. Antes ele competia com a transição da página seguinte.
+
+### Alterado — 2026-12-15 (identidade azul e acabamento de app, ADR-0015)
+- **Azul da logo como cor principal:** marinho na barra lateral, azul CRP em botões, links e gráficos, e fundo porcelana. Verde e limão viram acentos.
+- **Computador:**
+  - barra lateral marinho com botão "Recolher menu";
+  - topo do painel com o anel da logo;
+  - cartões brancos com o ícone na cor do status;
+  - chamada em duas colunas em telas largas;
+  - cartões de turma sem nomes cortados.
+- **Celular:**
+  - bloco de indicadores do painel em cartão da marca;
+  - situação do boletim escrita por extenso na lista de alunos e na fila de revisão;
+  - Aprovar, Devolver, Publicar e Boletins com rótulo visível;
+  - subtítulos em até duas linhas;
+  - barra de abas compacta com o celular deitado.
+- **Boletins:**
+  - o boletim do ano ganhou linha do tempo dos bimestres numa linha só e cabeçalho compacto, sem moldura dupla no celular;
+  - o boletim do bimestre vira cartões "atividade … nota" em telas estreitas;
+  - o parecer de cada matéria fica numa caixa própria, sem estourar a largura;
+  - rótulos sem letras maiúsculas.
+- **Portal das famílias:**
+  - fundo e topo em tons de azul;
+  - título e botão de imprimir na mesma linha (só ícone no celular).
+
+### Corrigido — 2026-12-15 (design)
+- Folhas inferiores sem rodapé ficavam sob a barra de gestos do iPhone.
+- Boletim do bimestre no celular: notas e resultado eram cortados ("Pendent", "7,!") e o parecer da matéria estourava a tela.
+
+
+### Adicionado — 2026-12-15 (bimestres, soma de pontos e portal das famílias, ADR-0014)
+- **Notas por soma de pontos em 4 bimestres:**
+  - cada atividade mostra quanto vale ("Vale 3 pontos"), e lançar acima disso é bloqueado com aviso;
+  - os bimestres somam até 10 pontos, com média de referência 6 (regra de demonstração, a validar).
+- **Boletim do ano:** nova aba no perfil do aluno, com os 4 bimestres lado a lado, média, faltas e situação.
+  - No celular, cada disciplina vira um cartão.
+  - Notas abaixo da média aparecem em vermelho com uma seta.
+- **Portal das famílias** (perfil "Família" na demonstração), com visual próprio, leve e acolhedor:
+  - início com saudação, escolha do filho, cartão da criança e atalhos;
+  - boletim (só bimestres publicados), frequência e avisos de boletim publicado e de falta;
+  - navegação inferior flutuante no celular e barra superior no computador;
+  - a família só acessa os próprios filhos e nunca vê boletins em elaboração.
+
+### Alterado — 2026-12-15
+- O calendário letivo de demonstração passa de trimestres para bimestres.
+- Testes do editor abrem um aluno com boletim em elaboração definido explicitamente.
+
+### Documentado — 2026-12-15
+- Regra de **código enxuto** no AGENTS.md (§4.1): escrever só o necessário e reutilizar antes de criar, sem cortar funcionalidade, segurança, LGPD, acessibilidade ou testes.
+- Avaliação de plugins do Claude Code registrada em [docs/TOOLING.md](docs/TOOLING.md); o `claude-code-setup` (Anthropic) foi instalado.
+- Decisões do proprietário para levar o módulo boletim/chamada à produção: bimestres, soma de pontos (10/6), turmas com dois turnos, perfis, portal das famílias, arquivos do aluno, tema escuro. Registradas em [docs/DECISOES_MODULO_BOLETIM_CHAMADA.md](docs/DECISOES_MODULO_BOLETIM_CHAMADA.md).
+- Pauta de pontos a acertar com a direção do colégio (regras pedagógicas, operação, LGPD, termos, publicação): [docs/PAUTA_DIRECAO.md](docs/PAUTA_DIRECAO.md). Publicação, banco e termos ficam em espera até o design ser validado localmente.
+
+### Corrigido — 2026-12-15
+- O servidor de desenvolvimento (`npm run dev`, porta 5173) abria em branco: a CSP estrita bloqueava o script inline que o Vite injeta para o React Refresh. Agora o modo dev permite scripts inline; o preview e a produção seguem com `script-src 'self'`.
+
 ### Alterado — 2026-11-30 (identidade visual do Colégio Prof.(a) Rosana Ponte, ADR-0013)
 - **Logo redesenhada em vetor**, fiel ao original e nítida em qualquer tamanho:
   - versão completa e emblema;

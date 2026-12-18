@@ -120,6 +120,8 @@ button { font: inherit; }
 @media (max-width: 767px) {
   .collapse-link { padding: 0 !important; width: 40px; min-height: 40px !important; aspect-ratio: 1; border-radius: var(--radius-full) !important; }
   .collapse-link .collapse-label { display: none; }
+  /* Variante com palavra-chave: pílula compacta com texto (ação principal precisa ser autoexplicativa). */
+  .collapse-keep { width: auto; aspect-ratio: auto; padding: 0 var(--space-3) !important; gap: 6px; text-transform: capitalize; }
 }
 
 /* Transições entre páginas (View Transitions API, acionadas pelo React Router). */
@@ -138,3 +140,43 @@ button { font: inherit; }
   .no-print { display: none !important; }
   body { background: #fff; }
 }
+
+/* Impressão de um documento (lib/print.ts): só o alvo e os seus ancestrais aparecem, sem rolagem nem camada fixa. */
+@media print {
+  :root[data-print-only] body :not([data-print-target], [data-print-target] *, :has([data-print-target])) { display: none !important; }
+  :root[data-print-only] :has([data-print-target]) {
+    position: static !important;
+    overflow: visible !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  :root[data-print-only] :has([data-print-target])::before { display: none !important; }
+  /* Protótipo: todo documento impresso leva o selo (AGENTS.md §4). */
+  [data-print-target]::before {
+    content: 'Dados fictícios — protótipo sem validade oficial';
+    display: block;
+    margin-bottom: 8mm;
+    padding: 2mm 4mm;
+    border: 1px solid currentColor;
+    border-radius: 2mm;
+    color: #8a4b00;
+    font: 600 10pt/1.3 var(--font-text);
+    text-align: center;
+  }
+}
+
+/* Post-its variados: em listas, papel, tinta e fita alternam pela posição (4 combinações, sem exagero).
+   Cada post-it usa var(--paper), var(--ink) e var(--tape) com limão como padrão; quem tem papel com
+   significado (etapa da turma, faltas) define o próprio --paper e só a fita varia. Fora de listas
+   (ex.: bloco que muda de ordem), use .mix-1 a .mix-4 direto no post-it. */
+.postit-mix > :nth-child(4n + 1), .mix-1 { --paper: var(--lime-100); --ink: var(--green-800); --tape: var(--tape-sky); }
+.postit-mix > :nth-child(4n + 2), .mix-2 { --paper: var(--blue-100); --ink: var(--blue-700); --tape: var(--tape-sun); }
+.postit-mix > :nth-child(4n + 3), .mix-3 { --paper: var(--sun-100); --ink: var(--navy-900); --tape: var(--tape-lime); }
+.postit-mix > :nth-child(4n + 4), .mix-4 { --paper: var(--green-100); --ink: var(--green-800); --tape: var(--tape-clay); }

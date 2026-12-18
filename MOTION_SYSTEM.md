@@ -20,6 +20,7 @@
 | `ease.standard` | `cubic-bezier(0.2, 0, 0, 1)` | Movimento geral |
 | `ease.enter` | `cubic-bezier(0.05, 0.7, 0.1, 1)` | Entradas (desacelera) |
 | `ease.exit` | `cubic-bezier(0.3, 0, 0.8, 0.15)` | Saídas (acelera, mais curtas) |
+| `--ease-soft` (CSS) | `cubic-bezier(0.2, 0.75, 0.22, 1)` | Mudanças de estado e entradas suaves (160–260 ms) |
 | `spring.gentle` | `{ type: "spring", stiffness: 260, damping: 30, mass: 1 }` | Layout, cards |
 | `spring.snappy` | `{ type: "spring", stiffness: 420, damping: 34 }` | Toggles, segmented control |
 | `distance.sm / md` | 4 px / 12 px | Deslocamento de entrada |
@@ -44,6 +45,10 @@
 | Sucesso de publicação | Selo de integridade com leve escala 0.9→1 e brilho único | Fade |
 | Gráficos | Barras/anéis crescem 400 ms na primeira exibição | Sem animação |
 | Toast | Entra de baixo 220 ms, sai 160 ms; pausa ao focar/hover | Fade |
+| Cartão de turma | Mouse/toque: o post-it "descola" (fica reto e sobe 2 px, sombra maior); adesivo gira de −6° para 4° (`--ease-soft`, 220 ms); bolinhas dos boletins prontos pulam 3 px em onda (22 ms entre elas) | Tudo parado (a inclinação do papel é estática) |
+| Bloco de recados (painel) | Arrastar a folha (ou tocar na de baixo, ou setas) | Papel em 3D preso pelo alto: ao puxar, a folha levanta em direção a quem olha, curva para o lado do gesto e ganha sombra e brilho. Ao soltar além do limite, dá um puxão curto para cima (o rasgo) e flutua para o lado, girando e caindo (800 ms). Abaixo do limite, volta com mola macia. Com movimento reduzido, a troca é imediata. |
+| Fila da revisão | A etapa escolhida (Revisar/Publicar) desliza a pílula branca (`layoutId`, `spring.snappy`). Ao aprovar, a etiqueta do boletim troca com um leve "pulo" (escala 0,85→1). Ao publicar ou devolver, a linha recolhe a altura com fade (220 ms, `--ease-soft`) e as de baixo sobem | Troca imediata |
+| Pilha da chamada (cartões) | Só o cartão de cima arrasta (x e y). Ele gira até 12° conforme o deslocamento e os carimbos ganham opacidade proporcional por variáveis CSS (`--present`, `--absent`, `--skip`). Abaixo do limite (100 px ou 500 px/s), volta por mola (`bounceStiffness` 320, `bounceDamping` 24). Acima do limite, sai na direção da escolha: 560 px para o lado com 24°, ou 640 px para cima, em `duration.slow` com `ease.exit`; Justificada desce e encolhe. Os cartões de trás avançam com `spring.snappy` (escala 1 − 0,05 × profundidade, 14 px abaixo). A pressão longa preenche um anel ao redor da foto em 450 ms (`--hold`). Nada se move ao abrir a tela: só em resposta ao gesto, ao botão ou à tecla | Saída e avanço viram um fade de `duration.fast`; o arraste continua acompanhando o dedo |
 | Fila da chamada | A escolha fica visível por 450 ms (mudar de ideia reinicia a contagem). A linha sai para a direita (72 px + fade, 220 ms, `ease.exit`), as de baixo sobem com `spring.gentle` (layout/FLIP) e o aluno reaparece no fim, em "Marcados". O foco do teclado passa ao próximo aluno e uma região `aria-live` anuncia "Nome: situação. Próximo: …". A linha em saída fica `inert`/oculta da árvore de acessibilidade. "Desfazer" devolve o último aluno ao seu lugar | Sem deslocamento; troca imediata de posição |
 
 ## 4. Implementação

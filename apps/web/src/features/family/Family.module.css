@@ -1,0 +1,183 @@
+/* Páginas do portal das famílias. O tema do filho em foco (--kid-from/-to/-soft) vem de Portal.module.css. */
+.home, .page { display: flex; flex-direction: column; gap: var(--space-6); }
+.muted { color: var(--color-text-muted); }
+.sectionTitle { font: 800 1.0625rem/1.3 var(--font-display); }
+.sectionHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+.more { display: inline-flex; flex: none; white-space: nowrap; align-items: center; gap: 2px; min-height: var(--tap-min); padding-inline: var(--space-2); border-radius: var(--radius-md); color: var(--color-primary); font: 700 0.875rem/1 var(--font-text); text-decoration: none; }
+.more:hover { background: var(--color-accent-soft); }
+
+/* ---------- Saudação (compacta: o protagonista é o cartão do filho) ---------- */
+.greet h1 { font: 800 clamp(1.375rem, 1.15rem + 1vw, 1.875rem)/1.15 var(--font-display); color: var(--color-text); }
+.greet p { margin-top: 2px; font: 600 0.875rem/1.4 var(--font-text); color: var(--color-text-muted); }
+.greet p:first-letter { text-transform: uppercase; }
+
+/* ---------- Colunas (desktop) ---------- */
+.columns { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.colMain { display: flex; flex-direction: column; gap: var(--space-4); }
+@media (max-width: 899px) { .columns { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Cartão do filho: degradê do tema, ícones grandes ao fundo, deslizar troca ---------- */
+.childCard {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 176px;
+  padding: var(--space-5) var(--space-5) var(--space-5) var(--space-6);
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  color: #fff;
+  background:
+    radial-gradient(18rem 12rem at 100% 0%, rgb(255 255 255 / 0.2), transparent 70%),
+    linear-gradient(140deg, var(--kid-from) 0%, var(--kid-to) 100%);
+  box-shadow: 0 22px 40px -24px var(--kid-from);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.childCard:has(.childDots) { cursor: grab; touch-action: pan-y; }
+.childDecor { position: absolute; inset: 0; pointer-events: none; }
+.childDecor svg { position: absolute; color: #fff; opacity: 0.12; }
+.childDecor svg:nth-child(1) { width: 150px; height: 150px; right: -34px; bottom: -48px; transform: rotate(-16deg); }
+.childDecor svg:nth-child(2) { width: 54px; height: 54px; right: 34%; top: -14px; transform: rotate(14deg); }
+.childDecor svg:nth-child(3) { width: 78px; height: 78px; left: -22px; bottom: -26px; transform: rotate(10deg); }
+.childInfo { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.childInfo h2 { font: 800 1.375rem/1.2 var(--font-display); text-wrap: balance; }
+.childInfo p { display: flex; align-items: center; gap: var(--space-2); font: 600 0.875rem/1.35 var(--font-text); }
+.childInfo p svg { flex: none; }
+.childStage { font-weight: 500 !important; }
+.childArt { position: relative; display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; background: rgb(255 255 255 / 0.94); box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.35); animation: float 6s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-5px) rotate(-3deg); } }
+.childDots { position: relative; grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; margin-top: calc(var(--space-1) * -1); }
+.childDots i { width: 7px; height: 7px; border-radius: 99px; background: rgb(255 255 255 / 0.45); transition: width var(--motion-base) var(--ease-standard), background-color var(--motion-base); }
+.childDots i[data-on] { width: 20px; background: #fff; }
+.swipeHint { margin-left: auto; font: 600 0.75rem/1 var(--font-text); }
+@media (pointer: fine) { .swipeHint { display: none; } }
+
+/* ---------- Atalhos: valor em destaque e só o ícone grande ao fundo (marca d'água) ---------- */
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-4);
+  overflow: hidden;
+  border-radius: var(--portal-radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  box-shadow: var(--shadow-1), inset 0 0 0 1px var(--color-divider);
+  transition: transform var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+.tile:hover { transform: translateY(-3px); box-shadow: var(--shadow-2), inset 0 0 0 1px var(--color-divider); }
+.tile:active { transform: scale(0.96); }
+.tileBg { position: absolute; right: -16px; bottom: -16px; width: 88px; height: 88px; color: var(--kid-to); opacity: 0.08; transform: rotate(-12deg); }
+.tile strong { position: relative; font: 700 0.8125rem/1.2 var(--font-text); color: var(--color-text-muted); }
+.tileValue { position: relative; font: 800 1.5rem/1.15 var(--font-display); color: var(--kid-from); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tile small { position: relative; font: 500 0.75rem/1.35 var(--font-text); color: var(--color-text-muted); }
+.tile small > span { display: block; white-space: nowrap; }
+
+/* ---------- Avisos: agenda escolar numa folha só, um aviso por linha, separados por fios ---------- */
+.noticeList, .board { margin: 0; padding: 0; overflow: hidden; border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-lift); list-style: none; }
+.noticeFlat { border-radius: 0; box-shadow: none; }
+.noticeList > li + li { border-top: 1px solid var(--color-divider); }
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 72px;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background-color var(--motion-fast) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+.notice:hover, .notice:active { background: var(--color-surface-muted); }
+.notice:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: -2px; }
+/* Folhinha do calendário: a cor do tipo fica só nela (o título diz o tipo por extenso). */
+.noticeDate { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; width: 46px; height: 50px; border-radius: var(--radius-md); }
+.noticeDate strong { font: 800 1.1875rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.noticeDate small { margin-top: 3px; font: 600 0.6875rem/1 var(--font-text); }
+.noticeReport .noticeDate { background: var(--color-success-soft); color: var(--color-success); }
+.noticeAbsence .noticeDate { background: var(--color-danger-soft); color: var(--color-danger); }
+.noticeJustified .noticeDate { background: var(--color-info-soft); color: var(--color-info); }
+.noticeText { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.noticeText strong { font: 700 0.9375rem/1.3 var(--font-display); }
+.noticeText span { font: var(--text-body-sm); color: var(--color-text-muted); }
+.noticeText small { font: var(--text-caption); color: var(--color-text-subtle); }
+.noticeChevron { flex: none; color: var(--color-text-subtle); }
+/* Início no celular: resumo da agenda (data e título); o texto completo fica na página de avisos. */
+@container page (max-width: 520px) {
+  .noticeBrief .notice { min-height: 64px; }
+  .noticeBrief .noticeText > span { display: none; }
+}
+.emptyNote { display: flex; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-lift); font: var(--text-body-sm); color: var(--color-text-muted); }
+.emptyNote svg { flex: none; margin-top: 2px; }
+
+/* Abas por filho no alto da folha de avisos (com a contagem de cada um). */
+.filters { display: flex; gap: var(--space-1); padding: 0 var(--space-2); overflow-x: auto; border-bottom: 1px solid var(--color-divider); scrollbar-width: none; }
+.filter {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: 700 0.875rem/1 var(--font-text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.filter::after { content: ''; position: absolute; inset: auto var(--space-2) -1px; height: 3px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: transparent; transition: background-color var(--motion-fast) var(--ease-standard); }
+.filter[aria-pressed='true'] { color: var(--kid-from); }
+.filter[aria-pressed='true']::after { background: var(--kid-from); }
+.filter:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: -2px; }
+.filterCount { min-width: 20px; padding: 2px 6px; border-radius: var(--radius-sm); background: var(--color-surface-muted); color: var(--color-text-muted); font: 700 0.75rem/1.2 var(--font-text); font-variant-numeric: tabular-nums; text-align: center; }
+.filter[aria-pressed='true'] .filterCount { background: var(--kid-soft); color: var(--kid-from); }
+/* Tela estreita: as três abas cabem sem rolar (o avatar é decorativo; o nome fica). */
+@container page (max-width: 400px) {
+  .filters { padding: 0; }
+  .filter { flex: 1 1 auto; justify-content: center; padding: 0 var(--space-2); }
+  .filterAvatar { display: none; }
+}
+
+/* ---------- Páginas de um filho: no desktop, título numa placa branca; no celular, título na barra ---------- */
+.pageHead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-4) var(--space-5); border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-lift); }
+.pageHead h1 { font: 800 clamp(1.5rem, 1.25rem + 1vw, 2rem)/1.2 var(--font-display); color: var(--kid-from); }
+.pageHead p { grid-column: 1 / -1; font: var(--text-body-sm); }
+.barTitle { flex: 1; min-width: 0; padding: 0 var(--space-2); overflow: hidden; color: var(--color-text); font: 700 0.9375rem/1.2 var(--font-display); text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+.infoText { font: var(--text-body); color: var(--color-text); }
+/* Celular: o boletim perde a moldura própria; a placa branca impede que o papel de parede passe sob o texto.
+   Dentro dela, os cartões das matérias ficam só com o fio (sem sombra de cartão sobre cartão). */
+@container page (max-width: 520px) {
+  .report { padding: var(--space-4); border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-lift); }
+  .report table tbody tr { box-shadow: none; }
+}
+
+@media (max-width: 767px) {
+  .home, .page { gap: var(--space-4); }
+  .childCard { gap: var(--space-3); min-height: 164px; padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5); }
+  .childInfo h2 { font-size: 1.25rem; }
+  .childArt { width: 84px; height: 84px; }
+  .childArt svg { width: 66px; height: 66px; }
+  .tiles { gap: var(--space-2); }
+  .tile { padding: var(--space-3); border-radius: var(--radius-xl); }
+  .tileValue { font-size: 1.25rem; }
+  .tileBg { width: 72px; height: 72px; }
+}
+@media (max-width: 349px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tiles > :last-child { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .childArt { animation: none; }
+}
+@media print {
+  .pageHead :global(button) { display: none; }
+  .pageHead, .report { padding: 0; box-shadow: none; }
+}

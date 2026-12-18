@@ -7,7 +7,10 @@ const subscribeMobile = (cb: () => void) => {
   mq.addEventListener('change', cb);
   return () => mq.removeEventListener('change', cb);
 };
-export const useIsMobile = () => useSyncExternalStore(subscribeMobile, () => window.matchMedia(MOBILE_QUERY).matches, () => false);
+// Na impressão a largura passa a ser a da folha: mantém o layout da tela para a página não ser recriada (fecharia o visualizador do documento).
+let lastScreen = false;
+const isMobileNow = () => (window.matchMedia('print').matches ? lastScreen : (lastScreen = window.matchMedia(MOBILE_QUERY).matches));
+export const useIsMobile = () => useSyncExternalStore(subscribeMobile, isMobileNow, () => false);
 import { useQuery } from '@tanstack/react-query';
 import { api, qk } from './api';
 

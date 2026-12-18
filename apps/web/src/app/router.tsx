@@ -38,6 +38,20 @@ const routes: RouteObject[] = [
       { path: '*', lazy: async () => ({ Component: (await import('./NotFound')).NotFound }) },
     ],
   },
+  {
+    // Portal das famílias: layout e visual próprios, carregado sob demanda (fora do pacote da equipe).
+    path: 'familia',
+    errorElement: <RouteError />,
+    hydrateFallbackElement: <AppShellFallback />,
+    lazy: async () => ({ Component: (await import('../features/family/PortalLayout')).PortalLayout }),
+    children: [
+      { index: true, lazy: async () => ({ Component: (await import('../features/family/FamilyHomePage')).FamilyHomePage }) },
+      { path: 'avisos', lazy: async () => ({ Component: (await import('../features/family/FamilyPages')).FamilyNoticesPage }) },
+      { path: ':alunoId/boletim', lazy: async () => ({ Component: (await import('../features/family/FamilyPages')).FamilyReportPage }) },
+      { path: ':alunoId/frequencia', lazy: async () => ({ Component: (await import('../features/family/FamilyPages')).FamilyAttendancePage }) },
+      { path: '*', element: <Navigate to="/familia" replace /> },
+    ],
+  },
 ];
 
 // basename acompanha o caminho de publicação (ex.: GitHub Pages em /boletim_exemplar2/).

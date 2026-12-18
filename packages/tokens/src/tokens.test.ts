@@ -13,7 +13,7 @@ describe('contraste dos tokens (WCAG 2.2)', () => {
   const white = '#ffffff';
   const bg = token('bg');
 
-  it.each(['green-800', 'green-900', 'green-600', 'ink-900', 'ink-700', 'ink-500'])('%s ≥ 4,5:1 sobre branco e fundo', (t) => {
+  it.each(['blue-700', 'blue-600', 'blue-500', 'navy-900', 'navy-800', 'green-800', 'green-600', 'ink-900', 'ink-700', 'ink-500'])('%s ≥ 4,5:1 sobre branco e fundo', (t) => {
     expect(contrastRatio(token(t), white)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(token(t), bg)).toBeGreaterThanOrEqual(4.5);
   });
@@ -22,8 +22,10 @@ describe('contraste dos tokens (WCAG 2.2)', () => {
     expect(contrastRatio(token('line-400'), white)).toBeGreaterThanOrEqual(3);
   });
 
-  it('primária sobre verde suave ≥ 4,5:1 (chips e seleção)', () => {
-    expect(contrastRatio(token('green-800'), token('green-100'))).toBeGreaterThanOrEqual(4.5);
+  it('primária sobre azul suave e verde sobre verde suave ≥ 4,5:1 (chips e seleção)', () => {
+    expect(contrastRatio(token('blue-700'), token('blue-100'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(token('blue-700'), token('blue-50'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(token('green-600'), token('green-100'))).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each([
@@ -41,20 +43,23 @@ describe('contraste dos tokens (WCAG 2.2)', () => {
     expect(contrastRatio(token('lime'), white)).toBeLessThan(3);
   });
 
-  it('azul do monograma ≥ 4,5:1 sobre branco, fundo e azul suave', () => {
-    expect(contrastRatio(token('blue-700'), white)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(token('blue-700'), bg)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(token('blue-700'), token('blue-100'))).toBeGreaterThanOrEqual(4.5);
+  it('texto claro sobre o marinho da barra lateral ≥ 4,5:1 (branco, limão e azul-claro)', () => {
+    for (const c of [white, token('lime'), token('blue-200')]) expect(contrastRatio(c, token('navy-900'))).toBeGreaterThanOrEqual(4.5);
   });
 
   it('texto branco sobre as cores do gradiente institucional ≥ 4,5:1', () => {
-    for (const c of ['#035219', '#066b1f', '#0d3de1']) expect(contrastRatio('#ffffff', c)).toBeGreaterThanOrEqual(4.5);
+    for (const c of ['#0b1f5c', '#102a9c', '#1738c8']) expect(contrastRatio('#ffffff', c)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('textos (inclusive o sutil) ≥ 4,5:1 sobre o tom mais escuro de cada fundo tingido de card', () => {
     const tints = [...css.matchAll(/--tint-\w+: linear-gradient\([^)]*?(#[0-9a-f]{6}) 100%\)/g)].map((m) => m[1]!);
     expect(tints).toHaveLength(5);
-    for (const t of tints) for (const ink of ['ink-900', 'ink-700', 'ink-500', 'green-800']) expect(contrastRatio(token(ink), t), `${ink} sobre ${t}`).toBeGreaterThanOrEqual(4.5);
+    for (const t of tints) for (const ink of ['ink-900', 'ink-700', 'ink-500', 'blue-700']) expect(contrastRatio(token(ink), t), `${ink} sobre ${t}`).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('tintas de texto ≥ 4,5:1 sobre os papéis de post-it (limão, azul, verde e sol claros)', () => {
+    for (const paper of ['lime-100', 'blue-100', 'green-100', 'sun-100'])
+      for (const ink of ['ink-900', 'ink-700', 'green-800', 'blue-700', 'navy-900']) expect(contrastRatio(token(ink), token(paper)), `${ink} sobre ${paper}`).toBeGreaterThanOrEqual(4.5);
   });
 
   it('série do gráfico na cor da marca ≥ 3:1 sobre branco (1.4.11)', () => {

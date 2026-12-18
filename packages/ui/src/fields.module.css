@@ -194,7 +194,7 @@
     min-height: 48px;
     padding: var(--space-1) var(--space-2);
     border: 0;
-    border-radius: 9px;
+    border-radius: var(--radius-md);
     background: transparent;
     text-align: center;
     -webkit-tap-highlight-color: transparent;
@@ -241,7 +241,7 @@
   width: 20px;
   height: 20px;
   border: 2px solid var(--color-border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: transparent;
 }
 .checkbox[data-selected] .box {

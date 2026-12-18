@@ -9,5 +9,5 @@ export function RequirePermission({ permission }: { permission: Permission }) {
 
 export function HomeRedirect() {
   const { can } = useSession();
-  return <Navigate to={can('dashboard.view') ? '/painel' : '/turmas'} replace />;
+  return <Navigate to={can('portal.view') ? '/familia' : can('dashboard.view') ? '/painel' : '/turmas'} replace />;
 }

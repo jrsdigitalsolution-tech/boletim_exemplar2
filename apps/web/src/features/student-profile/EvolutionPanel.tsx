@@ -18,7 +18,7 @@ export default function EvolutionPanel({ studentId }: { studentId: string }) {
   const q = useQuery({ queryKey: qk.evolution(studentId), queryFn: () => api.getEvolution(studentId) });
   const reduced = useReducedMotion();
   const [view, setView] = useState<'chart' | 'table'>('chart');
-  if (q.isPending) return <Skeleton height={240} radius={16} />;
+  if (q.isPending) return <Skeleton height={240} radius={8} />;
   if (q.isError) return <QueryError error={q.error} onRetry={() => q.refetch()} />;
   const e = q.data;
 
@@ -75,7 +75,7 @@ export default function EvolutionPanel({ studentId }: { studentId: string }) {
       ) : (
         <ul className={s.multiples}>
           {e.components.map((c) => {
-            const data = e.periods.map((p, i) => ({ period: p.name.replace(' trimestre', ' tri'), value: c.values[i] === null ? null : Number(c.values[i]) }));
+            const data = e.periods.map((p, i) => ({ period: p.name.replace(' bimestre', ' bim'), value: c.values[i] === null ? null : Number(c.values[i]) }));
             const last = [...c.values].reverse().find((v) => v !== null) ?? null;
             return (
               <li key={c.id}>
@@ -95,7 +95,7 @@ export default function EvolutionPanel({ studentId }: { studentId: string }) {
                         <ChartTooltip
                           cursor={{ stroke: chart.grid }}
                           formatter={(v) => [formatDecimal(String(v)), c.name]}
-                          contentStyle={{ borderRadius: 10, border: `1px solid ${chart.grid}`, fontSize: 13 }}
+                          contentStyle={{ borderRadius: 6, border: `1px solid ${chart.grid}`, fontSize: 13 }}
                         />
                         <Line
                           type="monotone"

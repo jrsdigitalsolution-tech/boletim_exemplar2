@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams, useSearchParams } from 'react-router';
 import {
@@ -6,8 +6,11 @@ import {
   Cake,
   CalendarCheck,
   CalendarDays,
+  ChevronRight,
   ClipboardPen,
   Download,
+  Eye,
+  Sheet,
   FileText,
   Hash,
   History,
@@ -21,44 +24,80 @@ import {
 } from 'lucide-react';
 import { hashDocument, isEditable, type PublishedVersion, type ReportCardDraft } from '@semear/contracts';
 import { Sprout } from '@semear/illustrations';
-import { Avatar, Button, buttonClass, Card, EmptyState, LoadingRegion, Modal, Skeleton, StatusPill, Tabs, useToast } from '@semear/ui';
+import { Avatar, Button, buttonClass, Card, cx, EmptyState, IconButton, LoadingRegion, Modal, Skeleton, StatusPill, Tabs } from '@semear/ui';
 import { api, qk, type SchoolContext, type StudentProfile } from '../../lib/api';
-import { formatDate, formatDateTime, formatPercent, formatRelative, shortHash } from '../../lib/format';
+import { firstName, formatDate, formatDateTime, formatPercent, formatRelative, shortHash } from '../../lib/format';
+import { printDocument } from '../../lib/print';
 import { useDocumentTitle, useIsMobile, useSchoolContext } from '../../lib/hooks';
 import { stateUi } from '../../lib/report-card-ui';
 import { PageHeader, QueryError } from '../../components/Page';
 import { ReportCardView } from '../../components/ReportCardView';
+import { AnnualReportView } from '../../components/AnnualReportView';
 import { useSession } from '../../app/session';
 import { AttendancePanel } from './AttendancePanel';
+import { OpinionEditor } from './OpinionEditor';
 import s from './StudentProfile.module.css';
 import { viewTransitions } from '../../lib/view-transitions';
 
 const EvolutionPanel = lazy(() => import('./EvolutionPanel'));
 
-const tabs = ['visao-geral', 'boletim', 'presenca', 'evolucao', 'historico', 'documentos'] as const;
+const tabs = ['visao-geral', 'boletim', 'anual', 'presenca', 'evolucao', 'historico', 'documentos'] as const;
 type TabKey = (typeof tabs)[number];
+type Section = {
+  id: TabKey;
+  label: string;
+  icon: LucideIcon;
+  hint: string;
+  group: string;
+  content: ReactNode;
+};
 
 export function StudentProfilePage() {
   const { alunoId = '' } = useParams();
   const [params, setParams] = useSearchParams();
-  const tab = (tabs as readonly string[]).includes(params.get('aba') ?? '') ? (params.get('aba') as TabKey) : 'visao-geral';
+  const raw = params.get('aba') ?? '';
+  const tab = (tabs as readonly string[]).includes(raw) ? (raw as TabKey) : null;
   const ctx = useSchoolContext();
   const { can } = useSession();
   const isMobile = useIsMobile();
-  const q = useQuery({ queryKey: qk.student(alunoId), queryFn: () => api.getStudent(alunoId) });
+  const q = useQuery({
+    queryKey: qk.student(alunoId),
+    queryFn: () => api.getStudent(alunoId),
+  });
   useDocumentTitle(q.data ? q.data.student.name.split(' ')[0] : 'Aluno');
 
   if (q.isError) return <QueryError error={q.error} onRetry={() => q.refetch()} />;
   const p = q.data;
+  const sections = p && ctx.data ? buildSections(p, ctx.data, can('attendance.view', { classId: p.summary.group.id })) : null;
+  // Celular: cada seção abre como subpágina própria (a URL guarda a seção; "voltar" retorna ao perfil).
+  const open = isMobile ? sections?.find((x) => x.id === tab) : undefined;
+  const crumbs = [
+    { label: 'Turmas', to: '/turmas' },
+    {
+      label: p?.summary.group.name ?? '…',
+      to: p ? `/turmas/${p.summary.group.id}` : undefined,
+    },
+    { label: p?.student.name ?? '…' },
+  ];
+
+  if (p && open)
+    return (
+      <>
+        <PageHeader
+          crumbs={[...crumbs.slice(0, 2), { label: firstName(p.student.name), to: `/alunos/${alunoId}` }, { label: open.label }]}
+          title={open.label}
+          subtitle={p.student.name}
+        />
+        {open.content}
+      </>
+    );
 
   return (
     <>
+      {/* Celular: avatar, nome e atalhos numa placa branca, para não se misturarem ao papel de parede. */}
+      <div className={cx(isMobile && s.hero)}>
       <PageHeader
-        crumbs={[
-          { label: 'Turmas', to: '/turmas' },
-          { label: p?.summary.group.name ?? '…', to: p ? `/turmas/${p.summary.group.id}` : undefined },
-          { label: p?.student.name ?? '…' },
-        ]}
+        crumbs={crumbs}
         leading={
           <span style={{ viewTransitionName: `aluno-avatar-${alunoId}` }}>
             <Avatar name={p?.student.name ?? ''} seed={alunoId} size={isMobile ? 84 : 72} />
@@ -91,62 +130,158 @@ export function StudentProfilePage() {
           p && (
             <nav className={s.quick} aria-label="Atalhos do aluno">
               {can('reportCard.edit', { classId: p.summary.group.id }) && isEditable(p.currentReport.state) && (
-                <QuickAction to={`/turmas/${p.summary.group.id}/boletins/${p.summary.currentPeriod.id}?aluno=${p.student.id}`} icon={ClipboardPen} label="Editar" />
+                <QuickAction
+                  to={`/turmas/${p.summary.group.id}/boletins/${p.summary.currentPeriod.id}?aluno=${p.student.id}`}
+                  icon={ClipboardPen}
+                  label="Editar"
+                  name={`Editar boletim do ${p.summary.currentPeriod.name}`}
+                />
               )}
-              {can('attendance.view', { classId: p.summary.group.id }) && <QuickAction to={`/turmas/${p.summary.group.id}/chamada`} icon={CalendarCheck} label="Chamada" />}
-              <QuickAction to={`/turmas/${p.summary.group.id}`} icon={Users} label="Turma" />
-              <QuickAction to="?aba=documentos" icon={FileText} label="Docs" />
+              {can('attendance.view', { classId: p.summary.group.id }) && (
+                <QuickAction to={`/turmas/${p.summary.group.id}/chamada`} icon={CalendarCheck} label="Chamada" name="Chamada da turma" />
+              )}
+              <QuickAction to={`/turmas/${p.summary.group.id}`} icon={Users} label="Turma" name={`Turma ${p.summary.group.name}`} />
+              <QuickAction to="?aba=documentos" icon={FileText} label="PDFs" name="PDFs oficiais publicados" />
             </nav>
           )
         }
       />
-      {!p || !ctx.data ? (
+      </div>
+      {!sections ? (
         <LoadingRegion label="Carregando perfil">
-          <Skeleton height={44} radius={12} />
+          <Skeleton height={44} radius={6} />
           <div className={s.grid}>
-            <Skeleton height={140} radius={20} />
-            <Skeleton height={140} radius={20} />
-            <Skeleton height={140} radius={20} />
+            <Skeleton height={140} radius={10} />
+            <Skeleton height={140} radius={10} />
+            <Skeleton height={140} radius={10} />
           </div>
         </LoadingRegion>
+      ) : isMobile ? (
+        <SectionMenu sections={sections} />
       ) : (
         <Tabs<TabKey>
           sticky
           label="Seções do perfil do aluno"
-          selectedKey={tab}
+          selectedKey={tab ?? 'visao-geral'}
           onSelectionChange={(k) => setParams(k === 'visao-geral' ? {} : { aba: k }, { replace: true })}
-          items={[
-            { id: 'visao-geral', label: 'Visão geral', icon: <UserRound aria-hidden size={16} />, content: <Overview p={p} /> },
-            { id: 'boletim', label: 'Boletim atual', icon: <BookOpenText aria-hidden size={16} />, content: <CurrentReport p={p} ctx={ctx.data} /> },
-            ...(can('attendance.view', { classId: p.summary.group.id })
-              ? [{ id: 'presenca' as const, label: 'Presença', icon: <CalendarDays aria-hidden size={16} />, content: <AttendancePanel studentId={p.student.id} /> }]
-              : []),
-            {
-              id: 'evolucao',
-              label: 'Evolução',
-              icon: <LineChart aria-hidden size={16} />,
-              content: (
-                <Suspense fallback={<Skeleton height={240} radius={16} />}>
-                  <EvolutionPanel studentId={p.student.id} />
-                </Suspense>
-              ),
-            },
-            { id: 'historico', label: 'Histórico', icon: <History aria-hidden size={16} />, content: <VersionsPanel p={p} ctx={ctx.data} mode="history" /> },
-            { id: 'documentos', label: 'Documentos', icon: <FileText aria-hidden size={16} />, content: <VersionsPanel p={p} ctx={ctx.data} mode="documents" /> },
-          ]}
+          items={sections.map(({ id, label, icon: Icon, content }) => ({
+            id,
+            label,
+            icon: <Icon aria-hidden size={16} />,
+            content,
+          }))}
         />
       )}
     </>
   );
 }
 
-/** Atalho redondo de ícone com rótulo curto (padrão de cartão de contato nativo). */
-function QuickAction({ to, icon: Icon, label }: { to: string; icon: LucideIcon; label: string }) {
+function buildSections(p: StudentProfile, ctx: SchoolContext, attendance: boolean): Section[] {
+  const ui = stateUi[p.currentReport.state];
+  const pending = isEditable(p.currentReport.state) && p.currentReport.pendingCount > 0 ? `, ${p.currentReport.pendingCount} pendências` : '';
+  const all: (Section | false)[] = [
+    {
+      id: 'visao-geral',
+      label: 'Visão geral',
+      icon: UserRound,
+      group: 'Cadastro',
+      hint: p.guardians ? 'Situação, professores e responsáveis' : 'Situação escolar e professores',
+      content: <Overview p={p} />,
+    },
+    {
+      id: 'boletim',
+      label: 'Boletim atual',
+      icon: BookOpenText,
+      group: 'Boletim',
+      hint: `${p.summary.currentPeriod.name}: ${ui.label.toLowerCase()}${pending}`,
+      content: <CurrentReport p={p} ctx={ctx} />,
+    },
+    {
+      id: 'anual',
+      label: 'Boletim do ano',
+      icon: Sheet,
+      group: 'Boletim',
+      hint: 'Os quatro bimestres numa folha só',
+      content: <AnnualReport p={p} ctx={ctx} />,
+    },
+    attendance && {
+      id: 'presenca',
+      label: 'Presença',
+      icon: CalendarDays,
+      group: 'Acompanhamento',
+      hint: `${formatPercent(p.attendancePercent)} de frequência no período`,
+      content: <AttendancePanel studentId={p.student.id} />,
+    },
+    {
+      id: 'evolucao',
+      label: 'Evolução',
+      icon: LineChart,
+      group: 'Acompanhamento',
+      hint: 'Notas ao longo do ano',
+      content: (
+        <Suspense fallback={<Skeleton height={240} radius={8} />}>
+          <EvolutionPanel studentId={p.student.id} />
+        </Suspense>
+      ),
+    },
+    {
+      id: 'historico',
+      label: 'Histórico',
+      icon: History,
+      group: 'Acompanhamento',
+      hint: 'Versões publicadas e integridade',
+      content: <VersionsPanel p={p} ctx={ctx} mode="history" />,
+    },
+    {
+      id: 'documentos',
+      label: 'Documentos',
+      icon: FileText,
+      group: 'Boletim',
+      hint: 'Versões oficiais em PDF',
+      content: <VersionsPanel p={p} ctx={ctx} mode="documents" />,
+    },
+  ];
+  return all.filter((x): x is Section => !!x);
+}
+
+/** Celular: seções do perfil numa lista agrupada; cada linha abre a seção como subpágina. */
+function SectionMenu({ sections }: { sections: Section[] }) {
   return (
-    <Link to={to} className={s.quickItem} viewTransition={viewTransitions}>
-      <span className={s.quickIcon} aria-hidden>
-        <Icon size={20} />
-      </span>
+    <nav className={s.menu} aria-label="Seções do perfil do aluno">
+      {['Boletim', 'Acompanhamento', 'Cadastro'].map((group) => (
+        <section key={group} aria-labelledby={`grupo-${group}`}>
+          <h2 id={`grupo-${group}`} className={s.menuGroup}>
+            {group}
+          </h2>
+          <ul className={s.menuList}>
+            {sections
+              .filter((x) => x.group === group)
+              .map(({ id, label, icon: Icon, hint }) => (
+                <li key={id}>
+                  <Link to={`?aba=${id}`} className={s.menuItem} viewTransition={viewTransitions}>
+                    <span className={s.menuIcon} aria-hidden>
+                      <Icon size={20} />
+                    </span>
+                    <span className={s.menuText}>
+                      <strong>{label}</strong>
+                      <small>{hint}</small>
+                    </span>
+                    <ChevronRight aria-hidden size={18} className={s.menuChevron} />
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))}
+    </nav>
+  );
+}
+
+/** Atalho da barra do perfil: ícone e rótulo curto; o nome acessível começa pelo rótulo e diz o destino. */
+function QuickAction({ to, icon: Icon, label, name }: { to: string; icon: LucideIcon; label: string; name: string }) {
+  return (
+    <Link to={to} className={s.quickItem} aria-label={name} viewTransition={viewTransitions}>
+      <Icon aria-hidden size={20} />
       <span>{label}</span>
     </Link>
   );
@@ -156,16 +291,28 @@ function Overview({ p }: { p: StudentProfile }) {
   const ui = stateUi[p.currentReport.state];
   return (
     <div className={s.grid}>
-      <Card tint="green">
+      <Card>
         <h2 className={s.cardTitle}>Situação escolar</h2>
         <dl className={s.facts}>
-          <div><dt>Situação</dt><dd>Matriculado(a)</dd></div>
-          <div><dt>Idade</dt><dd>{p.ageYears} anos</dd></div>
-          <div><dt>Ano letivo</dt><dd>{p.summary.currentPeriod.schoolYearId.replace('sy-', '')}</dd></div>
-          <div><dt>Turno</dt><dd>{p.summary.group.shift}</dd></div>
+          <div>
+            <dt>Situação</dt>
+            <dd>Matriculado(a)</dd>
+          </div>
+          <div>
+            <dt>Idade</dt>
+            <dd>{p.ageYears} anos</dd>
+          </div>
+          <div>
+            <dt>Ano letivo</dt>
+            <dd>{p.summary.currentPeriod.schoolYearId.replace('sy-', '')}</dd>
+          </div>
+          <div>
+            <dt>Turno</dt>
+            <dd>{p.summary.group.shift}</dd>
+          </div>
         </dl>
       </Card>
-      <Card tint="blue">
+      <Card>
         <h2 className={s.cardTitle}>Boletim do {p.summary.currentPeriod.name}</h2>
         <StatusPill tone={ui.tone} icon={ui.icon}>
           {ui.label}
@@ -178,7 +325,7 @@ function Overview({ p }: { p: StudentProfile }) {
           <CalendarCheck aria-hidden size={18} /> Frequência no período: <strong>{formatPercent(p.attendancePercent)}</strong>
         </p>
       </Card>
-      <Card tint="lime">
+      <Card>
         <h2 className={s.cardTitle}>Professores responsáveis</h2>
         <ul className={s.people}>
           {p.summary.teachers.map((t) => (
@@ -189,7 +336,7 @@ function Overview({ p }: { p: StudentProfile }) {
         </ul>
       </Card>
       {p.guardians && (
-        <Card tint="warm">
+        <Card>
           <h2 className={s.cardTitle}>
             <Users aria-hidden size={18} /> Responsáveis autorizados
           </h2>
@@ -215,24 +362,51 @@ function Overview({ p }: { p: StudentProfile }) {
 function CurrentReport({ p, ctx }: { p: StudentProfile; ctx: SchoolContext }) {
   const { can } = useSession();
   const period = p.summary.currentPeriod;
-  const q = useQuery({ queryKey: qk.reportCard(p.student.id, period.id), queryFn: () => api.getReportCard(p.student.id, period.id) });
-  if (q.isPending) return <Skeleton height={320} radius={16} />;
+  const q = useQuery({
+    queryKey: qk.reportCard(p.student.id, period.id),
+    queryFn: () => api.getReportCard(p.student.id, period.id),
+  });
+  if (q.isPending)
+    return (
+      <LoadingRegion label="Carregando boletim">
+        <Skeleton height={120} radius={10} />
+        <Skeleton height={420} radius={10} />
+      </LoadingRegion>
+    );
   if (q.isError) return <QueryError error={q.error} onRetry={() => q.refetch()} />;
+  const published = q.data.summary.state === 'PUBLISHED';
   const editable = can('reportCard.edit', { classId: p.summary.group.id }) && isEditable(q.data.summary.state);
+  const ui = stateUi[q.data.summary.state];
   return (
-    <div className={s.stack}>
-      <div className={s.row}>
-        <p className={s.muted}>{q.data.summary.state === 'PUBLISHED' ? 'Versão publicada.' : 'Conteúdo em elaboração — ainda não disponível às famílias.'}</p>
-        {editable && (
+    <DocSheet
+      title={`Documento oficial do ${period.name}`}
+      status={
+        <StatusPill tone={ui.tone} icon={ui.icon}>
+          {ui.label}
+        </StatusPill>
+      }
+      text={published ? 'Versão publicada. É o documento oficial que a família vê no portal.' : 'Ainda não disponível às famílias. A prévia sai marcada como não oficial.'}
+      download={
+        <IconButton
+          label={published ? 'Baixar PDF' : 'Baixar prévia'}
+          variant="secondary"
+          icon={<Download aria-hidden size={18} />}
+          onPress={() => printDocument(`Boletim ${period.name} - ${p.student.name}`)}
+        />
+      }
+      action={
+        editable && (
           <Link to={`/turmas/${p.summary.group.id}/boletins/${period.id}?aluno=${p.student.id}`} className={buttonClass('primary', 'sm')} viewTransition={viewTransitions}>
             <ClipboardPen aria-hidden size={16} /> Abrir no editor
           </Link>
-        )}
-      </div>
+        )
+      }
+    >
       <ReportCardView
         draft={q.data.draft}
         context={ctx}
-        watermark={q.data.summary.state === 'PUBLISHED' ? undefined : 'Em elaboração — documento não oficial'}
+        watermark={published ? undefined : 'Em elaboração — documento não oficial'}
+        opinionEditor={editable && <OpinionEditor key={q.data.summary.id} detail={q.data} />}
         header={{
           institution: ctx.institution.name,
           student: p.student.name,
@@ -242,7 +416,65 @@ function CurrentReport({ p, ctx }: { p: StudentProfile; ctx: SchoolContext }) {
           schoolYear: String(ctx.schoolYears[0]?.year ?? ''),
         }}
       />
-    </div>
+    </DocSheet>
+  );
+}
+
+/**
+ * Folha do documento: uma faixa de cabeçalho (o que é, situação e ações; não sai na impressão)
+ * presa à própria folha, sem cartão separado em cima.
+ */
+function DocSheet({
+  title,
+  status,
+  text,
+  download,
+  action,
+  children,
+}: {
+  title: string;
+  status?: ReactNode;
+  text: string;
+  download: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className={s.sheet} aria-label={title}>
+      <div className={cx(s.docBar, 'no-print')}>
+        <span className={s.docBadge} aria-hidden>
+          <FileText size={20} />
+        </span>
+        <div className={s.docInfo}>
+          <h2>{title}</h2>
+          {status}
+          <p>{text}</p>
+        </div>
+        <div className={s.docActions}>{download}</div>
+        {action && <div className={s.docMore}>{action}</div>}
+      </div>
+      <div data-print-target>{children}</div>
+    </section>
+  );
+}
+
+function AnnualReport({ p, ctx }: { p: StudentProfile; ctx: SchoolContext }) {
+  const q = useQuery({
+    queryKey: qk.annualReport(p.student.id),
+    queryFn: () => api.getAnnualReport(p.student.id),
+  });
+  if (q.isPending) return <Skeleton height={360} radius={8} />;
+  if (q.isError) return <QueryError error={q.error} onRetry={() => q.refetch()} />;
+  return (
+    <DocSheet
+      title="Os quatro bimestres"
+      text="Bimestres em elaboração aparecem em itálico e não são vistos pelas famílias."
+      download={
+        <IconButton label="Baixar PDF" variant="secondary" icon={<Download aria-hidden size={18} />} onPress={() => printDocument(`Boletim do ano - ${p.student.name}`)} />
+      }
+    >
+      <AnnualReportView report={q.data} institution={ctx.institution.name} audience="staff" />
+    </DocSheet>
   );
 }
 
@@ -269,10 +501,12 @@ function IntegrityBadge({ version }: { version: PublishedVersion }) {
 }
 
 function VersionsPanel({ p, ctx, mode }: { p: StudentProfile; ctx: SchoolContext; mode: 'history' | 'documents' }) {
-  const q = useQuery({ queryKey: qk.versions(p.student.id), queryFn: () => api.listVersions(p.student.id) });
+  const q = useQuery({
+    queryKey: qk.versions(p.student.id),
+    queryFn: () => api.listVersions(p.student.id),
+  });
   const [open, setOpen] = useState<PublishedVersion | null>(null);
-  const toast = useToast();
-  if (q.isPending) return <Skeleton height={200} radius={16} />;
+  if (q.isPending) return <Skeleton height={200} radius={8} />;
   if (q.isError) return <QueryError error={q.error} onRetry={() => q.refetch()} />;
   if (q.data.length === 0)
     return <EmptyState illustration={<Sprout size={120} />} title="Nenhum boletim publicado" description="As versões oficiais aparecerão aqui após a publicação." />;
@@ -315,45 +549,49 @@ function VersionsPanel({ p, ctx, mode }: { p: StudentProfile; ctx: SchoolContext
               <li key={v.id}>
                 <FileText aria-hidden size={20} className={s.docIcon} />
                 <span className={s.docName}>
-                  Boletim — {periodName(v.periodId)} (v{v.versionNumber})
-                  <small className={s.muted}>Emitido em {formatDate(v.publishedAt)}</small>
+                  Boletim — {periodName(v.periodId)} (v{v.versionNumber})<small className={s.muted}>Emitido em {formatDate(v.publishedAt)}</small>
                 </span>
-                <Button variant="ghost" size="sm" onPress={() => setOpen(v)}>
-                  Visualizar
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  icon={<Download aria-hidden size={16} />}
-                  aria-label="PDF oficial (disponível na Fase 4)"
-                  onPress={() => toast.show({ tone: 'info', title: 'PDF oficial ainda não disponível', description: 'A geração no servidor, com hash e armazenamento privado, chega na Fase 4.' })}
-                >
-                  PDF
+                <Button variant="secondary" size="sm" icon={<Eye aria-hidden size={16} />} onPress={() => setOpen(v)}>
+                  Ver e baixar
                 </Button>
               </li>
             ))}
           </ul>
         </Card>
       )}
-      <Modal isOpen={!!open} onOpenChange={(o) => !o && setOpen(null)} title="Documento publicado" size="lg">
+      <Modal
+        isOpen={!!open}
+        onOpenChange={(o) => !o && setOpen(null)}
+        title="Documento publicado"
+        size="lg"
+        footer={
+          open && (
+            <Button icon={<Download aria-hidden size={16} />} onPress={() => printDocument(`Boletim ${periodName(open.periodId)} v${open.versionNumber} - ${p.student.name}`)}>
+              Baixar PDF
+            </Button>
+          )
+        }
+      >
         {open && (
-          <ReportCardView
-            draft={snapshotDraft(open)}
-            context={ctx}
-            header={{
-              institution: ctx.institution.name,
-              student: p.student.name,
-              registration: p.student.registration,
-              className: p.summary.group.name,
-              period: periodName(open.periodId),
-              schoolYear: String(ctx.schoolYears[0]?.year ?? ''),
-            }}
-            footer={
-              <>
-                Versão {open.versionNumber} · {open.ruleLabel} · Identificador {open.id} · SHA-256 {open.sha256}
-              </>
-            }
-          />
+          <div data-print-target>
+            <ReportCardView
+              draft={snapshotDraft(open)}
+              context={ctx}
+              header={{
+                institution: ctx.institution.name,
+                student: p.student.name,
+                registration: p.student.registration,
+                className: p.summary.group.name,
+                period: periodName(open.periodId),
+                schoolYear: String(ctx.schoolYears[0]?.year ?? ''),
+              }}
+              footer={
+                <>
+                  Versão {open.versionNumber} · {open.ruleLabel} · Identificador {open.id} · SHA-256 {open.sha256}
+                </>
+              }
+            />
+          </div>
         )}
       </Modal>
     </>

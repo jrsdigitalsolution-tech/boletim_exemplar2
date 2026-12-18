@@ -1,31 +1,29 @@
-/* Celular: metadados em ícones e atalhos redondos (cartão de contato). */
+/* Celular: cabeçalho do perfil numa placa branca (avatar, nome, metadados) com a barra de atalhos no pé. */
+.hero { margin-bottom: var(--space-4); padding: var(--space-5) var(--space-4) 0; border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-1), inset 0 0 0 1px var(--color-divider); }
+.hero > header { margin-bottom: 0; }
 .metaIcons { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-3); color: var(--color-text-muted); font: 500 0.8125rem/1.3 var(--font-text); }
 .metaIcons > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.quick { display: flex; justify-content: center; gap: var(--space-4); margin-top: var(--space-2); }
+/* Atalhos: colunas iguais separadas por fios, ícone sobre rótulo (sem botões redondos). */
+.quick { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: var(--space-2) calc(-1 * var(--space-4)) 0; border-top: 1px solid var(--color-divider); }
 .quickItem {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  min-width: 56px;
+  justify-content: center;
+  gap: 4px;
+  min-height: 60px;
+  padding: var(--space-2) var(--space-1);
   color: var(--color-primary);
-  font: 600 0.75rem/1 var(--font-text);
+  font: 600 0.75rem/1.2 var(--font-text);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--motion-fast) var(--ease-soft);
 }
-.quickIcon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-1), inset 0 0 0 1px var(--color-divider);
-  transition: transform var(--motion-instant) var(--ease-standard), background-color var(--motion-fast);
-}
-.quickItem:active .quickIcon { transform: scale(0.92); background: var(--color-accent-soft); }
-.quickItem:focus-visible { outline: none; }
-.quickItem:focus-visible .quickIcon { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+.quickItem + .quickItem { box-shadow: inset 1px 0 0 var(--color-divider); }
+.quickItem:first-child { border-bottom-left-radius: var(--radius-xl); }
+.quickItem:last-child { border-bottom-right-radius: var(--radius-xl); }
+.quickItem:active { background: var(--color-accent-soft); }
+.quickItem:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: -2px; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--space-4); }
 .stack { display: flex; flex-direction: column; gap: var(--space-4); }
@@ -41,7 +39,7 @@
 .people li { display: flex; align-items: center; gap: var(--space-2); font: var(--text-body-sm); }
 .privacy { display: flex; gap: var(--space-2); margin-top: var(--space-3); font: var(--text-caption); color: var(--color-text-muted); }
 .privacy svg { flex: none; margin-top: 2px; }
-.indicator { display: inline-block; padding: 2px 10px; border-radius: var(--radius-full); background: var(--color-accent-soft); color: var(--color-primary); font: 600 0.8125rem/1.4 var(--font-text); }
+.indicator { display: inline-block; padding: 2px 10px; border-radius: var(--radius-sm); background: var(--color-accent-soft); color: var(--color-primary); font: 600 0.8125rem/1.4 var(--font-text); }
 
 .multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .multiple { padding: var(--space-4); }
@@ -55,7 +53,7 @@
 .versionHead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); }
 .versionHead h3 { font: var(--text-h3); }
 .hash { font: var(--text-caption); color: var(--color-text-muted); }
-.hash code { padding: 2px 6px; border-radius: 6px; background: var(--color-surface-muted); color: var(--color-text); font-size: 0.8125rem; }
+.hash code { padding: 2px 6px; border-radius: var(--radius-sm); background: var(--color-surface-muted); color: var(--color-text); font-size: 0.8125rem; }
 
 .docs { margin: 0; padding: 0; list-style: none; }
 .docs li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-divider); }
@@ -63,3 +61,68 @@
 .docIcon { color: var(--color-primary); flex: none; }
 .docName { flex: 1; display: flex; flex-direction: column; font-weight: 600; }
 .docName small { margin: 0; font-weight: 400; }
+
+/* ---------- Celular: seções do perfil como lista agrupada (cada linha abre uma subpágina) ---------- */
+.menu { display: grid; gap: var(--space-5); margin-top: var(--space-2); }
+.menuGroup { margin: 0 var(--space-2) var(--space-2); font: 600 0.875rem/1.3 var(--font-text); color: var(--color-text-muted); }
+.menuList { margin: 0; padding: 0; list-style: none; overflow: hidden; border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-lift); }
+.menuList li + li { border-top: 1px solid var(--color-divider); }
+.menuItem {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  color: var(--color-text);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--motion-fast) var(--ease-soft);
+}
+.menuItem:active { background: var(--color-surface-muted); }
+.menuItem:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: -2px; border-radius: inherit; }
+.menuIcon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--color-accent-soft); color: var(--color-primary); }
+.menuText { display: grid; gap: 2px; min-width: 0; }
+.menuText strong { font: 600 1rem/1.3 var(--font-text); }
+.menuText small { color: var(--color-text-muted); font: var(--text-body-sm); }
+.menuChevron { color: var(--color-text-subtle); }
+
+/* ---------- Folha do documento: faixa de cabeçalho presa à folha (um só bloco branco) ---------- */
+.sheet { overflow: clip; border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-1), inset 0 0 0 1px var(--color-divider); }
+/* A folha já tem moldura: o documento dentro dela não desenha outra. */
+.sheet [data-print-target] > article { border: 0; border-radius: 0; background: none; }
+.docBar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-divider);
+}
+.docBadge { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-lg); background: var(--color-accent-soft); color: var(--color-primary); }
+.docInfo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-width: 0; }
+.docInfo h2 { font: 700 1rem/1.3 var(--font-display); }
+.docInfo p { flex-basis: 100%; color: var(--color-text-muted); font: var(--text-body-sm); }
+.docActions, .docMore { display: flex; }
+
+/* Parecer editável dentro da folha. */
+.opinionEditor { display: grid; gap: var(--space-2); justify-items: start; }
+.opinionEditor > :first-child { justify-self: stretch; }
+.conflict { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-3); }
+.conflict section { padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-muted); }
+.conflict h3 { margin-bottom: var(--space-1); font: 600 0.875rem/1.3 var(--font-text); }
+.conflict p { font: var(--text-body-sm); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@container page (max-width: 640px) {
+  .docBar { grid-template-columns: minmax(0, 1fr) auto; padding: var(--space-3) var(--space-4); }
+  .docBadge { display: none; }
+  .docMore { grid-column: 1 / -1; }
+  .docMore > * { flex: 1; justify-content: center; min-height: var(--tap-min); }
+}
+/* Celular: o boletim do ano perde a própria moldura; a folha dá o respiro. */
+@container page (max-width: 520px) {
+  .sheet [data-print-target] > article { padding: var(--space-4); }
+}
+@media print {
+  .sheet { box-shadow: none; border-radius: 0; }
+}

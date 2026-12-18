@@ -4,7 +4,7 @@
   gap: 6px;
   min-height: 26px;
   padding: 0 10px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   font: 600 0.8125rem/1 var(--font-text);
   white-space: nowrap;
 }

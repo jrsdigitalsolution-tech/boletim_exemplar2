@@ -1,8 +1,22 @@
 .stack { display: flex; flex-direction: column; gap: var(--space-4); }
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
-/* Tablet e celular: grade 2 × 2 compacta (sem empilhar quatro cards). */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; overflow: clip; border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-1), inset 0 0 0 1px var(--color-divider); }
+/* Casas iguais separadas por fios (a sombra interna não muda a altura de nenhuma). */
+/* Subgrade: rótulos de uma linha da folha ocupam a mesma altura, e os números ficam alinhados entre as casas. */
+.tile { display: grid; grid-row: span 2; grid-template-rows: subgrid; gap: var(--space-2); min-width: 0; padding: var(--space-4); box-shadow: -1px 0 0 var(--color-divider), 0 -1px 0 var(--color-divider); }
+.tile dt { display: flex; align-items: flex-start; gap: var(--space-2); font: 600 0.8125rem/1.3 var(--font-text); color: var(--color-text-muted); }
+.tile dd { display: grid; align-content: start; gap: 2px; margin: 0; }
+.tile strong { font: 800 1.75rem/1.1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--color-text); }
+.tile small { font: var(--text-caption); color: var(--color-text-muted); }
+.badge { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-md); }
+.tone-success { background: var(--color-success-soft); color: var(--color-success); }
+.tone-danger { background: var(--color-danger-soft); color: var(--color-danger); }
+.tone-info { background: var(--color-info-soft); color: var(--color-info); }
+.tone-neutral { background: var(--color-surface-muted); color: var(--color-text-muted); }
+/* Tablet e celular: grade 2 × 2 na mesma folha. */
 @container page (max-width: 900px) {
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile { padding: var(--space-3) var(--space-4); }
+  .tile strong { font-size: 1.5rem; }
 }
 .notes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .muted { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); font: var(--text-body-sm); color: var(--color-text-muted); }
@@ -14,33 +28,29 @@
 .legend li { display: inline-flex; align-items: center; gap: 4px; }
 
 .months { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); align-items: start; gap: var(--space-5); }
-.month { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+/* Diário de classe: folha quadriculada com fios azul-claros, faixa dos dias da semana sublinhada pela margem rosada
+   do caderno e, em cada casa, o número no canto (como numa agenda) e a marca da chamada no centro. */
+.month { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; align-self: start; overflow: hidden; border-radius: var(--radius-md); background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--blue-100); }
 .month caption { padding-bottom: var(--space-2); text-align: left; font: 600 0.9375rem/1.3 var(--font-text); }
 .month caption::first-letter { text-transform: uppercase; }
-.month th { padding-bottom: 2px; font: var(--text-caption); color: var(--color-text-muted); text-transform: capitalize; }
-.month td { padding: 0; }
-.cell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  height: 44px;
-  border-radius: var(--radius-sm);
-  font: 600 0.8125rem/1 var(--font-text);
-  font-variant-numeric: tabular-nums;
-}
-.num { line-height: 1; }
+.month th { padding: var(--space-2) 0; background: var(--color-surface-muted); box-shadow: inset 0 -2px 0 var(--color-danger-soft); font: 600 0.75rem/1 var(--font-text); color: var(--color-text-muted); text-transform: capitalize; }
+.month td { height: 48px; padding: 0; box-shadow: inset 0 1px 0 var(--blue-100); }
+.month td + td, .month th + th { box-shadow: inset 1px 0 0 var(--blue-100), inset 0 1px 0 var(--blue-100); }
+.month th + th { box-shadow: inset 1px 0 0 var(--blue-100), inset 0 -2px 0 var(--color-danger-soft); }
+.cell { position: relative; display: grid; place-items: center; height: 100%; font-variant-numeric: tabular-nums; }
+.num { position: absolute; top: 4px; left: 6px; font: 600 0.6875rem/1 var(--font-text); color: var(--color-text-muted); }
+.cell svg { width: 18px; height: 18px; stroke-width: 2.4; }
 .dash { display: inline-block; width: 10px; height: 2px; border-radius: 1px; background: currentColor; opacity: 0.6; }
 /* Cores de status sempre com ícone (a cor nunca é a única pista). */
 .m-PRESENT { color: var(--color-success); }
 .m-ABSENT { color: var(--color-danger); }
 .m-JUSTIFIED { color: var(--color-info); }
 .mNone { color: var(--color-text-subtle); }
-.cell.m-PRESENT { background: var(--color-success-soft); }
-.cell.m-ABSENT { background: var(--color-danger-soft); box-shadow: inset 0 0 0 1.5px currentColor; }
+/* Falta e justificativa como carimbos: casa tingida com o contorno da própria cor. */
+.cell.m-ABSENT, .cell.m-JUSTIFIED { margin: 3px; height: calc(100% - 6px); border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1.5px currentColor; }
+.cell.m-ABSENT { background: var(--color-danger-soft); }
 .cell.m-JUSTIFIED { background: var(--color-info-soft); }
-.cell.mNone { background: var(--color-surface-muted); }
+.cell.m-ABSENT .num, .cell.m-JUSTIFIED .num { top: 1px; left: 3px; color: currentColor; }
 /* ---------- Celular: carrossel de meses ---------- */
 .carouselNav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
 .carouselMonth { font: 700 1rem/1.2 var(--font-display); }
@@ -58,14 +68,58 @@
 .carousel:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
 .carousel > .month { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
 .carousel caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.footNote { margin-top: var(--space-3); }
-.footNote .muted { margin-top: 0; }
+.footNote { margin-top: var(--space-4); }
+.about { margin: 0; font: var(--text-body); color: var(--color-text-muted); }
+.titleRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex: 1 1 auto; }
 .dots { display: flex; justify-content: center; gap: 6px; margin-top: var(--space-2); }
 .dot, .dotActive { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--color-divider); transition: width var(--motion-base) var(--ease-standard), background-color var(--motion-base); }
 .dotActive { width: 18px; background: var(--color-primary); }
+.meter { display: none; }
+.cellBtn { width: 100%; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cellBtn:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
+.cellBtn:active { background: var(--blue-50); }
+.dayDetail { display: grid; gap: var(--space-3); justify-items: start; }
+.dayDetail dl { display: grid; gap: var(--space-2); width: 100%; margin: 0; }
+.dayDetail dl > div { display: flex; justify-content: space-between; gap: var(--space-3); padding-bottom: var(--space-2); box-shadow: inset 0 -1px 0 var(--blue-100); }
+.dayDetail dt { font: var(--text-body-sm); color: var(--color-text-muted); }
+.dayDetail dd { margin: 0; font: 600 0.9375rem/1.3 var(--font-text); font-variant-numeric: tabular-nums; }
 @media (max-width: 767px) {
   .head { margin-bottom: var(--space-3); }
-  .legend { gap: var(--space-1) var(--space-3); }
+
+  /* Resumo com cara de mural da sala: presença num post-it com fita e régua; as outras três casas como fichas
+     com a faixa da cor da situação no alto (a situação continua escrita no rótulo e na dica). */
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); overflow: visible; border-radius: 0; background: none; box-shadow: none; }
+  .tile { position: relative; grid-row: auto; grid-template-rows: auto 1fr; padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-1), inset 0 3px 0 var(--strip, var(--color-divider)); }
+  .tile dt { flex-direction: column; gap: var(--space-1); font-size: 0.75rem; }
+  .tile strong { font-size: 1.375rem; }
+  .tile-success { --strip: var(--color-success); }
+  .tile-danger { --strip: var(--color-danger); background: var(--color-danger-soft); }
+  .tile-info { --strip: var(--color-info); }
+  .tile-neutral { --strip: var(--blue-100); }
+  .hero { grid-column: 1 / -1; margin-top: 8px; padding: var(--space-4) var(--space-4) var(--space-3) calc(var(--space-4) + 6px); background: var(--paper); box-shadow: var(--shadow-2); }
+  .hero::before { content: ''; position: absolute; top: -8px; left: 50%; width: 64px; height: 18px; border-radius: var(--radius-sm); background: var(--tape); transform: translateX(-50%) rotate(-3deg); }
+  .hero dt { flex-direction: row; align-items: center; font-size: 0.875rem; color: var(--ink); }
+  .hero dt .badge { background: var(--color-surface); }
+  .hero dd { grid-template-columns: auto 1fr; align-items: end; column-gap: var(--space-3); }
+  .hero strong { font-size: 2.25rem; color: var(--ink); }
+  .hero small { color: var(--ink); opacity: 0.8; padding-bottom: 6px; }
+  /* Régua da presença: trilho branco com marcas a cada 10%, preenchido na cor da etapa. */
+  .meter { grid-column: 1 / -1; display: block; height: 10px; margin-top: var(--space-2); overflow: hidden; border-radius: var(--radius-sm); background: repeating-linear-gradient(90deg, var(--color-surface) 0 calc(10% - 1px), color-mix(in srgb, var(--ink) 20%, transparent) calc(10% - 1px) 10%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent); }
+  .meter i { display: block; height: 100%; background: color-mix(in srgb, var(--ink) 75%, transparent); }
+
+  /* Calendário como página de agenda: cabeçalho em papel azul com fita e margem rosada do caderno. */
+  .calCard { position: relative; padding-top: 0; overflow: hidden; }
+  .calCard .head { margin: 0 calc(-1 * var(--space-5)) var(--space-3); padding: var(--space-4) var(--space-5) var(--space-3); background: var(--blue-50); box-shadow: inset 0 -2px 0 var(--color-danger-soft); }
+  .calCard .title { color: var(--navy-900); }
+  @container page (max-width: 440px) {
+    .calCard .title { font-size: 1.125rem; }
+  }
+  @container page (max-width: 360px) {
+    .calCard .title { font-size: 1rem; }
+  }
 }
 
-.future { color: var(--color-text-subtle); border: 1px dashed var(--color-divider); }
+.future { color: var(--color-text-subtle); }
+/* Dia útil fora do bimestre (ou sem aula): só o número, apagado, para a grade do mês ficar completa. */
+.off .num { color: var(--color-text-subtle); font-weight: 500; }
+.off, .future { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--blue-50) 6px 7px); }

@@ -4,9 +4,9 @@ import { CheckCircle2, Circle } from 'lucide-react';
 import { assessmentStatusLabels, OPINION_MAX, type AssessmentEntry, type FundamentalDraft } from '@semear/contracts';
 import { NumberField, Select, Tabs, TextArea } from '@semear/ui';
 import type { AttendanceTotals, SchoolContext } from '../../lib/api';
-import { formatDecimal, formatPercent } from '../../lib/format';
-import { safeAttendance, safePeriodResult } from '../../lib/grading';
-import { AttendanceSuggestion } from './AttendanceSuggestion';
+import { formatDecimal } from '../../lib/format';
+import { safePeriodResult } from '../../lib/grading';
+import { RollAttendance } from './AttendanceSuggestion';
 import s from './Editor.module.css';
 
 const statusOptions = (Object.keys(assessmentStatusLabels) as AssessmentEntry['status'][]).map((id) => ({ id, label: assessmentStatusLabels[id] }));
@@ -24,15 +24,16 @@ export function FundamentalForm({ ctx, readOnly, attendance }: { ctx: SchoolCont
         selectedKey={tab}
         onSelectionChange={setTab}
         items={available.map((c) => {
-          const done = components[c.id]!.assessments.every((a) => a.kind === 'RECOVERY' || a.status !== 'PENDING') && components[c.id]!.attendance.totalClasses > 0;
+          const done = components[c.id]!.assessments.every((a) => a.kind === 'RECOVERY' || a.status !== 'PENDING');
           return {
             id: c.id,
             label: c.name,
             icon: done ? <CheckCircle2 aria-label="completo" size={16} className={s.done} /> : <Circle aria-label="com pendências" size={16} className={s.todo} />,
-            content: <ComponentPanel componentId={c.id} ctx={ctx} readOnly={readOnly} attendance={attendance} />,
+            content: <ComponentPanel componentId={c.id} ctx={ctx} readOnly={readOnly} />,
           };
         })}
       />
+      <RollAttendance ctx={ctx} totals={attendance} />
       <Controller
         control={control}
         name="generalOpinion"
@@ -54,11 +55,10 @@ export function FundamentalForm({ ctx, readOnly, attendance }: { ctx: SchoolCont
   );
 }
 
-function ComponentPanel({ componentId, ctx, readOnly, attendance }: { componentId: string; ctx: SchoolContext; readOnly: boolean; attendance: AttendanceTotals | null }) {
+function ComponentPanel({ componentId, ctx, readOnly }: { componentId: string; ctx: SchoolContext; readOnly: boolean }) {
   const { control, setValue } = useFormContext<FundamentalDraft>();
   const comp = useWatch({ control, name: `components.${componentId}` });
   const result = useMemo(() => safePeriodResult(ctx.rule, comp.assessments), [ctx.rule, comp.assessments]);
-  const att = safeAttendance(ctx.rule, comp.attendance.totalClasses, comp.attendance.absences);
 
   return (
     <div className={s.panel}>
@@ -67,7 +67,7 @@ function ComponentPanel({ componentId, ctx, readOnly, attendance }: { componentI
           <div key={a.id} className={s.assessmentRow}>
             <div className={s.assessmentName}>
               <strong>{a.label}</strong>
-              <span>{a.kind === 'RECOVERY' ? 'Recuperação (opcional)' : `Peso ${a.weight}`}</span>
+              <span>{a.kind === 'RECOVERY' ? 'Recuperação (opcional)' : ctx.rule.periodFormula === 'SUM' ? `Vale ${formatDecimal(a.weight)} ${a.weight === '1' ? 'ponto' : 'pontos'}` : `Peso ${a.weight}`}</span>
             </div>
             <Controller
               control={control}
@@ -122,35 +122,6 @@ function ComponentPanel({ componentId, ctx, readOnly, attendance }: { componentI
         {result.status === 'COMPLETE' && result.recoveryApplied && <span className={s.badge}>Recuperação aplicada</span>}
         <small>{ctx.rule.label}. O cálculo oficial é refeito e validado no servidor na publicação.</small>
       </div>
-
-      <fieldset className={s.attendance}>
-        <legend>Frequência no componente</legend>
-        <Controller
-          control={control}
-          name={`components.${componentId}.attendance.totalClasses`}
-          render={({ field, fieldState }) => (
-            <NumberField label="Aulas dadas" value={field.value} onChange={(n) => field.onChange(Number.isNaN(n) ? 0 : n)} maximumFractionDigits={0} isReadOnly={readOnly} error={fieldState.error?.message} />
-          )}
-        />
-        <Controller
-          control={control}
-          name={`components.${componentId}.attendance.absences`}
-          render={({ field, fieldState }) => (
-            <NumberField
-              label="Faltas"
-              value={field.value}
-              onChange={(n) => field.onChange(Number.isNaN(n) ? 0 : n)}
-              maximumFractionDigits={0}
-              isReadOnly={readOnly}
-              error={fieldState.error?.message}
-            />
-          )}
-        />
-        <p className={s.attPercent}>
-          Frequência: <strong>{formatPercent(att?.percent)}</strong>
-        </p>
-        {attendance && attendance.schoolDays > 0 && <AttendanceSuggestion totals={attendance} mode="reference" />}
-      </fieldset>
 
       <Controller
         control={control}

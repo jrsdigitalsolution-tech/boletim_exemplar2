@@ -10,7 +10,7 @@ export function Card({ className, padded = true, tint, ...p }: HTMLAttributes<HT
   return <section {...p} className={cx(s.card, padded && s.padded, tint && s[`tint-${tint}`], className)} />;
 }
 
-const avatarTones = ['#dcede2', '#e5eef7', '#fbf0d9', '#f6e3da', '#ece6f5', '#e3f1e8'];
+const avatarTones = ['#e8edfc', '#e3f2e4', '#fbf0d9', '#f6e3da', '#ece6f5', '#dff0f7'];
 
 export function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter((p) => /^\p{L}/u.test(p));

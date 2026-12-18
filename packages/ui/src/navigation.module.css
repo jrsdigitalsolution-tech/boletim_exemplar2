@@ -48,7 +48,7 @@
   min-height: 36px;
   padding: 0 var(--space-3);
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--color-text-muted);
   font: 600 0.875rem/1 var(--font-text);
@@ -59,7 +59,7 @@
 .segmentBg {
   position: absolute;
   inset: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   box-shadow: var(--shadow-1);
 }
@@ -124,7 +124,7 @@
     min-height: 36px;
     padding: 0 var(--space-3);
     border: 1px solid var(--color-divider);
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-md);
     background: var(--color-surface);
     font-size: 0.8125rem;
     -webkit-tap-highlight-color: transparent;
@@ -133,7 +133,7 @@
   .tab[data-pressed] { transform: scale(0.96); }
   .tab[data-focus-visible] { outline-offset: 2px; }
   .tab > :not(.indicator) { position: relative; z-index: 1; }
-  .indicator { inset: -1px; height: auto; border-radius: var(--radius-full); }
+  .indicator { inset: -1px; height: auto; border-radius: var(--radius-md); }
   .sticky .tabList {
     position: sticky;
     top: calc(var(--header-h) + var(--safe-top));

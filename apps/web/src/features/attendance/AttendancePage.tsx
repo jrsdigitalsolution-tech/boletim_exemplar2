@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AnimatePresence, useIsPresent } from 'motion/react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { AnimatePresence, useIsPresent, useMotionValue, useReducedMotion, useTransform, type MotionStyle } from 'motion/react';
 import * as m from 'motion/react-m';
 import { motion as tokens } from '@semear/tokens';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useBlocker, useParams, useSearchParams } from 'react-router';
 import { Radio, RadioGroup } from 'react-aria-components';
-import { CalendarCheck, CheckCircle2, ChevronLeft, ChevronRight, History, Lock, PencilLine, ShieldCheck, Undo2 } from 'lucide-react';
+import { ArrowUp, CalendarCheck, CheckCircle2, ChevronLeft, ChevronRight, Hand, History, Lock, PencilLine, ShieldCheck, Undo2, type LucideIcon } from 'lucide-react';
 import {
   addDays,
   attendanceIssues,
@@ -61,10 +61,10 @@ export function AttendancePage() {
       ) : !day.data ? (
         <LoadingRegion label="Carregando chamada">
           <Skeleton width="45%" height={28} />
-          <Skeleton height={64} radius={16} />
+          <Skeleton height={64} radius={8} />
           <Card>
             {Array.from({ length: 6 }, (_, i) => (
-              <Skeleton key={i} height={44} radius={12} />
+              <Skeleton key={i} height={44} radius={6} />
             ))}
           </Card>
         </LoadingRegion>
@@ -87,6 +87,8 @@ function Sheet({ day, onNavigate }: { day: AttendanceDay; onNavigate: (date: str
   const canTake = open && sheet.status !== 'COMPLETED' && can('attendance.take', { classId });
   const canCorrect = open && sheet.status === 'COMPLETED' && can('attendance.correct', { classId });
   const [correcting, setCorrecting] = useState(false);
+  /** Celular: aluno da lista "Marcados" aberto para edição (o lápis abre só ele). */
+  const [editId, setEditId] = useState<string | null>(null);
   const editing = canTake || correcting;
   const ids = useMemo(() => day.students.map((x) => x.student.id), [day.students]);
   const [entries, setEntries] = useState<AttendanceEntries>(sheet.entries);
@@ -133,19 +135,25 @@ function Sheet({ day, onNavigate }: { day: AttendanceDay; onNavigate: (date: str
   const changed = correcting ? ids.filter((id) => !sameEntry(entries[id], sheet.entries[id])).length : 0;
   const unsaved = autosave.hasUnsaved || changed > 0;
 
-  /* ---------- Fila da chamada: marcado → desliza para o fim; o próximo sobe para o mesmo lugar ---------- */
+  /* ---------- Fila da chamada: pilha de cartões; o marcado sai e vai para "Marcados", o pulado volta no fim ---------- */
   const queue = canTake; // só no registro; consulta e correção mantêm a ordem alfabética
   const [doneOrder, setDoneOrder] = useState<string[]>(() => ids.filter((id) => isDone(sheet.entries[id])));
+  const [order, setOrder] = useState(ids); // ordem da pilha (Pular manda o aluno para o fim)
+  const [laps, setLaps] = useState<Record<string, number>>({}); // cada volta é um cartão novo (sai por cima e reentra atrás)
+  const [exitDir, setExitDir] = useState<Swipe>('right');
   const [lastMoved, setLastMoved] = useState<string | null>(null);
   const [announce, setAnnounce] = useState('');
   const moveTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const rowRefs = useRef(new Map<string, HTMLLIElement>());
-  const focusTarget = useRef<string | 'finish' | null>(null);
+  const deckRef = useRef<HTMLElement>(null);
+  const focusTarget = useRef<string | 'finish' | 'deck' | null>(null);
   const finishRef = useRef<HTMLButtonElement>(null);
-  const latest = useRef({ entries, doneOrder });
+  const latest = useRef({ entries, doneOrder, order });
   useEffect(() => {
-    latest.current = { entries, doneOrder };
+    latest.current = { entries, doneOrder, order };
   });
+  const pile = queue ? order.filter((id) => !doneOrder.includes(id)) : [];
+  const topEntry = pile[0] ? entries[pile[0]] : null;
   useEffect(() => {
     const timers = moveTimers.current;
     return () => timers.forEach(clearTimeout);
@@ -156,18 +164,26 @@ function Sheet({ day, onNavigate }: { day: AttendanceDay; onNavigate: (date: str
     if (!target) return;
     focusTarget.current = null;
     if (target === 'finish') finishRef.current?.focus();
+    else if (target === 'deck') deckRef.current?.querySelector<HTMLElement>('[data-top]')?.focus();
     else rowRefs.current.get(`p-${target}`)?.querySelector<HTMLInputElement>('input[type="radio"]')?.focus();
-  }, [doneOrder]);
+  }, [doneOrder, order]);
 
   const nameOf = (id: string) => day.students.find((x) => x.student.id === id)?.student.name ?? '';
-  const moveToEnd = (id: string) => {
+  /** Quem marcou pelo cartão (teclado) segue no próximo cartão; ao acabar a pilha, o foco vai para "Concluir". */
+  const deckFocus = (next: string | undefined) => {
+    const active = document.activeElement;
+    if (!deckRef.current?.contains(active)) return;
+    if (!next) focusTarget.current = 'finish';
+    else if (active?.closest('[data-top]')) focusTarget.current = 'deck';
+  };
+  const moveToEnd = (id: string, cur = latest.current.entries) => {
     moveTimers.current.delete(id);
-    const { entries: cur, doneOrder: done } = latest.current;
+    const { doneOrder: done, order: ord } = latest.current;
     const entry = cur[id];
     if (!isDone(entry) || done.includes(id)) return;
-    const waiting = ids.filter((x) => x !== id && !done.includes(x) && !isDone(cur[x]));
-    const next = waiting.find((x) => ids.indexOf(x) > ids.indexOf(id)) ?? waiting[0];
-    if (rowRefs.current.get(`p-${id}`)?.contains(document.activeElement)) focusTarget.current = next ?? 'finish';
+    const waiting = ord.filter((x) => x !== id && !done.includes(x) && !isDone(cur[x]));
+    const next = waiting[0];
+    deckFocus(next);
     setDoneOrder([...done, id]);
     setLastMoved(id);
     const label = entry!.mark === 'JUSTIFIED' && entry!.reason ? `${markUi.JUSTIFIED.label} (${justificationLabels[entry!.reason]})` : markUi[entry!.mark].label;
@@ -178,13 +194,30 @@ function Sheet({ day, onNavigate }: { day: AttendanceDay; onNavigate: (date: str
     if (!id) return;
     setLastMoved(null);
     setDoneOrder((o) => o.filter((x) => x !== id));
-    focusTarget.current = id;
+    setOrder((o) => [id, ...o.filter((x) => x !== id)]); // volta ao topo da pilha
+    focusTarget.current = 'deck';
     update(id, null);
     setAnnounce(`Marcação de ${nameOf(id)} desfeita.`);
-    requestAnimationFrame(() => rowRefs.current.get(`p-${id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+    requestAnimationFrame(() => deckRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  };
+  const skip = (id: string) => {
+    const next = pile.find((x) => x !== id);
+    deckFocus(next ?? id);
+    setOrder((o) => [...o.filter((x) => x !== id), id]);
+    setLaps((l) => ({ ...l, [id]: (l[id] ?? 0) + 1 }));
+    setAnnounce(`${nameOf(id)}: pulado, volta no fim da pilha.${next ? ` Próximo: ${nameOf(next)}.` : ''}`);
+  };
+  /** Gesto ou botão do cartão: direita = Presente, esquerda = Falta, cima = Pular, segurar = Justificada. */
+  const swipe = (id: string, dir: Swipe) => {
+    setExitDir(dir);
+    if (dir === 'up') return skip(id);
+    setMark(id, swipeMark[dir], true);
+    // Justificada sem motivo: o cartão fica e a escolha do motivo aparece logo abaixo; traz à vista acima da barra.
+    if (dir === 'down') requestAnimationFrame(() => deckRef.current?.querySelector(`.${s.reasonRow}`)?.scrollIntoView({ block: 'nearest' }));
   };
 
-  const update = (id: string, entry: AttendanceEntry | null) => {
+  /** `now`: o cartão já saiu pelo gesto, então o aluno passa direto para "Marcados" (sem a pausa da escolha). */
+  const update = (id: string, entry: AttendanceEntry | null, now = false) => {
     const next = { ...entries, [id]: entry };
     setEntries(next);
     if (!canTake) return;
@@ -192,11 +225,13 @@ function Sheet({ day, onNavigate }: { day: AttendanceDay; onNavigate: (date: str
     clearTimeout(moveTimers.current.get(id));
     moveTimers.current.delete(id);
     // Pequena pausa mostra a escolha antes de mover; mudar de ideia dentro dela reinicia a contagem.
-    if (isDone(entry) && !doneOrder.includes(id)) moveTimers.current.set(id, setTimeout(() => moveToEnd(id), QUEUE_MOVE_DELAY_MS));
+    if (!isDone(entry) || doneOrder.includes(id)) return;
+    if (now) moveToEnd(id, next);
+    else moveTimers.current.set(id, setTimeout(() => moveToEnd(id), QUEUE_MOVE_DELAY_MS));
   };
-  const setMark = (id: string, mark: AttendanceMark) => {
+  const setMark = (id: string, mark: AttendanceMark, now = false) => {
     const cur = entries[id];
-    update(id, mark === 'JUSTIFIED' ? { mark, reason: cur?.mark === 'JUSTIFIED' ? cur.reason : null } : { mark });
+    update(id, mark === 'JUSTIFIED' ? { mark, reason: cur?.mark === 'JUSTIFIED' ? cur.reason : null } : { mark }, now);
   };
   const setReason = (id: string, reason: JustificationReason) => update(id, { mark: 'JUSTIFIED', reason });
 
@@ -257,6 +292,7 @@ function Sheet({ day, onNavigate }: { day: AttendanceDay; onNavigate: (date: str
     moveTimers.current.forEach(clearTimeout);
     moveTimers.current.clear();
     setDoneOrder(ids.filter((id) => isDone(server.entries[id])));
+    setOrder(ids);
     setLastMoved(null);
   };
   const keepMine = () => {
@@ -281,6 +317,8 @@ function Sheet({ day, onNavigate }: { day: AttendanceDay; onNavigate: (date: str
   const renderRow = (key: string, id: string) => {
     const { student, absenceStreak } = studentsById.get(id)!;
     const e = entries[id] ?? null;
+    // Celular, na pilha: a lista só mostra a marcação; o lápis abre a edição daquele aluno.
+    const compact = editing && isMobile && queue;
     return (
       <RollRow
         key={key}
@@ -291,13 +329,31 @@ function Sheet({ day, onNavigate }: { day: AttendanceDay; onNavigate: (date: str
         name={student.name}
         seed={student.id}
         streak={absenceStreak}
-        editing={editing}
+        editing={editing && !compact}
       >
-        {editing ? <MarkPicker name={student.name} entry={e} onMark={(m) => setMark(id, m)} onReason={(r) => setReason(id, r)} /> : <MarkView entry={e} />}
+        {compact ? (
+          <span className={s.rowMark}>
+            <MarkView entry={e} />
+            <IconButton label={`Editar marcação de ${student.name}`} icon={<PencilLine aria-hidden size={18} />} onPress={() => setEditId(id)} />
+          </span>
+        ) : editing ? <MarkPicker name={student.name} entry={e} onMark={(m) => setMark(id, m)} onReason={(r) => setReason(id, r)} /> : <MarkView entry={e} />}
       </RollRow>
     );
   };
 
+  const privacy = (
+    <MobileHint
+      title="Privacidade das justificativas"
+      icon={<ShieldCheck aria-hidden size={16} />}
+      desktop={
+        <p className={s.listNote}>
+          <ShieldCheck aria-hidden size={16} /> {LIST_NOTE}
+        </p>
+      }
+    >
+      <p>{LIST_NOTE}</p>
+    </MobileHint>
+  );
   const marked = ids.length - issues.unmarked.length;
   const info = !online
     ? 'Sem conexão — marcações mantidas nesta tela'
@@ -313,7 +369,25 @@ function Sheet({ day, onNavigate }: { day: AttendanceDay; onNavigate: (date: str
 
   return (
     <>
-      <DateBar day={day} onNavigate={navigate} onHistory={() => setHistoryOpen(true)} />
+      <DateBar day={day} onNavigate={navigate} onHistory={() => setHistoryOpen(true)}>
+        {/* Pé da folha: barra empilhada (parte do todo da turma) e contagens carimbadas. */}
+        <div className={s.tally}>
+          <div className={s.stack} aria-hidden>
+            {[
+              ['success', totals.present],
+              ['danger', totals.absent],
+              ['info', totals.justified],
+              ['neutral', issues.unmarked.length],
+            ].map(([tone, n]) => (n as number) > 0 && <i key={tone} className={s[`tone-${tone}`]} style={{ flexGrow: n as number }} />)}
+          </div>
+          <ul className={s.summary} aria-label="Resumo da chamada">
+            <SummaryItem tone="success" letter="P" label="Presentes" value={totals.present} />
+            <SummaryItem tone="danger" letter="F" label="Faltas" value={totals.absent} />
+            <SummaryItem tone="info" letter="J" label="Justificadas" value={totals.justified} />
+            <SummaryItem tone="neutral" letter="?" label="A marcar" value={issues.unmarked.length} />
+          </ul>
+        </div>
+      </DateBar>
 
       {sheet.status === 'COMPLETED' && !correcting && (
         <div className={cx(s.note, s.noteDone)} role="note">
@@ -379,64 +453,73 @@ function Sheet({ day, onNavigate }: { day: AttendanceDay; onNavigate: (date: str
         </div>
       )}
 
-      <ul className={s.summary} aria-label="Resumo da chamada">
-        <SummaryItem tone="success" mark="PRESENT" label="Presentes" value={totals.present} />
-        <SummaryItem tone="danger" mark="ABSENT" label="Faltas" value={totals.absent} />
-        <SummaryItem tone="info" mark="JUSTIFIED" label="Justificadas" value={totals.justified} />
-        <SummaryItem tone="neutral" label="A marcar" value={issues.unmarked.length} />
-      </ul>
-
-      <Card padded={false} className={s.listCard}>
-        {editing && (
-          <div className={s.listNoteWrap}>
-            <MobileHint
-              title="Privacidade das justificativas"
-              icon={<ShieldCheck aria-hidden size={16} />}
-              desktop={
-                <p className={s.listNote}>
-                  <ShieldCheck aria-hidden size={16} /> {LIST_NOTE}
-                </p>
-              }
-            >
-              <p>{LIST_NOTE}</p>
-            </MobileHint>
-          </div>
+      <p className="sr-only" aria-live="polite">
+        {announce}
+      </p>
+      <div className={s.rollArea}>
+        {pile.length > 0 && (
+          <Deck
+            ref={deckRef}
+            cards={pile.slice(0, 3).map((id) => ({ key: `${id}:${laps[id] ?? 0}`, id, ...studentsById.get(id)!, entry: entries[id] ?? null }))}
+            position={doneOrder.length + 1}
+            total={ids.length}
+            exitDir={exitDir}
+            onSwipe={swipe}
+            onUndo={undo}
+            undoName={lastMoved && nameOf(lastMoved)}
+            saveStatus={isMobile && canTake && autosave.status !== 'idle' && (
+              <span className={s.saveIcon}>
+                <SaveIndicator status={autosave.status} lastSavedAt={autosave.lastSavedAt ? formatTime(autosave.lastSavedAt) : null} />
+              </span>
+            )}
+            privacy={privacy}
+          >
+            {topEntry?.mark === 'JUSTIFIED' && <ReasonPicker name={nameOf(pile[0]!)} entry={topEntry} onReason={(r) => setReason(pile[0]!, r)} />}
+          </Deck>
         )}
-        <p className="sr-only" aria-live="polite">
-          {announce}
-        </p>
-        <ul className={s.list} aria-label="Alunos da turma">
-          <AnimatePresence initial={false}>
-            {(queue ? ids.filter((id) => !doneOrder.includes(id)) : ids).map((id) => renderRow(`p-${id}`, id))}
-            {queue && doneOrder.length === ids.length && (
-              <m.li key="all-done" layout="position" className={s.allDone} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                <CheckCircle2 aria-hidden size={20} />
-                <span>
-                  <strong>Todos os alunos marcados.</strong> Revise abaixo, se precisar, e conclua a chamada.
-                </span>
-              </m.li>
-            )}
-            {queue && doneOrder.length > 0 && (
-              <m.li key="done-head" layout="position" className={s.doneHead}>
-                <h3>
-                  Marcados <span>{doneOrder.length}</span>
-                </h3>
-              </m.li>
-            )}
-            {queue && doneOrder.map((id) => renderRow(`d-${id}`, id))}
-          </AnimatePresence>
-        </ul>
-      </Card>
 
-      {editing && (
+        {(!queue || doneOrder.length > 0) && (
+          <Card padded={false} className={s.listCard}>
+            {editing && pile.length === 0 && <div className={s.listNoteWrap}>{privacy}</div>}
+            <ul className={s.list} aria-label="Alunos da turma">
+              <AnimatePresence initial={false}>
+                {!queue && ids.map((id) => renderRow(`p-${id}`, id))}
+                {queue && pile.length === 0 && (
+                  <m.li key="all-done" layout="position" className={s.allDone} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                    <CheckCircle2 aria-hidden size={20} />
+                    <span>
+                      <strong>Todos os {ids.length} alunos marcados.</strong> Revise abaixo, se precisar, e conclua a chamada.
+                    </span>
+                  </m.li>
+                )}
+                {queue && (
+                  <m.li key="done-head" layout="position" className={s.doneHead}>
+                    <h3>
+                      Marcados <span>{doneOrder.length}</span>
+                    </h3>
+                  </m.li>
+                )}
+                {queue && doneOrder.map((id) => renderRow(`d-${id}`, id))}
+              </AnimatePresence>
+            </ul>
+          </Card>
+        )}
+      </div>
+
+      {/* Celular: o salvamento é automático, então a barra só aparece para concluir (ou avisar que está sem conexão). */}
+      {editing && (!isMobile || (queue && pile.length === 0) || !queue || !online) && (
         <footer className={s.footerBar}>
           <div className={s.footerStatus}>
-            {canTake && autosave.status !== 'idle' && <SaveIndicator status={autosave.status} lastSavedAt={autosave.lastSavedAt ? formatTime(autosave.lastSavedAt) : null} />}
+            {canTake && autosave.status !== 'idle' && (
+              <span className={cx(isMobile && s.saveIcon)}>
+                <SaveIndicator status={autosave.status} lastSavedAt={autosave.lastSavedAt ? formatTime(autosave.lastSavedAt) : null} />
+              </span>
+            )}
             <span className={s.pendingInfo} id="chamada-pendencias">
               {info}
             </span>
           </div>
-          {queue && lastMoved && (
+          {queue && lastMoved && !isMobile && (
             <Button variant="ghost" size="sm" icon={<Undo2 aria-hidden size={16} />} onPress={undo} aria-label={`Desfazer marcação de ${nameOf(lastMoved)}`} className={s.undo}>
               <span className={s.undoLabel}>Desfazer</span>
             </Button>
@@ -455,6 +538,10 @@ function Sheet({ day, onNavigate }: { day: AttendanceDay; onNavigate: (date: str
           </Button>
         </footer>
       )}
+
+      <Modal isOpen={!!editId} onOpenChange={(o) => !o && setEditId(null)} title={editId ? `Marcação de ${nameOf(editId)}` : ''} size="sm">
+        {editId && <MarkPicker name={nameOf(editId)} entry={entries[editId] ?? null} onMark={(mk) => setMark(editId, mk)} onReason={(rs) => setReason(editId, rs)} />}
+      </Modal>
 
       <Drawer isOpen={historyOpen} onOpenChange={setHistoryOpen} title="Histórico da chamada">
         <ol className={s.timeline}>
@@ -543,15 +630,15 @@ function Sheet({ day, onNavigate }: { day: AttendanceDay; onNavigate: (date: str
 const describeMarks = (t: ReturnType<typeof summarizeMarks>, total: number) =>
   `${plural(t.present, 'presente', 'presentes')}, ${plural(t.absent, 'falta', 'faltas')}, ${plural(t.justified, 'justificada', 'justificadas')} · ${plural(total - t.recorded, 'sem marcação', 'sem marcação')}`;
 
-function SummaryItem({ tone, mark, label, value }: { tone: Tone; mark?: AttendanceMark; label: string; value: number }) {
-  const Icon = mark ? markUi[mark].icon : null;
+/** Contagem compacta: letra na cor da marcação (P, F, J, ?) + número; o nome completo vai para leitor de tela e dica. */
+function SummaryItem({ tone, letter, label, value }: { tone: Tone; letter: string; label: string; value: number }) {
   return (
-    <li className={cx(s.sumItem, s[`tone-${tone}`])}>
-      <strong>{value}</strong>
-      <span>
-        {Icon && <Icon aria-hidden size={14} />}
-        {label}
+    <li className={cx(s.sumItem, s[`tone-${tone}`])} title={label}>
+      <span className={s.letter} aria-hidden>
+        {letter}
       </span>
+      <strong>{value}</strong>
+      <small>{label}</small>
     </li>
   );
 }
@@ -570,25 +657,267 @@ function MarkPicker({ name, entry, onMark, onReason }: { name: string; entry: At
           );
         })}
       </RadioGroup>
-      {entry?.mark === 'JUSTIFIED' && (
-        <div className={s.reasonRow}>
-          <RadioGroup
-            aria-label={`Motivo da justificativa de ${name}`}
-            orientation="horizontal"
-            value={entry.reason}
-            onChange={(v) => onReason(v as JustificationReason)}
-            className={s.reasons}
-          >
-            {justificationReasons.map((r) => (
-              <Radio key={r} value={r} className={s.reason}>
-                {justificationLabels[r]}
-              </Radio>
-            ))}
-          </RadioGroup>
-          {!entry.reason && <span className={s.reasonHint}>Escolha o motivo</span>}
-        </div>
-      )}
+      {entry?.mark === 'JUSTIFIED' && <ReasonPicker name={name} entry={entry} onReason={onReason} />}
     </div>
+  );
+}
+
+function ReasonPicker({ name, entry, onReason }: { name: string; entry: AttendanceEntry & { mark: 'JUSTIFIED' }; onReason: (r: JustificationReason) => void }) {
+  return (
+    <div className={s.reasonRow}>
+      <RadioGroup aria-label={`Motivo da justificativa de ${name}`} orientation="horizontal" value={entry.reason} onChange={(v) => onReason(v as JustificationReason)} className={s.reasons}>
+        {justificationReasons.map((r) => (
+          <Radio key={r} value={r} className={s.reason}>
+            {justificationLabels[r]}
+          </Radio>
+        ))}
+      </RadioGroup>
+      {!entry.reason && <span className={s.reasonHint}>Escolha o motivo</span>}
+    </div>
+  );
+}
+
+type Swipe = 'left' | 'right' | 'up' | 'down';
+const swipeMark = { left: 'ABSENT', right: 'PRESENT', down: 'JUSTIFIED' } as const;
+const SWIPE_PX = 100;
+const SWIPE_SPEED = 500;
+const HOLD_MS = 450;
+const HOLD_SLOP_PX = 8;
+const keySwipe: Partial<Record<string, Swipe>> = { ArrowRight: 'right', ArrowLeft: 'left', ArrowUp: 'up' };
+/** Botões na ordem dos gestos (esquerda → direita): alternativa ao arraste (WCAG 2.5.7), para teclado e leitor de tela. */
+const deckActions: { dir: Swipe; label: string; icon: LucideIcon; tone: string }[] = [
+  { dir: 'left', label: markUi.ABSENT.short, icon: markUi.ABSENT.icon, tone: 'danger' },
+  { dir: 'down', label: markUi.JUSTIFIED.short, icon: markUi.JUSTIFIED.icon, tone: 'info' },
+  { dir: 'up', label: 'Pular', icon: ArrowUp, tone: 'neutral' },
+  { dir: 'right', label: markUi.PRESENT.short, icon: markUi.PRESENT.icon, tone: 'success' },
+];
+/** Celular: fileira redonda pequeno–grande–pequeno–grande–pequeno, com "Voltar" à esquerda (pedido do proprietário). */
+const mobileDeckActions = [deckActions[0]!, deckActions[1]!, deckActions[3]!, deckActions[2]!];
+type DeckCard = { key: string; id: string; student: { name: string }; absenceStreak: number; entry: AttendanceEntry | null };
+
+/**
+ * Pilha de cartões da chamada: o de cima recebe os gestos; os de trás dão profundidade e avançam quando ele sai.
+ * O cartão sai na direção da escolha (com movimento reduzido, só some num fade curto).
+ */
+function Deck({
+  ref,
+  cards,
+  position,
+  total,
+  exitDir,
+  onSwipe,
+  onUndo,
+  undoName,
+  saveStatus,
+  privacy,
+  children,
+}: {
+  ref: Ref<HTMLElement>;
+  cards: DeckCard[];
+  position: number;
+  total: number;
+  exitDir: Swipe;
+  onSwipe: (id: string, dir: Swipe) => void;
+  onUndo: () => void;
+  undoName: string | null;
+  saveStatus: ReactNode;
+  privacy: ReactNode;
+  children: ReactNode;
+}) {
+  const isMobile = useIsMobile();
+  const top = cards[0]!;
+  const name = top.student.name;
+  return (
+    <section ref={ref} className={s.deck} aria-label="Cartões da chamada">
+      <div className={s.deckHead}>
+        <p className={s.deckCount}>
+          Aluno <strong>{Math.min(position, total)}</strong> de {total}
+        </p>
+        {saveStatus}
+        {privacy}
+      </div>
+      <p id="deck-hint" className="sr-only">
+        Setas: direita marca presente, esquerda marca falta, para cima pula. Segure o cartão para marcar falta justificada. Ou use os botões abaixo do cartão.
+      </p>
+      <div className={s.deckStack}>
+        <AnimatePresence initial={false} custom={exitDir}>
+          {cards.map((c, depth) => <RollCard key={c.key} card={c} depth={depth} position={position} total={total} onSwipe={onSwipe} />).reverse()}
+        </AnimatePresence>
+      </div>
+      {children}
+      <div className={s.deckActions}>
+        {isMobile && (
+          <Button
+            variant="secondary"
+            className={cx(s.deckBtn, s['tone-neutral'])}
+            icon={
+              <span className={s.deckIcon} aria-hidden>
+                <Undo2 size={22} strokeWidth={2.4} />
+              </span>
+            }
+            aria-label={undoName ? `Desfazer marcação de ${undoName}` : 'Voltar: nenhuma marcação para desfazer'}
+            isDisabled={!undoName}
+            onPress={onUndo}
+          >
+            <span className={s.deckLabel}>Voltar</span>
+          </Button>
+        )}
+        {(isMobile ? mobileDeckActions : deckActions).map((a) => (
+          <Button
+            key={a.dir}
+            variant="secondary"
+            className={cx(s.deckBtn, s[`tone-${a.tone}`])}
+            icon={
+              <span className={s.deckIcon} aria-hidden>
+                <a.icon size={22} strokeWidth={2.4} />
+              </span>
+            }
+            aria-label={`${a.label} — ${name}`}
+            onPress={() => onSwipe(top.id, a.dir)}
+          >
+            <span className={s.deckLabel}>{a.label}</span>
+          </Button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function RollCard({ card, depth, position, total, onSwipe }: { card: DeckCard; depth: number; position: number; total: number; onSwipe: (id: string, dir: Swipe) => void }) {
+  const isPresent = useIsPresent();
+  const top = depth === 0 && isPresent;
+  const reduced = useReducedMotion();
+  const isMobile = useIsMobile();
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const rotate = useTransform(x, [-240, 0, 240], [-12, 0, 12]);
+  // Carimbo do gesto: opacidade proporcional ao deslocamento, por variável CSS (sem opacity inline parada).
+  const ramp = (v: number) => Math.min(Math.max((v - 16) / (SWIPE_PX - 16), 0), 1);
+  const present = useTransform(() => ramp(x.get() - Math.max(-y.get() - x.get(), 0)));
+  const absent = useTransform(() => ramp(-x.get() - Math.max(-y.get() + x.get(), 0)));
+  const skip = useTransform(() => ramp(-y.get() - Math.abs(x.get())));
+  const [holding, setHolding] = useState(false);
+  const hold = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
+  const cancelHold = () => {
+    if (hold.current) clearTimeout(hold.current.timer);
+    hold.current = null;
+    setHolding(false);
+  };
+  useEffect(
+    () => () => {
+      if (hold.current) clearTimeout(hold.current.timer);
+    },
+    [],
+  );
+  const { student, entry, id } = card;
+  const justified = entry?.mark === 'JUSTIFIED';
+  return (
+    <m.div
+      className={s.cardSlot}
+      style={{ x, y, rotate, zIndex: 3 - depth, '--present': present, '--absent': absent, '--skip': skip } as unknown as MotionStyle}
+      drag={top}
+      dragSnapToOrigin
+      dragElastic={0.9}
+      dragTransition={{ bounceStiffness: 320, bounceDamping: 24 }}
+      onDragStart={cancelHold}
+      onDragEnd={(_, { offset, velocity }) => {
+        if (-offset.y >= SWIPE_PX && -offset.y > Math.abs(offset.x)) onSwipe(id, 'up');
+        else if (Math.abs(offset.x) >= SWIPE_PX || Math.abs(velocity.x) >= SWIPE_SPEED) onSwipe(id, offset.x > 0 || (offset.x === 0 && velocity.x > 0) ? 'right' : 'left');
+      }}
+      variants={{
+        out: (d: Swipe) =>
+          reduced
+            ? { opacity: 0, transition: { duration: tokens.duration.fast } }
+            : {
+                x: d === 'right' ? 560 : d === 'left' ? -560 : 0,
+                y: d === 'up' ? -640 : d === 'down' ? 120 : 40,
+                rotate: d === 'right' ? 24 : d === 'left' ? -24 : 0,
+                scale: d === 'down' ? 0.9 : 1,
+                opacity: 0,
+                zIndex: 10,
+                transition: { duration: tokens.duration.slow, ease: tokens.ease.exit },
+              },
+      }}
+      exit="out"
+      inert={!isPresent || undefined}
+      aria-hidden={!top || undefined}
+    >
+      <m.div
+        className={cx(s.rollCard, `mix-${(Number(id.replace(/\D/g, '')) % 4) + 1}`)}
+        initial={{ opacity: 0, scale: 0.86, y: 40 }}
+        animate={{ opacity: 1, scale: 1 - depth * 0.05, y: depth * 14 }}
+        transition={reduced ? { duration: tokens.duration.fast } : tokens.spring.snappy}
+        data-top={top || undefined}
+        data-student-id={top ? id : undefined}
+        data-holding={holding || undefined}
+        data-justified={justified || undefined}
+        tabIndex={top ? 0 : -1}
+        role="group"
+        aria-roledescription="cartão"
+        aria-label={`${student.name}, aluno ${Math.min(position, total)} de ${total}`}
+        aria-describedby={top ? 'deck-hint' : undefined}
+        style={{ '--hold': `${HOLD_MS}ms` } as CSSProperties}
+        onKeyDown={(e) => {
+          const dir = keySwipe[e.key];
+          if (!top || !dir) return;
+          e.preventDefault();
+          onSwipe(id, dir);
+        }}
+        onPointerDown={(e) => {
+          if (!top || e.button !== 0) return;
+          setHolding(true);
+          hold.current = {
+            x: e.clientX,
+            y: e.clientY,
+            timer: setTimeout(() => {
+              cancelHold();
+              onSwipe(id, 'down');
+            }, HOLD_MS),
+          };
+        }}
+        onPointerMove={(e) => {
+          const h = hold.current;
+          if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > HOLD_SLOP_PX) cancelHold();
+        }}
+        onPointerUp={cancelHold}
+        onPointerCancel={cancelHold}
+        onContextMenu={(e) => e.preventDefault()} // pressão longa não abre o menu do sistema
+      >
+        {/* Celular: faixa colorida de carteirinha com fita (cor do post-it por aluno); escondida no computador. */}
+        <span aria-hidden className={s.cardBand} />
+        <span className={s.cardPhoto}>
+          <Avatar name={student.name} seed={id} size={isMobile ? 148 : 112} />
+          <svg className={s.holdRing} viewBox="0 0 100 100" aria-hidden>
+            <circle cx="50" cy="50" r="47" pathLength="100" />
+          </svg>
+        </span>
+        {/* Celular: carimbos num espaço entre a foto e o nome; no computador o invólucro some (display: contents). */}
+        <span className={s.stampSlot}>
+          <span aria-hidden className={cx(s.stamp, s.stampPresent)}>
+            Presente
+          </span>
+          <span aria-hidden className={cx(s.stamp, s.stampAbsent)}>
+            Falta
+          </span>
+          <span aria-hidden className={cx(s.stamp, s.stampSkip)}>
+            Pular
+          </span>
+          <span aria-hidden className={cx(s.stamp, s.stampJustified)}>
+            Justificada
+          </span>
+        </span>
+        <span className={s.cardName}>
+          <Hand aria-hidden size={18} className={s.cardIcon} />
+          <span className={s.firstName}>{student.name.split(' ')[0]}</span> <span className={s.lastName}>{student.name.split(' ').slice(1).join(' ')}</span>
+        </span>
+        {top && !justified && (
+          <span aria-hidden className={s.holdHint}>
+            <Hand size={14} /> Segure para justificar
+          </span>
+        )}
+        <AbsenceStreakBadge count={card.absenceStreak} />
+      </m.div>
+    </m.div>
   );
 }
 
@@ -647,7 +976,7 @@ function MarkView({ entry }: { entry: AttendanceEntry | null }) {
   );
 }
 
-function DateBar({ day, onNavigate, onHistory }: { day: AttendanceDay; onNavigate: (d: string) => void; onHistory: () => void }) {
+function DateBar({ day, onNavigate, onHistory, children }: { day: AttendanceDay; onNavigate: (d: string) => void; onHistory: () => void; children: ReactNode }) {
   const { sheet, days, today } = day;
   const date = sheet.date;
   const statusByDate = new Map(days.map((d) => [d.date, d.status]));
@@ -675,7 +1004,7 @@ function DateBar({ day, onNavigate, onHistory }: { day: AttendanceDay; onNavigat
         </Button>
       </div>
       <div className={s.week}>
-        <IconButton label="Semana anterior" variant="secondary" size="sm" icon={<ChevronLeft size={18} />} isDisabled={!prev} onPress={() => prev && onNavigate(prev)} />
+        <IconButton label="Semana anterior" className={s.weekNav} icon={<ChevronLeft size={20} strokeWidth={2.25} />} isDisabled={!prev} onPress={() => prev && onNavigate(prev)} />
         <ol className={s.days}>
           {week.map((d) => {
             const st = statusByDate.get(d);
@@ -703,8 +1032,9 @@ function DateBar({ day, onNavigate, onHistory }: { day: AttendanceDay; onNavigat
             );
           })}
         </ol>
-        <IconButton label="Próxima semana" variant="secondary" size="sm" icon={<ChevronRight size={18} />} isDisabled={!next} onPress={() => next && onNavigate(next)} />
+        <IconButton label="Próxima semana" className={s.weekNav} icon={<ChevronRight size={20} strokeWidth={2.25} />} isDisabled={!next} onPress={() => next && onNavigate(next)} />
       </div>
+      {children}
     </section>
   );
 }

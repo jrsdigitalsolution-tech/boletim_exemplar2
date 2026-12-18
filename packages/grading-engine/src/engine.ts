@@ -78,7 +78,12 @@ export function computePeriodResult(rule: GradingRule, assessments: readonly Ass
       counted.push({ value: new D(0), weight: new D(a.weight) });
       continue;
     }
-    counted.push({ value: assertInScale(r.value, rule), weight: new D(a.weight) });
+    const value = assertInScale(r.value, rule);
+    // Soma de pontos: o "peso" é o valor máximo da atividade.
+    if (rule.periodFormula === 'SUM' && value.gt(a.weight)) {
+      throw new GradingError('OUT_OF_SCALE', `Valor ${r.value} acima do máximo da atividade (${a.weight} pontos)`);
+    }
+    counted.push({ value, weight: new D(a.weight) });
   }
 
   const recovery = recoveries[0]?.result;

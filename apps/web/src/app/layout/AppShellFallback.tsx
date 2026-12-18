@@ -9,9 +9,9 @@ export function AppShellFallback() {
         <PrototypeBanner />
       </div>
       <aside className={s.sidebar} aria-hidden>
-        <Skeleton width={150} height={36} radius={10} />
-        <Skeleton height={44} radius={12} />
-        <Skeleton height={44} radius={12} />
+        <Skeleton width={150} height={36} radius={6} />
+        <Skeleton height={44} radius={6} />
+        <Skeleton height={44} radius={6} />
       </aside>
       <header className={s.topbar} aria-hidden />
       <main className={s.main}>

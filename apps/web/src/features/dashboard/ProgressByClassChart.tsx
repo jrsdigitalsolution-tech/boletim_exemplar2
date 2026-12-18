@@ -1,33 +1,47 @@
-import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { useReducedMotion } from 'motion/react';
-import { chart } from '@semear/tokens';
+import { Link } from 'react-router';
+import { cx } from '@semear/ui';
 import type { Dashboard } from '../../lib/api';
+import { viewTransitions } from '../../lib/view-transitions';
+import { STAGE_SHORT } from '../../components/ClassHeader';
+import s from './Dashboard.module.css';
 
-/** Série única (sem legenda), barras finas com extremidade arredondada, rótulos diretos e tooltip. */
-export default function ProgressByClassChart({ data }: { data: Dashboard['byClass'] }) {
-  const reduced = useReducedMotion();
+/** Etapas na ordem da escola; cada grupo abre com uma divisória de caderno na cor da etapa. */
+const STAGES = Object.entries(STAGE_SHORT) as [keyof typeof STAGE_SHORT, string][];
+
+/** Preenchimento por turma: nome, percentual e um lápis que avança sobre uma régua (0–100 %), agrupados por etapa. */
+export default function ProgressByClass({ data }: { data: Dashboard['byClass'] }) {
   return (
-    <figure style={{ margin: 0 }}>
-      <div aria-hidden>
-        <ResponsiveContainer width="100%" height={Math.max(180, data.length * 40 + 24)}>
-          <BarChart accessibilityLayer={false} data={data} layout="vertical" margin={{ top: 4, right: 40, bottom: 4, left: 8 }} barCategoryGap={10}>
-            <CartesianGrid horizontal={false} stroke={chart.grid} />
-            <XAxis type="number" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickFormatter={(v) => `${v}%`} tick={{ fill: chart.axis, fontSize: 12 }} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="name" width={150} tick={{ fill: chart.axis, fontSize: 13 }} axisLine={false} tickLine={false} />
-            <Tooltip
-              cursor={{ fill: chart.track, opacity: 0.6 }}
-              formatter={(v, _n, item) => [`${v}% preenchido · ${item.payload.published}/${item.payload.total} publicados`, item.payload.stageName]}
-              contentStyle={{ borderRadius: 10, border: `1px solid ${chart.grid}`, fontSize: 13 }}
-            />
-            <Bar dataKey="filledPercent" fill={chart.series} radius={[0, 4, 4, 0]} barSize={14} background={{ fill: chart.track, radius: 4 }} isAnimationActive={!reduced} animationDuration={400}>
-              <LabelList dataKey="filledPercent" position="right" formatter={(v) => `${v}%`} style={{ fill: chart.axis, fontSize: 12, fontWeight: 600 }} />
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-      <figcaption className="sr-only">
-        Preenchimento por turma: {data.map((d) => `${d.name}, ${d.filledPercent}%`).join('; ')}. Use a opção Tabela para a versão tabular.
-      </figcaption>
-    </figure>
+    <div className={s.fill}>
+      {STAGES.map(([kind, name]) => {
+        const rows = data.filter((r) => r.stageKind === kind);
+        return (
+          rows.length > 0 && (
+            <section key={kind} className={cx(s.fillGroup, s[`st-${kind}`])} aria-label={name}>
+              <h3 className={s.fillStage}>{name}</h3>
+              <ul>
+                {rows.map((r) => (
+                  <li key={r.classId}>
+                    <Link to={`/turmas/${r.classId}`} className={s.fillRow} viewTransition={viewTransitions}>
+                      <span className={s.fillName}>
+                        {r.name}
+                        <small>
+                          {r.published} de {r.total} publicados
+                        </small>
+                      </span>
+                      <span className={s.ruler} aria-hidden>
+                        {r.filledPercent > 0 && <i className={s.pencil} style={{ width: `${r.filledPercent}%` }} />}
+                      </span>
+                      <strong className={s.fillPct}>
+                        {r.filledPercent}%<span className="sr-only"> preenchido</span>
+                      </strong>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        );
+      })}
+    </div>
   );
 }

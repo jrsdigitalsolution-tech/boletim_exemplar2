@@ -42,7 +42,8 @@ Legenda: ✅ permitido · 🔶 permitido dentro do escopo · ⚙️ se configura
 | Autorizar retificação | ⛔ | ✅ | ⚙️ | ⛔ | ⛔ |
 | Baixar PDF oficial | 🚨 | ✅ | 🔶 | 🔶 | 🔶 |
 | Registrar ciência | ⛔ | ⛔ | ⛔ | ⛔ | 🔶 |
-| Consultar chamadas e presença (`attendance.view`) | ⛔ | ✅ | 🔶 | 🔶 | ⛔ (planejado: portal) |
+| Consultar chamadas e presença (`attendance.view`) | ⛔ | ✅ | 🔶 | 🔶 | 🔶 (só a presença dos seus filhos; nunca a chamada da turma) |
+| Portal das famílias (`portal.view`) | ⛔ | ⛔ | ⛔ | ⛔ | 🔶 (só seus filhos e só boletins publicados — ADR-0014) |
 | Registrar a chamada do dia (`attendance.take`) | ⛔ | ⛔ | ⛔ | 🔶 | ⛔ |
 | Corrigir chamada concluída (`attendance.correct`, auditado) | ⛔ | ✅ | ⛔ | 🔶 | ⛔ |
 | Ver auditoria da escola | ⛔ | ✅ | ⛔ | ⛔ | ⛔ |

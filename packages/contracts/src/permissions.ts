@@ -33,7 +33,9 @@ export type Permission =
   /** Registrar a chamada do dia (ainda não concluída). */
   | 'attendance.take'
   /** Corrigir uma chamada já concluída (registrado no histórico). */
-  | 'attendance.correct';
+  | 'attendance.correct'
+  /** Portal das famílias: só alunos vinculados e só conteúdo publicado. */
+  | 'portal.view';
 
 const byRole: Record<Role, readonly Permission[]> = {
   gestor: [
@@ -51,7 +53,7 @@ const byRole: Record<Role, readonly Permission[]> = {
   ],
   coordenador: ['dashboard.view', 'reviewQueue.view', 'class.view', 'student.view', 'reportCard.view', 'reportCard.review', 'attendance.view'],
   professor: ['class.view', 'student.view', 'reportCard.view', 'reportCard.edit', 'attendance.view', 'attendance.take', 'attendance.correct'],
-  responsavel: ['student.view', 'reportCard.view'],
+  responsavel: ['portal.view', 'student.view', 'reportCard.view', 'attendance.view'],
 };
 
 export interface ResourceScope {

@@ -12,14 +12,15 @@
   "scripts": {
     "dev": "npm run dev -w @semear/web",
     "build": "npm run build -w @semear/web",
-    "preview": "npm run preview -w @semear/web",
+    "preview": "npm run build && npm run preview -w @semear/web",
+    "guard": "node scripts/guard.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:perf": "playwright test -c playwright.perf.config.ts",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:e2e && npm run test:perf"
+    "check": "npm run guard && npm run typecheck && npm run lint && npm run test && npm run build && npm run test:e2e && npm run test:perf"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

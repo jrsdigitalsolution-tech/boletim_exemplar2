@@ -120,20 +120,21 @@
 .resultBar > span:first-child { font: 600 0.875rem/1.2 var(--font-text); color: var(--color-text-muted); }
 .resultBar strong { font: 700 1.5rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
 .resultBar small { flex-basis: 100%; font: var(--text-caption); color: var(--color-text-muted); }
-.badge { padding: 2px 8px; border-radius: var(--radius-full); background: var(--color-info-soft); color: var(--color-info); font: 600 0.75rem/1.4 var(--font-text); }
+.badge { padding: 2px 8px; border-radius: var(--radius-sm); background: var(--color-info-soft); color: var(--color-info); font: 600 0.75rem/1.4 var(--font-text); }
 
+/* Frequência do boletim (só leitura, vem da chamada): título e porcentagem numa linha, origem embaixo. */
 .attendance {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-4);
-  margin: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
   padding: var(--space-4);
   border: 1px solid var(--color-divider);
   border-radius: var(--radius-md);
 }
-.attendance legend { padding: 0 var(--space-1); font: 600 0.875rem/1 var(--font-text); }
-.attPercent { padding-bottom: var(--space-3); font: var(--text-body-sm); color: var(--color-text-muted); }
+.attendance h3 { font: 600 0.9375rem/1.3 var(--font-display); }
+.attPercent strong { font: 800 1.5rem/1 var(--font-display); }
 .suggestion {
   flex: 1 1 100%;
   display: flex;
@@ -147,8 +148,7 @@
   font: var(--text-body-sm);
 }
 .suggestion > svg { flex: none; color: var(--color-primary); }
-.suggestion p { flex: 1 1 240px; min-width: 0; }
-.applied { display: inline-flex; align-items: center; gap: 4px; color: var(--color-success); font: 600 0.8125rem/1.3 var(--font-text); }
+.suggestion > span { flex: 1 1 240px; min-width: 0; }
 .attPercent strong { color: var(--color-text); font-variant-numeric: tabular-nums; }
 
 .hint { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-accent-soft); color: var(--color-primary); font: var(--text-body-sm); }
@@ -215,7 +215,6 @@
 @container form (max-width: 520px) {
   .assessmentRow { grid-template-columns: minmax(0, 1fr) 104px; gap: var(--space-2); }
   .assessmentName { grid-column: 1 / -1; padding-top: 0; flex-direction: row; justify-content: space-between; }
-  .attendance { gap: var(--space-3); }
   .fieldCard { padding: var(--space-4); }
 }
 /* Celular: barra de ações acima da barra de abas e da área de gestos. */
@@ -231,4 +230,59 @@
 @media (max-height: 520px) {
   .toolbar, .footerBar, .rail { position: static; }
   .rail { max-height: none; }
+}
+
+/* ---------- Celular: o editor no padrão escolar do site (ficha, fichário, caderno e post-it) ---------- */
+@media (max-width: 767px) {
+  /* Ficha do aluno: post-it com fita, foto 3×4 com cantoneiras e carimbo pontilhado da situação. */
+  .studentSheet { position: relative; margin-top: var(--space-2); padding: var(--space-4) var(--space-4) var(--space-3); border-radius: var(--radius-xl); background: var(--paper); box-shadow: var(--shadow-2); }
+  .studentSheet::before { content: ''; position: absolute; top: -8px; left: 50%; width: 64px; height: 18px; border-radius: var(--radius-sm); background: var(--tape); transform: translateX(-50%) rotate(-3deg); }
+  .studentSheet > header { margin: 0; }
+  .studentSheet h1 { color: var(--ink); }
+  .sheetFirst { display: block; font: 800 1.625rem/1.1 var(--font-display); }
+  .sheetRest { display: block; font: 600 0.9375rem/1.3 var(--font-text); }
+  .sheetPhoto { display: block; width: 60px; aspect-ratio: 3 / 4; padding: 3px; border-radius: var(--radius-sm); background: var(--color-surface); box-shadow: var(--shadow-2); transform: rotate(-2deg); }
+  /* A foto ocupa a moldura inteira (retrato, não círculo); !important vence o tamanho inline do Avatar. */
+  .sheetPhoto [data-initials] { width: 100% !important; height: 100% !important; border-radius: 2px; font-size: 1.125rem !important; font-weight: 800; }
+  .sheetStamp { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 2px dashed currentColor; border-radius: var(--radius-sm); background: var(--color-surface); font: 700 0.75rem/1.3 var(--font-text); transform: rotate(-2deg); white-space: nowrap; }
+  .studentSheet .metaIcons { color: var(--ink); }
+
+  /* Disciplinas como abas de fichário: papel colorido, a aberta fica branca e "sobe" com a borda azul no alto. */
+  .formStack [role='tablist'] { gap: 4px; padding-bottom: 0; }
+  .formStack [role='tab'] { min-height: 44px; border: 0; border-radius: var(--radius-md) var(--radius-md) 0 0; background: var(--paper, var(--blue-100)); color: var(--ink, var(--navy-900)); box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--ink, var(--navy-900)) 12%, transparent); }
+  .formStack [role='tab']:nth-child(4n + 1) { --paper: var(--blue-100); --ink: var(--blue-700); }
+  .formStack [role='tab']:nth-child(4n + 2) { --paper: var(--lime-100); --ink: var(--green-800); }
+  .formStack [role='tab']:nth-child(4n + 3) { --paper: var(--sun-100); --ink: var(--navy-900); }
+  .formStack [role='tab']:nth-child(4n + 4) { --paper: var(--green-100); --ink: var(--green-800); }
+  .formStack [role='tab'][data-selected] { background: var(--color-surface); color: var(--ink); box-shadow: inset 0 3px 0 var(--color-primary), var(--shadow-1); }
+  .formStack [role='tab'] > [class*='indicator'] { display: none; }
+  /* A aba aberta encosta na folha das avaliações (fichário). */
+  .formStack > :first-child { gap: 0; }
+  .panel > .assessments { border-top-left-radius: 0; }
+  .panel { padding-top: 0; }
+
+  /* Avaliações como folha de caderno: margem rosada e pauta azul entre as linhas. */
+  .assessments { position: relative; gap: 0; overflow: hidden; border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-1); }
+  .assessments::before { content: ''; position: absolute; inset: 0 auto 0 10px; width: 2px; background: var(--color-danger-soft); pointer-events: none; }
+  .assessmentRow { padding: var(--space-3) var(--space-3) var(--space-3) calc(var(--space-3) + 10px); border: 0; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--blue-100); }
+  .assessmentRow:last-child { box-shadow: none; background: var(--blue-50); }
+  .assessmentName strong { font: 700 0.9375rem/1.3 var(--font-display); }
+  .assessmentName span { padding: 1px 8px; border-radius: var(--radius-sm); background: var(--color-accent-soft); color: var(--color-primary); font-weight: 600; }
+
+  /* Resultado do período num post-it amarelo com fita. */
+  .resultBar { position: relative; margin-top: 6px; border: 0; border-radius: var(--radius-lg); background: var(--sun-100); box-shadow: var(--shadow-2); }
+  .resultBar::before { content: ''; position: absolute; top: -8px; left: 50%; width: 56px; height: 16px; border-radius: var(--radius-sm); background: var(--tape-lime); transform: translateX(-50%) rotate(2deg); }
+  .resultBar > span:first-child, .resultBar small { color: var(--navy-900); }
+  .resultBar strong { font-size: 1.75rem; color: var(--navy-900); }
+
+  /* Frequência: ficha branca com a porcentagem em destaque. */
+  .attendance { border: 0; box-shadow: var(--shadow-1); border-radius: var(--radius-lg); }
+  .attendance h3 { font-weight: 700; color: var(--navy-900); }
+  .suggestion { flex-wrap: nowrap; align-items: flex-start; }
+
+  /* Textos longos em papel pautado (linhas de caderno sob o texto). */
+  .formStack textarea { background: repeating-linear-gradient(to bottom, var(--color-surface) 0 calc(1.5em - 1px), var(--blue-100) calc(1.5em - 1px) 1.5em); background-attachment: local; line-height: 1.5em; }
+
+  /* Salvamento automático só como ícone (o texto fica para o leitor de tela). */
+  .saveIcon [role='status'] > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }

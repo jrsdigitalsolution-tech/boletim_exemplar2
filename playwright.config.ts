@@ -15,15 +15,16 @@ export default defineConfig({
   timeout: 45_000,
   expect: { timeout: 10_000, toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' } },
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: 'http://localhost:4180',
     locale: 'pt-BR',
     timezoneId: 'America/Sao_Paulo',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   webServer: {
-    command: 'npm run build && npm run preview',
-    url: 'http://localhost:4173',
+    // Porta própria (4180): o preview do dono (4173) nunca é reaproveitado nem disputa com os testes.
+    command: 'npm run build && npm run preview:e2e -w @semear/web',
+    url: 'http://localhost:4180',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

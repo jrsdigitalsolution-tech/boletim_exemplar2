@@ -23,7 +23,7 @@ Pedido do proprietário: o celular deve ter aparência de aplicativo nativo prem
    - A trilha de navegação vira o botão voltar.
    - As ações da página vão para a barra como ícones (`Button collapseLabel`, `.collapse-link`), mantendo o nome acessível completo.
 2. **Selo de protótipo e troca de perfil:**
-   - No celular, o selo vira um **ícone âmbar permanente na barra**, aprovado pelo proprietário.
+   - No celular, o selo vira um **ícone âmbar permanente na barra**, aprovado pelo proprietário. *(Revisto em 17/12/2026: ver adendo abaixo.)*
    - Tocar nele, ou no avatar, abre o painel "Conta de demonstração", com o texto completo do selo e a troca de perfil.
    - No desktop, a faixa do selo continua como antes.
 3. **Filtros:**
@@ -43,5 +43,33 @@ Pedido do proprietário: o celular deve ter aparência de aplicativo nativo prem
 7. **Textos longos:** `MobileHint` mostra uma linha compacta (ⓘ + título) que abre o texto completo em painel inferior. Exemplos: orientação da Educação Infantil, descrição dos campos de experiências, nota do indicador e privacidade das justificativas.
 8. **Metadados:** viram ícones (por exemplo, matrícula e "atualizado há…"), e os subtítulos ocupam uma linha. Os indicadores do painel ficam num único widget.
 9. **Avatares:** as iniciais são desenhadas por CSS (`data-initials`), porque são decorativas e não devem entrar no nome acessível de botões e links (WCAG 2.5.3).
+
+## Adendo (17/12/2026) — um ícone só na barra do celular
+
+O proprietário pediu que a barra superior do celular tenha **um único ícone: o do perfil**.
+
+- O selo de protótipo deixa de ser um botão separado e passa a ser um **pequeno frasco âmbar preso ao avatar**. Continua sempre visível, então a exigência de selo permanente (AGENTS.md §4) se mantém.
+- O nome acessível do botão do perfil inclui "protótipo com dados fictícios".
+- O texto completo do aviso fica no painel da conta.
+- O painel da conta é organizado assim:
+  - perfil;
+  - "Visualizar como";
+  - Preferências (modo noturno e notificações, marcados como "Em breve" e sem controle falso);
+  - escola e período;
+  - aviso de protótipo.
+- O portal da família segue o mesmo padrão:
+  - um único ícone no cabeçalho, o perfil com o frasco âmbar, também no desktop;
+  - o mesmo painel da conta;
+  - o dock marinho do app;
+  - a troca de filho sai do cabeçalho e vira um item da navegação com o avatar e o primeiro nome, que abre o painel "Escolher filho(a)".
+
+## Adendo (17/12/2026, mais tarde) — logo no canto direito, perfil no menu inferior
+
+Pedido do proprietário para o app da equipe no celular:
+
+- **Cabeçalho:** voltar e título ficam à esquerda; a logo da escola (link para o início) fica no canto direito, depois das ações da página.
+- **Perfil:** sai do cabeçalho e vira o último item do menu inferior, com o rótulo "Conta". O frasco âmbar continua preso ao avatar, sempre visível, e o nome acessível ("Conta e perfil de demonstração — protótipo com dados fictícios") começa pelo rótulo visível.
+- **Portal da família:** fica como está por enquanto, porque o dock já tem até cinco itens (navegação e troca de filho).
+- **Computador:** não muda.
 
 **Consequências:** Tipografia e margens fluidas (`clamp`); a classe `.sr-only` e os rótulos acessíveis permanecem quando o texto visual é recolhido (ex.: controle segmentado só com ícones).

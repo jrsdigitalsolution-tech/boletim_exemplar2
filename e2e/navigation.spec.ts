@@ -1,5 +1,5 @@
 import { expect, expectAccessible, expectNoBrowserPersistence, test } from './fixtures';
-import { isMobileViewport, navLink } from './helpers';
+import { isMobileViewport, navLink, openProfileSection, profileSection } from './helpers';
 
 test.describe('navegação principal (gestão)', () => {
   test('instituição → turmas → turma → aluno → abas, com acessibilidade em cada tela', async ({ page }) => {
@@ -8,7 +8,7 @@ test.describe('navegação principal (gestão)', () => {
     await expect(page.getByRole('heading', { name: 'Painel da escola' })).toBeVisible();
     if (isMobileViewport(page)) {
       // Celular: selo de protótipo na barra; o texto completo abre no painel da conta.
-      await page.getByRole('button', { name: /^Protótipo com dados fictícios/ }).click();
+      await page.getByRole('button', { name: /^Conta e perfil de demonstração — protótipo com dados fictícios/ }).click();
       await expect(page.getByRole('dialog', { name: 'Conta de demonstração' })).toContainText('sem validade oficial');
       await page.keyboard.press('Escape');
       await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -29,38 +29,46 @@ test.describe('navegação principal (gestão)', () => {
     await page.getByRole('link', { name: /1º ano A/ }).click();
     await expect(page.getByRole('heading', { name: '1º ano A', level: 1 })).toBeVisible();
     await expect(page.getByText(/alunos encontrados/)).toBeVisible();
-    await expectAccessible(page, 'alunos (cards)');
+    const list = page.getByRole('list', { name: /Alunos da turma/ });
+    await expect(list).toBeVisible();
+    await expectAccessible(page, 'alunos (carteirinhas)');
 
-    await page.locator('[aria-label="Modo de exibição"] [aria-label="Lista"]').click();
-    const table = page.getByRole('table', { name: /Alunos da turma/ });
-    await expect(table).toBeVisible();
-    await expectAccessible(page, 'alunos (lista)');
+    // Filtro e ordem: botões só com ícone; o nome acessível diz o valor atual e o painel aplica a escolha na URL.
+    await page.getByRole('button', { name: 'Filtrar por status: Todos os status' }).click();
+    await page.getByRole('option', { name: 'Publicados' }).click();
+    await expect(page).toHaveURL(/status=published/);
+    await page.getByRole('button', { name: 'Filtrar por status: Publicados' }).click();
+    await page.getByRole('option', { name: 'Todos os status' }).click();
+    await expect(page).not.toHaveURL(/status=/);
+    await expect(page.getByRole('button', { name: 'Ordenar por: Nome (A–Z)' })).toBeVisible();
 
     await page.getByRole('searchbox', { name: /Buscar aluno/ }).fill('zzzz');
     await expect(page.getByRole('heading', { name: 'Nenhum aluno encontrado' })).toBeVisible();
     await expect(page).not.toHaveURL(/zzzz/); // termo de busca nunca vai para a URL
     await page.getByRole('searchbox', { name: /Buscar aluno/ }).fill('');
 
-    await table.getByRole('link').first().click();
-    await expect(page.getByRole('tab', { name: 'Visão geral' })).toHaveAttribute('aria-selected', 'true');
+    await list.getByRole('link').first().click();
+    await openProfileSection(page, 'Visão geral');
+    await expect(profileSection(page, 'Visão geral')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Responsáveis autorizados' })).toBeVisible();
     await expectAccessible(page, 'perfil — visão geral');
 
-    await page.getByRole('tab', { name: 'Boletim atual' }).click();
+    await openProfileSection(page, 'Boletim atual');
     await expect(page.getByRole('article', { name: /Boletim de/ })).toBeVisible();
     await expectAccessible(page, 'perfil — boletim atual');
 
-    await page.getByRole('tab', { name: 'Evolução' }).click();
+    await openProfileSection(page, 'Evolução');
     await page.locator('[aria-label="Formato da evolução"]').getByText('Tabela').click();
     await expect(page.getByRole('table', { name: /Resultados por componente/ })).toBeVisible();
     await expectAccessible(page, 'perfil — evolução');
 
-    await page.getByRole('tab', { name: 'Histórico' }).click();
+    await openProfileSection(page, 'Histórico');
     await expect(page.getByText('Integridade verificada').first()).toBeVisible();
     await expectAccessible(page, 'perfil — histórico');
 
-    await page.getByRole('tab', { name: 'Documentos' }).click();
-    await page.getByRole('button', { name: 'Visualizar' }).first().click();
+    await openProfileSection(page, 'Documentos');
+    await page.getByRole('button', { name: 'Ver e baixar' }).first().click();
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Baixar PDF' })).toBeVisible();
     await expect(page.getByRole('dialog', { name: 'Documento publicado' })).toContainText('SHA-256');
     await expectAccessible(page, 'documento publicado');
     await page.keyboard.press('Escape');

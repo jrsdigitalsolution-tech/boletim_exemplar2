@@ -1,0 +1,207 @@
+/* Portal das famílias — leve, acolhedor e dinâmico (estilo app de escola infantil).
+   Cada filho tem um tema (azul da escola, verde, roxo, coral): trocar de filho muda as cores da
+   página inteira com transição suave. Contrastes conferidos: texto branco ≥ 5,3:1 nos degradês;
+   tinta sobre o tom claro ≥ 8:1. */
+@property --kid-from { syntax: '<color>'; inherits: true; initial-value: #0b1f5c; }
+@property --kid-to { syntax: '<color>'; inherits: true; initial-value: #1738c8; }
+@property --kid-soft { syntax: '<color>'; inherits: true; initial-value: #e8edfc; }
+.portal {
+  --portal-radius: var(--radius-xl);
+  min-height: 100dvh;
+  background:
+    radial-gradient(40rem 24rem at 100% -6rem, color-mix(in srgb, var(--kid-to) 12%, transparent), transparent 70%),
+    radial-gradient(32rem 22rem at -8rem 30%, color-mix(in srgb, var(--kid-soft) 70%, transparent), transparent 70%),
+    radial-gradient(30rem 20rem at 90% 95%, rgb(200 232 1 / 0.1), transparent 70%);
+  transition: --kid-from 0.5s var(--ease-standard), --kid-to 0.5s var(--ease-standard), --kid-soft 0.5s var(--ease-standard);
+}
+.kid-azul { --kid-from: #0b1f5c; --kid-to: #1738c8; --kid-soft: #e8edfc; }
+.kid-verde { --kid-from: #035219; --kid-to: #0a7a2a; --kid-soft: #e3f2e4; }
+.kid-roxo { --kid-from: #3b1c8c; --kid-to: #6236d0; --kid-soft: #eee8fb; }
+.kid-coral { --kid-from: #7a2a12; --kid-to: #b8461f; --kid-soft: #fbe9e1; }
+.statusBar { display: none; }
+
+/* ---------- Barra superior: marca, navegação (desktop) e um único ícone, o do perfil ---------- */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: calc(68px + var(--safe-top));
+  padding: var(--safe-top) calc(var(--gutter) + var(--safe-right)) 0 calc(var(--gutter) + var(--safe-left));
+  background: color-mix(in srgb, var(--color-surface) 84%, transparent);
+  backdrop-filter: saturate(1.5) blur(16px);
+  -webkit-backdrop-filter: saturate(1.5) blur(16px);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-divider) 70%, transparent);
+}
+.brand { display: flex; align-items: center; gap: var(--space-3); min-width: 0; color: var(--color-text); text-decoration: none; border-radius: var(--radius-md); }
+.brandText { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.brandText strong { font: 800 1.0625rem/1.15 var(--font-display); color: var(--color-primary); }
+.brandText small { font: var(--text-caption); color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.topNav { display: flex; gap: var(--space-1); margin-inline: auto; padding: 4px; border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-divider); }
+.topLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  font: 600 0.9375rem/1 var(--font-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+.topLink:hover { color: var(--color-text); }
+.topLink.active { color: var(--kid-from); }
+.topLink .pill { background: var(--kid-soft); }
+.pill { position: absolute; inset: 0; border-radius: inherit; }
+.navIcon, .navLabel { position: relative; }
+.navIcon { display: grid; place-items: center; }
+/* Troca de filho: separada das seções por um fio, com o avatar e o primeiro nome do filho em foco. */
+.topLink.kidTab { margin-left: var(--space-1); padding-left: var(--space-3); color: var(--color-text); box-shadow: -1px 0 0 var(--color-divider); border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+.topLink.kidTab:hover { background: var(--color-surface-muted); }
+.topLink[data-focus-visible], .topLink:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+
+.barSlot { display: none; }
+.me { display: inline-grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-full); background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform var(--motion-instant) var(--ease-standard); }
+.avatarWrap { position: relative; display: inline-flex; }
+.protoDot { position: absolute; right: -4px; bottom: -3px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: var(--radius-full); background: var(--color-warning-soft); color: var(--color-warning); box-shadow: 0 0 0 2px var(--color-surface); }
+.me[data-pressed] { transform: scale(0.92); }
+.me[data-focus-visible] { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+
+.main {
+  /* Mesmo contêiner das páginas da equipe: componentes compartilhados se adaptam igual. */
+  container: page / inline-size;
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: var(--space-6) calc(var(--gutter) + var(--safe-right)) var(--space-16) calc(var(--gutter) + var(--safe-left));
+}
+.main:focus { outline: none; }
+.dock { display: none; }
+
+/* ---------- Celular: dock flutuante igual ao do app da equipe (marinho em vidro, pílula branca na aba ativa) ---------- */
+@media (max-width: 899px) {
+  .topNav { display: none; }
+  .brand { margin-right: auto; }
+  .dock {
+    position: fixed;
+    right: calc(var(--space-3) + var(--safe-right));
+    bottom: calc(var(--space-2) + var(--safe-bottom));
+    left: calc(var(--space-3) + var(--safe-left));
+    z-index: 40;
+    display: flex;
+    gap: var(--space-1);
+    height: calc(var(--bottom-nav-height) - var(--space-2));
+    padding: 4px;
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: var(--radius-2xl);
+    background: color-mix(in srgb, var(--navy-900) 92%, transparent);
+    backdrop-filter: saturate(1.4) blur(18px);
+    -webkit-backdrop-filter: saturate(1.4) blur(18px);
+    box-shadow: var(--shadow-3);
+  }
+  .tabItem {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: var(--tap-min);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-xl);
+    background: none;
+    color: var(--blue-200);
+    font: 600 0.6875rem/1 var(--font-text);
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: color var(--motion-fast) var(--ease-standard);
+  }
+  .tabItem:focus-visible, .tabItem[data-focus-visible] { outline: 2px solid var(--white); outline-offset: -2px; }
+  .tabItem .navIcon { width: 44px; height: 24px; transition: transform var(--motion-instant) var(--ease-standard); }
+  .tabItem:active .navIcon, .tabItem[data-pressed] .navIcon { transform: scale(0.92); }
+  .tabItem.active { color: var(--kid-from); }
+  .tabItem .pill { background: var(--white); box-shadow: 0 2px 8px rgb(11 31 92 / 0.35); }
+  /* Filho em foco: o avatar ganha um anel claro para se destacar no marinho. */
+  .tabItem.kidTab { color: var(--white); }
+  .tabItem.kidTab .navIcon > * { border-radius: var(--radius-full); box-shadow: 0 0 0 2px var(--blue-200); }
+  .navLabel { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .main { padding-top: var(--space-4); padding-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom) + var(--space-8)); }
+}
+@media (max-width: 767px) {
+  .statusBar { display: block; position: fixed; inset: 0 0 auto; z-index: 31; height: var(--safe-top); }
+  .top { gap: var(--space-2); height: calc(var(--mobile-header-height) + var(--safe-top)); padding-inline: calc(var(--space-4) + var(--safe-left)) calc(var(--space-2) + var(--safe-right)); }
+  /* Título curto e ações da página entre a marca e o perfil; a marca deixa de empurrar o resto. */
+  .brand { margin-right: 0; }
+  .barSlot { display: flex; flex: 1; align-items: center; gap: var(--space-1); min-width: 0; }
+  /* Só a marca da escola; o nome segue para leitores de tela. */
+  .brandText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .main { padding-inline: calc(var(--space-4) + var(--safe-left)) calc(var(--space-4) + var(--safe-right)); }
+}
+/* Telas de 320 px: cinco abas iguais cortariam "Frequência"; cada aba parte da largura do próprio rótulo. */
+@media (max-width: 359px) {
+  .tabItem { flex-basis: auto; letter-spacing: 0; }
+}
+/* Celular deitado: nada fixo além do essencial; dock baixo, ícone ao lado do rótulo. */
+@media (max-height: 520px) {
+  .top { position: static; }
+  .portal { --bottom-nav-height: 48px; }
+  .tabItem { flex-direction: row; gap: var(--space-1); font-size: 0.75rem; }
+  .tabItem .navIcon { width: 28px; height: 28px; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .top { background: var(--color-surface) !important; }
+  .dock { background: var(--navy-900) !important; }
+}
+
+/* ---------- Escolher filho(a) ---------- */
+.pickList { margin: calc(-1 * var(--space-1)) 0; padding: 0; list-style: none; }
+.pickList li + li { border-top: 1px solid var(--color-divider); }
+.pickItem { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 64px; padding: var(--space-2) var(--space-1); border: 0; border-radius: var(--radius-md); background: none; color: var(--color-text); text-align: left; cursor: pointer; }
+.pickItem:hover { background: var(--color-surface-muted); }
+.pickItem:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: -2px; }
+.pickItem > span:nth-child(2) { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.pickItem strong { font: 700 1rem/1.3 var(--font-display); }
+.pickItem small { color: var(--color-text-muted); font: var(--text-caption); }
+.pickTag { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 4px 8px; border-radius: var(--radius-sm); background: var(--kid-soft); color: var(--kid-from); font: 600 0.75rem/1.2 var(--font-text); }
+
+/* ---------- Conta (mesmo painel do app da equipe) ---------- */
+.account { display: flex; flex-direction: column; gap: var(--space-4); }
+.accountUser { display: flex; align-items: center; gap: var(--space-3); }
+.accountUser > span + span { display: flex; flex-direction: column; min-width: 0; }
+.accountUser strong { font: 700 1.125rem/1.3 var(--font-display); }
+.accountUser small { font: var(--text-body-sm); color: var(--color-text-muted); }
+.accountRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) 0; border-block: 1px solid var(--color-divider); font: 600 0.875rem/1.3 var(--font-text); }
+.accountHeading { margin: 0 0 var(--space-1); color: var(--color-text-muted); font: 700 0.8125rem/1.4 var(--font-text); }
+.prefs { margin: 0; padding: 0; list-style: none; }
+.prefs li { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; color: var(--color-text); font: 600 0.9375rem/1.3 var(--font-text); }
+.prefs li + li { border-top: 1px solid var(--color-divider); }
+.prefs svg { flex: none; color: var(--color-primary); }
+.prefs span { flex: 1; }
+.prefs small { padding: 2px 8px; border-radius: var(--radius-sm); background: var(--color-surface-muted); color: var(--color-text-muted); font: var(--text-caption); }
+.accountSchool { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-lg); background: var(--tint-blue); box-shadow: inset 0 0 0 1px var(--color-divider); }
+.accountSchool > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.accountSchool strong { font: 700 0.9375rem/1.3 var(--font-display); color: var(--color-primary); }
+.accountSchool small { font: var(--text-caption); color: var(--color-text-muted); }
+.accountNote, .protoNote { display: flex; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); font: var(--text-body-sm); }
+.accountNote { background: var(--color-surface-muted); color: var(--color-text); }
+.accountNote svg { color: var(--color-success); }
+.protoNote { background: var(--color-warning-soft); color: var(--color-warning); }
+.accountNote svg, .protoNote svg { flex: none; margin-top: 2px; }
+
+@media print {
+  .portal { background: none; }
+  .main { padding: 0; max-width: none; }
+}
