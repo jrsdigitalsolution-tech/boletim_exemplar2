@@ -35,3 +35,4 @@ service-account*.json
 .DS_Store
 Thumbs.db
 *.log
+cp/
