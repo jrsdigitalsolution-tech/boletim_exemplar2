@@ -1,10 +1,10 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { Button as AriaButton } from 'react-aria-components';
-import { Bell, CalendarCheck, ChevronLeft, ChevronRight, ChevronsLeft, ClipboardCheck, ClipboardPen, FlaskConical, LayoutDashboard, Moon, School, Users, WifiOff, type LucideIcon } from 'lucide-react';
+import { Bell, CalendarCheck, ChevronRight, ChevronsLeft, ClipboardCheck, ClipboardPen, FlaskConical, LayoutDashboard, Moon, School, Users, WifiOff, type LucideIcon } from 'lucide-react';
 import type { Permission } from '@semear/contracts';
 import { Avatar, Modal, PrototypeBanner, SegmentedControl, cx } from '@semear/ui';
 import { motion as tokens } from '@semear/tokens';
@@ -13,7 +13,6 @@ import { api, qk, type ClassSummary, type DemoProfile } from '../../lib/api';
 import { useSession } from '../session';
 import { SchoolLogo } from '../../brand/SchoolLogo';
 import { STAGE_SHORT } from '../../components/ClassHeader';
-import { MobileHeaderContext, type MobileHeaderApi, type MobileHeaderState } from './mobile-header';
 import s from './AppLayout.module.css';
 import { viewTransitions } from '../../lib/view-transitions';
 import { PROFILE_OPTIONS } from '../profiles';
@@ -72,17 +71,6 @@ export function AppLayout() {
   // Barra lateral recolhida: só em memória (nada é gravado no navegador — regra do projeto).
   const [rail, setRail] = useState(false);
 
-  // Barra do celular: título/voltar publicados pela página, estado "título grande recolhido" e ponto das ações.
-  const [header, setHeader] = useState<MobileHeaderState | null>(null);
-  const [collapsed, setCollapsed] = useState(false);
-  const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null);
-  const set = useCallback(
-    (h: MobileHeaderState | null) =>
-      setHeader((prev) => (prev?.title === h?.title && prev?.back?.to === h?.back?.to && prev?.back?.label === h?.back?.label ? prev : h)),
-    [],
-  );
-  const headerApi = useMemo<MobileHeaderApi>(() => ({ set, setCollapsed, actionsSlot }), [set, actionsSlot]);
-
   // Responsáveis usam somente o portal das famílias.
   if (can('portal.view')) return <Navigate to="/familia" replace />;
 
@@ -93,8 +81,7 @@ export function AppLayout() {
   };
 
   return (
-    <MobileHeaderContext.Provider value={headerApi}>
-      <div className={s.shell} data-rail={rail || undefined}>
+    <div className={s.shell} data-rail={rail || undefined}>
         <a href="#conteudo" className="skip-link">
           Pular para o conteúdo
         </a>
@@ -153,29 +140,15 @@ export function AppLayout() {
           </div>
         </aside>
 
-        <header className={cx(s.topbar, 'no-print')} data-topbar data-collapsed={collapsed || undefined}>
-          {header?.back ? (
-            <Link to={header.back.to} className={s.back} viewTransition={viewTransitions} aria-label={`Voltar para ${header.back.label}`}>
-              <ChevronLeft aria-hidden size={24} />
-              <span className={s.backLabel}>{header.back.label}</span>
-            </Link>
-          ) : null}
+        {/* Barra superior só no computador: no celular não há cabeçalho (decisão do dono, 21/12/2026). */}
+        <header className={cx(s.topbar, 'no-print')}>
           <span className={s.topTitle}>{ctx?.institution.name}</span>
-          <span className={s.barTitle} aria-hidden>
-            {header?.title}
-          </span>
           {period && (
             <span className={s.periodChip}>
               <span className={s.periodLong}>{ctx?.schoolYears[0]?.label} · </span>
               {period.name}
             </span>
           )}
-          <span ref={setActionsSlot} className={s.barActions} />
-          {/* Celular: textos à esquerda, logo no canto direito (decisão do dono, 17/12/2026). */}
-          <NavLink to="/" className={s.mobileBrand} aria-label="Início" viewTransition={viewTransitions}>
-            {/* Imagem decorativa (alt vazio): as letras do emblema não entram no nome "Início" do link (WCAG 2.5.3). */}
-            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={34} height={34} />
-          </NavLink>
         </header>
 
         <AnimatePresence>
@@ -218,12 +191,13 @@ export function AppLayout() {
               </AriaButton>
             );
           })}
-          {/* O perfil mora no menu inferior; o selo de protótipo (ADR-0011) fica preso a ele, sempre visível.
+          {/* A conta (com a logo) mora no menu inferior; o selo de protótipo (ADR-0011) fica preso a ele, sempre visível.
               O nome acessível começa pelo rótulo visível "Conta" (WCAG 2.5.3). */}
           <AriaButton className={s.tabItem} aria-label="Conta e perfil de demonstração — protótipo com dados fictícios" aria-haspopup="dialog" onPress={() => setAccountOpen(true)}>
             <span className={s.tabIconWrap} aria-hidden>
+              {/* A logo da escola é o ícone da conta no celular (decisão do dono, 21/12/2026). */}
               <span className={s.avatarWrap}>
-                <Avatar name={displayName} seed={profile} size={22} />
+                <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={24} height={24} />
                 <span className={s.protoDot}>
                   <FlaskConical size={9} strokeWidth={2.4} />
                 </span>
@@ -304,8 +278,7 @@ export function AppLayout() {
           </div>
         </Modal>
         <ScrollRestoration />
-      </div>
-    </MobileHeaderContext.Provider>
+    </div>
   );
 }
 

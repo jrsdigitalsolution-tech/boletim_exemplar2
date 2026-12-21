@@ -52,7 +52,7 @@ Quando uma credencial for necessária, o agente deve informar ao proprietário: 
 
 - Não inventar requisitos institucionais, interpretações jurídicas ou fatos legais. Marcar como **"a validar"** o que depende de jurista, pedagogo ou instituição.
 - Não declarar conformidade, certificação ou testes aprovados sem evidência executada.
-- Não implementar funcionalidade decorativa apresentada como operacional. Protótipos devem exibir o selo **"Dados fictícios — protótipo sem validade oficial"**. No celular, o selo é um pequeno frasco âmbar preso permanentemente ao ícone de perfil ("Conta"), que fica no menu inferior da equipe e no cabeçalho do portal da família, e abre o texto completo (decisão do proprietário, ADR-0011, adendos).
+- Não implementar funcionalidade decorativa apresentada como operacional. Protótipos devem exibir o selo **"Dados fictícios — protótipo sem validade oficial"**. No celular, o selo é um pequeno frasco âmbar preso permanentemente ao ícone "Conta" (a logo da escola), que fica no menu inferior da equipe e no cabeçalho do portal da família, e abre o texto completo (decisão do proprietário, ADR-0011, adendos).
 - Não armazenar dados de crianças em `localStorage`, `sessionStorage`, IndexedDB ou caches persistentes.
 - Não usar dados pessoais de crianças para treinar ou alimentar modelos de IA.
 - Não implementar decisões pedagógicas automatizadas.

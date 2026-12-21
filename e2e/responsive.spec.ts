@@ -144,6 +144,10 @@ test.describe('áreas seguras (notch, ilha dinâmica, barra de gestos)', () => {
     await page.goto('/turmas/c3/boletins/p4');
     await settle(page);
     await simulate(page, { top: 47, right: 0, bottom: 34, left: 0 });
+    // Sem cabeçalho no celular: o topo da página (voltar e ações) começa abaixo do notch.
+    const pageTop = await page.getByRole('main').locator('header').first().locator(':is(a, button)').filter({ visible: true }).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
+    expect(pageTop.length).toBeGreaterThan(0);
+    expect(Math.min(...pageTop)).toBeGreaterThanOrEqual(47);
     const r = await page.evaluate(() => {
       const tabs = [...document.querySelectorAll('nav[aria-label="Navegação principal (móvel)"] a')].map((a) => a.getBoundingClientRect());
       window.scrollTo(0, 600);
@@ -151,10 +155,6 @@ test.describe('áreas seguras (notch, ilha dinâmica, barra de gestos)', () => {
     });
     expect(r.tabsBottom).toBeLessThanOrEqual(r.vh - 34 + 1);
     await page.waitForTimeout(150);
-    // Conteúdo da barra fixa (voltar, ações, selo, conta) fica abaixo do notch, mesmo com a página rolada.
-    const barItems = await page.locator('[data-topbar] :is(a, button)').filter({ visible: true }).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
-    expect(barItems.length).toBeGreaterThan(0);
-    expect(Math.min(...barItems)).toBeGreaterThanOrEqual(47);
     await expect(page.getByRole('button', { name: /^Conta e perfil de demonstração — protótipo com dados fictícios/ })).toBeVisible(); // selo sempre visível
     const footerBottom = await page.locator('footer').last().evaluate((f) => f.getBoundingClientRect().bottom);
     const tabTop = await page.locator('nav[aria-label="Navegação principal (móvel)"]').evaluate((n) => n.getBoundingClientRect().top);

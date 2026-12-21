@@ -2,6 +2,7 @@ import { ArrowDown, Check, CheckCircle2, Clock3, PencilLine, type LucideIcon } f
 import { StatusPill, cx, type Tone } from '@semear/ui';
 import type { AnnualReport } from '../lib/api';
 import { formatDate, formatDayMonth, formatDecimal, formatPercent } from '../lib/format';
+import { InfoTip } from './InfoTip';
 import s from './AnnualReportView.module.css';
 
 /** Situação da matéria: a cor dá ênfase (selo e área da média), o texto sempre diz a situação. */
@@ -26,6 +27,14 @@ export interface AnnualReportViewProps {
 /** Boletim do ano: os 4 bimestres lado a lado. Tabela no computador, cartões no celular (mesma marcação). */
 export function AnnualReportView({ report, institution, audience }: AnnualReportViewProps) {
   const passing = report.passingGrade ? Number(report.passingGrade) : null;
+  const note = (
+    <>
+      Cada bimestre vale até 10 pontos (soma das atividades).
+      {passing !== null && <> Média de referência: {formatDecimal(report.passingGrade)}. Valores abaixo dela aparecem em vermelho com uma seta.</>}
+      {audience === 'staff' && <> Regra: {report.ruleLabel}.</>}
+      {' '}A média anual é parcial até o fim do 4º bimestre.
+    </>
+  );
   const below = (v: string | null) => passing !== null && v !== null && Number(v) < passing;
   const visible = report.periods.map((p) => p.visibility !== 'HIDDEN');
 
@@ -158,11 +167,8 @@ export function AnnualReportView({ report, institution, audience }: AnnualReport
               </tbody>
             </table>
           </div>
-          <p className={s.note}>
-            Cada bimestre vale até 10 pontos (soma das atividades).
-            {passing !== null && <> Média de referência: {formatDecimal(report.passingGrade)}. Valores abaixo dela aparecem em vermelho com uma seta.</>}
-            {audience === 'staff' && <> Regra: {report.ruleLabel}.</>}
-            {' '}A média anual é parcial até o fim do 4º bimestre.
+          <p className={cx(s.note, 'wide-only')}>
+            {note}
           </p>
         </section>
       )}
@@ -185,10 +191,16 @@ export function AnnualReportView({ report, institution, audience }: AnnualReport
       )}
 
       <footer className={s.footer}>
-        <p>
+        <p className="wide-only">
           Frequência no ano: <strong>{formatPercent(report.attendance.percent)}</strong> · {report.attendance.absences}{' '}
           {report.attendance.absences === 1 ? 'falta' : 'faltas'} em {report.attendance.totalClasses} dias letivos registrados
           {audience === 'family' ? ' (bimestres publicados)' : ''}
+        </p>
+        <p className="mobile-only">
+          Frequência <strong>{formatPercent(report.attendance.percent)}</strong>
+          <InfoTip title="Como ler o boletim do ano">
+            {note} {report.attendance.absences} {report.attendance.absences === 1 ? 'falta' : 'faltas'} em {report.attendance.totalClasses} dias letivos registrados.
+          </InfoTip>
         </p>
         <p className={s.proto}>Dados fictícios — protótipo sem validade oficial.</p>
       </footer>

@@ -2,14 +2,12 @@ import type { Page } from '@playwright/test';
 import { expect, expectAccessible, test } from './fixtures';
 
 /**
- * Experiência nativa do celular (< 768 px): título grande que encolhe para a barra, botão voltar,
+ * Experiência nativa do celular (< 768 px): sem cabeçalho fixo (voltar e ações no topo da página),
  * ações em ícones, filtros em chips com painel inferior, faixa de alunos com gesto de deslizar
  * e abas fixas. O desktop não muda (coberto pelas demais suítes).
  */
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 test.skip(({ browserName }) => browserName === 'firefox', 'Experiência móvel verificada nos motores de Android (Chromium) e iOS (WebKit)');
-
-const bar = (page: Page) => page.locator('[data-topbar]');
 
 async function ready(page: Page, url: string) {
   await page.goto(url);
@@ -42,24 +40,26 @@ test('nenhuma tela alarga a página no celular real (sem zoom-out automático ne
   await ctx.close();
 });
 
-test('título grande encolhe para a barra ao rolar; trilha vira "voltar" e ações viram ícones', async ({ page }) => {
+test('sem cabeçalho: voltar e ações ficam no topo da página e rolam com ela', async ({ page }) => {
   // Tela baixa: com o carrossel de passaportes, a página da turma cabe inteira numa tela alta e não rola.
   await page.setViewportSize({ width: 412, height: 640 });
   await ready(page, '/turmas/c3');
-  await expect(page.getByRole('navigation', { name: 'Trilha de navegação' })).toBeHidden();
-  await expect(bar(page)).not.toHaveAttribute('data-collapsed');
-  const action = bar(page).getByRole('link', { name: 'Preencher boletins — 4º bimestre' });
+  await expect(page.getByRole('banner')).toHaveCount(0); // nenhuma barra superior no celular
+  await expect(page.getByRole('navigation', { name: 'Trilha de navegação' })).toHaveCount(0);
+  const main = page.getByRole('main');
+  const action = main.getByRole('link', { name: 'Preencher boletins — 4º bimestre' });
   await expect(action).toBeVisible();
   await expect(action).toHaveText(/^boletins$/i, { useInnerText: true }); // só a palavra-chave visível; nome acessível completo
   expect((await action.boundingBox())!.width).toBeLessThanOrEqual(140); // pílula compacta
+  const back = main.getByRole('link', { name: 'Voltar para Turmas' });
+  await expect(back).toBeInViewport();
 
   await page.mouse.wheel(0, 500);
-  await expect(bar(page)).toHaveAttribute('data-collapsed', 'true');
-  await expect(bar(page).getByText('1º ano A', { exact: true })).toBeVisible();
+  await expect(back).not.toBeInViewport(); // rola com a página
 
-  await bar(page).getByRole('link', { name: 'Voltar para Turmas' }).click();
+  await back.click();
   await expect(page.getByRole('heading', { name: 'Turmas', level: 1 })).toBeVisible();
-  await expect(bar(page).getByRole('link', { name: /^Voltar/ })).toHaveCount(0); // raiz: marca no lugar do voltar
+  await expect(main.getByRole('link', { name: /^Voltar/ })).toHaveCount(0); // raiz: sem voltar
 });
 
 test('painel: ícone de filtros abre os campos em painel inferior', async ({ page }) => {

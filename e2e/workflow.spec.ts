@@ -57,7 +57,7 @@ test.describe('revisão e publicação (gestão)', () => {
     await expect(page.getByText('Conteúdo divergente do hash')).toHaveCount(0);
 
     await openProfileSection(page, 'Boletim atual');
-    await expect(page.getByText('Versão publicada.')).toBeVisible();
+    await expect(page.getByText(/^(Versão publicada\.|Família já vê)/)).toBeVisible(); // celular: frase curta
     await expect(page.getByRole('link', { name: 'Abrir no editor' })).toHaveCount(0);
     await expect(page.getByRole('textbox', { name: 'Parecer pedagógico geral' })).toHaveCount(0); // publicado: parecer só para leitura
   });

@@ -136,6 +136,10 @@ button { font: inherit; }
   ::view-transition-new(*) { animation: none !important; }
 }
 
+/* Celular: versão curta na tela (.mobile-only); o texto completo (.wide-only) fica no computador e no PDF. */
+@media not screen, (min-width: 768px) { .mobile-only { display: none !important; } }
+@media screen and (max-width: 767px) { .wide-only { display: none !important; } }
+
 @media print {
   .no-print { display: none !important; }
   body { background: #fff; }

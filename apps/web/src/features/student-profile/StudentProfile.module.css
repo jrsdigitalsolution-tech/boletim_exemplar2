@@ -61,6 +61,18 @@
 .docIcon { color: var(--color-primary); flex: none; }
 .docName { flex: 1; display: flex; flex-direction: column; font-weight: 600; }
 .docName small { margin: 0; font-weight: 400; }
+/* Celular: cada documento é uma folha arquivada (canto dobrado) com o número do bimestre. */
+.docSheet {
+  flex: none; display: grid; place-items: center; width: 40px; height: 48px;
+  border: 1.5px solid var(--color-accent-soft); border-radius: var(--radius-sm);
+  background: linear-gradient(225deg, var(--color-accent-soft) 10px, var(--color-surface) 0);
+  box-shadow: var(--shadow-1); transform: rotate(-3deg);
+  font: 800 1rem/1 var(--font-display); color: var(--color-primary);
+}
+.docs li > button:last-child { color: var(--color-primary); }
+.docSheet + .docName small { white-space: nowrap; }
+.docTitle { display: flex; align-items: center; gap: var(--space-2); font: 700 1rem/1.3 var(--font-display); color: var(--color-text); }
+.docVersion { padding: 1px 8px; border-radius: var(--radius-full); background: var(--color-surface-muted); font: 600 0.75rem/1.5 var(--font-text); color: var(--color-text-muted); }
 
 /* ---------- Celular: seções do perfil como lista agrupada (cada linha abre uma subpágina) ---------- */
 .menu { display: grid; gap: var(--space-5); margin-top: var(--space-2); }
@@ -123,6 +135,21 @@
 @container page (max-width: 520px) {
   .sheet [data-print-target] > article { padding: var(--space-4); }
 }
+/* Celular: faixa do documento numa linha (situação, frase curta e baixar). */
+@media (max-width: 767px) {
+  /* Faixa presa ao documento: fio picotado entre a faixa e a folha. */
+  .docBar { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4); border-bottom: 1.5px dashed var(--color-divider); background: var(--color-surface-muted); }
+  /* Situação, frase curta e baixar numa linha só; se a frase não couber, ela desce inteira (sem quebrar no meio). */
+  .docInfo { gap: var(--space-1) var(--space-3); }
+  .docInfo p { flex-basis: auto; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 0.8125rem; color: var(--color-text-muted); }
+  .docMore { padding-right: var(--space-3); padding-bottom: var(--space-2); }
+  .docInfo p svg { flex: none; }
+  .docActions > * { min-height: var(--tap-min); }
+}
 @media print {
   .sheet { box-shadow: none; border-radius: 0; }
 }
+
+/* Celular: o aviso do parecer fica num "i" ao lado do salvamento. */
+.opinionFoot { display: flex; align-items: center; gap: var(--space-2); margin-top: calc(-1 * var(--space-8)); } /* sobe para a linha do contador de caracteres */
+.opinionFoot:empty { display: none; }

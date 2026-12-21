@@ -4,7 +4,6 @@
 .titles { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: var(--space-1); }
 .subtitle { font: var(--text-body); color: var(--color-text-muted); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
-.barActions { display: flex; align-items: center; gap: var(--space-1); }
 .staggerItem { list-style: none; min-width: 0; }
 .titles h1 { overflow-wrap: anywhere; }
 .infoText { margin: 0; font: var(--text-body); color: var(--color-text-muted); }
@@ -14,7 +13,7 @@
   .row { gap: var(--space-3); flex-wrap: nowrap; }
   .titles { min-width: 0; flex: 1 1 0; }
   .subtitle { font: var(--text-body-sm); }
-  .actions {
+  .actions:not(.mobileActions) {
     flex: 1 0 100%;
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -22,18 +21,22 @@
     padding-bottom: 2px;
   }
   .actions::-webkit-scrollbar { display: none; }
-  .actions > * { flex: none; min-height: 40px; padding-inline: var(--space-3); font-size: 0.875rem; }
+  .actions:not(.mobileActions) > * { flex: none; min-height: 40px; padding-inline: var(--space-3); font-size: 0.875rem; }
 }
 
 /* ---------- Celular: título grande nativo ---------- */
 @media (max-width: 767px) {
-  .crumbs { display: none; } /* substituída pelo botão voltar da barra */
+  /* Sem barra superior: "voltar" acima do título e ações (ícones) ao lado dele, rolando com a página. */
+  .topRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-block: calc(-1 * var(--space-1)); }
+  .back { display: inline-flex; min-width: 0; align-items: center; gap: 2px; min-height: var(--tap-min); margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-2)); padding-right: var(--space-2); border-radius: var(--radius-md); color: var(--color-primary); font: 600 0.9375rem/1 var(--font-text); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .back:active { opacity: 0.6; }
+  .back:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+  .mobileActions { flex: none; flex-wrap: nowrap; align-self: flex-start; gap: var(--space-1); }
   .header { margin-bottom: var(--space-4); }
   .titles h1 { font: 800 1.75rem/1.15 var(--font-display); letter-spacing: -0.02em; overflow-wrap: normal; text-wrap: balance; }
   /* Subtítulo em até duas linhas: nada importante (ex.: professor) some atrás de reticências. */
   .subtitle { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font: 500 0.8125rem/1.4 var(--font-text); }
   .leading > * { flex: none; }
-  .inBar { margin-bottom: var(--space-2); }
   /* Cartão de contato: avatar, nome e metadados centralizados. */
   .centered .row { flex-direction: column; gap: var(--space-2); text-align: center; }
   .centered .titles { align-items: center; width: 100%; }

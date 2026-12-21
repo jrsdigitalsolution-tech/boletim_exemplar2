@@ -58,8 +58,8 @@ test.describe('navegação principal (gestão)', () => {
     await expectAccessible(page, 'perfil — boletim atual');
 
     await openProfileSection(page, 'Evolução');
-    await page.locator('[aria-label="Formato da evolução"]').getByText('Tabela').click();
-    await expect(page.getByRole('table', { name: /Resultados por componente/ })).toBeVisible();
+    if (!isMobileViewport(page)) await page.locator('[aria-label="Formato da evolução"]').getByText('Tabela').click();
+    await expect(page.getByRole('table', { name: /Resultados por componente/ })).toBeAttached(); // celular: tabela só para leitores de tela
     await expectAccessible(page, 'perfil — evolução');
 
     await openProfileSection(page, 'Histórico');

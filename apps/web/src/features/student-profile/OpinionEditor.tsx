@@ -5,7 +5,11 @@ import { Button, Modal, SaveIndicator, TextArea, useToast } from '@semear/ui';
 import { api, qk, type ReportCardDetail } from '../../lib/api';
 import { formatDateTime, formatTime } from '../../lib/format';
 import { useAutosave } from '../../lib/useAutosave';
+import { InfoTip } from '../../components/InfoTip';
+import { useIsMobile } from '../../lib/hooks';
 import s from './StudentProfile.module.css';
+
+const OPINION_HINT = 'Texto apresentado às famílias após a publicação. Evite informações de saúde ou dados sensíveis.';
 
 /**
  * Parecer pedagógico editável no perfil do aluno (só para quem pode editar o boletim, em estado editável).
@@ -15,6 +19,7 @@ import s from './StudentProfile.module.css';
 export function OpinionEditor({ detail }: { detail: ReportCardDetail }) {
   const qc = useQueryClient();
   const toast = useToast();
+  const isMobile = useIsMobile();
   const key = qk.reportCard(detail.student.id, detail.period.id);
   const [text, setText] = useState(detail.draft.generalOpinion);
 
@@ -58,7 +63,7 @@ export function OpinionEditor({ detail }: { detail: ReportCardDetail }) {
     <div className={s.opinionEditor}>
       <TextArea
         label="Parecer pedagógico geral"
-        description="Texto apresentado às famílias após a publicação. Evite informações de saúde ou dados sensíveis."
+        description={isMobile ? undefined : OPINION_HINT}
         value={text}
         onChange={(v) => {
           setText(v);
@@ -68,7 +73,10 @@ export function OpinionEditor({ detail }: { detail: ReportCardDetail }) {
         error={text.length > OPINION_MAX ? `Use no máximo ${OPINION_MAX} caracteres.` : undefined}
         rows={5}
       />
-      {autosave.status !== 'idle' && <SaveIndicator status={autosave.status} lastSavedAt={autosave.lastSavedAt ? formatTime(autosave.lastSavedAt) : null} />}
+      <div className={s.opinionFoot}>
+        <InfoTip title="Quem vê o parecer">{OPINION_HINT}</InfoTip>
+        {autosave.status !== 'idle' && <SaveIndicator status={autosave.status} lastSavedAt={autosave.lastSavedAt ? formatTime(autosave.lastSavedAt) : null} />}
+      </div>
       <Modal
         isOpen={!!conflict}
         onOpenChange={() => {}}

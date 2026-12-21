@@ -95,6 +95,9 @@ function AttendanceView({ a, note }: { a: StudentAttendance; note: string }) {
       {/* Resumo numa folha só: quatro casas do mesmo molde e altura; a cor fica só no selo do ícone. */}
       <dl className={s.stats}>
         <Tile label="Presença nas chamadas" value={formatPercent(a.percent)} hint={a.period.name} icon={CalendarCheck} tone="success" meter={a.percent == null ? undefined : Number(a.percent)} />
+        {/* Celular: o calendário já mostra dias, faltas e justificadas (tocar num dia abre o resumo). */}
+        {!isMobile && (
+          <>
         <Tile label="Dias registrados" value={a.totals.recordedDays} hint={`de ${a.totals.schoolDays} dias letivos até hoje`} icon={CalendarDays} tone="info" />
         <Tile
           label="Faltas"
@@ -110,6 +113,8 @@ function AttendanceView({ a, note }: { a: StudentAttendance; note: string }) {
           icon={markUi.JUSTIFIED.icon}
           tone={a.totals.justified === 0 ? 'neutral' : 'info'}
         />
+          </>
+        )}
       </dl>
 
       {(a.absenceStreak > 0 || pending > 0) && (

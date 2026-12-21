@@ -4,6 +4,28 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Alterado — 2026-12-21 (perfil do aluno, "Boletim atual", só no celular)
+- Perfil do aluno no celular, menos textos: as subpáginas (Boletim do ano, Documentos, Histórico, Presença) não repetem o título e o nome do aluno (continuam para leitores de tela); o Boletim do ano perde "Os quatro bimestres" e a nota sobre itálico. A frequência ficou curta ("Frequência 92,7%"); a regra avaliativa, a explicação dos pontos e o aviso de LGPD do parecer foram para um botão "i" (`components/InfoTip.tsx`). No computador e no PDF impresso os textos continuam por extenso (utilitários globais `.mobile-only` e `.wide-only`). O selo "Dados fictícios" foi mantido.
+- Faixa do documento no celular mais baixa: situação, "Família ainda não vê" e baixar numa linha (a frase desce inteira só se não couber); o baixar virou um ícone sem moldura, com nome acessível "Baixar PDF"/"Baixar prévia"; no Boletim do ano a faixa tem só o ícone.
+- Documentos no celular: cada boletim é uma folha arquivada com o número do bimestre, título curto com selo da versão, data numérica e um ícone de olho ("Ver e baixar o boletim do …") no lugar do botão.
+- Presença no celular: saíram os cartões Dias registrados, Faltas e Faltas justificadas (o calendário já mostra; tocar no dia abre o resumo); fica só a frequência.
+- Evolução no celular: saíram o texto de explicação e a troca Gráficos/Tabela; a tabela continua para leitores de tela. Eixos dos gráficos com folga para o "0" e os bimestres não se sobreporem.
+- **Documento mais sério e com menos texto:**
+  - a faixa do topo mostra só a situação, uma frase curta ("A família ainda não vê.") e o botão de baixar; o título "Documento oficial do…" fica só para leitores de tela;
+  - cabeçalho como papel timbrado: escola e "Boletim — 4º bimestre" centralizados, fio duplo e identificação em quadro com fios;
+  - notas de cada componente numa grade 2×2 (rótulo em cima, nota embaixo), resultado numa caixa com borda e "Pendente" discreto, ainda escrito por extenso.
+- **Sem título repetido:** o título "Boletim atual" e o nome do aluno acima do documento saíram da tela (continuam para leitores de tela, via `hideTitle` do `PageHeader`); o documento já diz o que é e de quem.
+- **Faixa do documento:** situação e botão "Baixar" (com rótulo visível) na mesma linha, e embaixo um ícone de olho com "A família ainda não vê." (ou "já vê"). Um fio picotado liga a faixa à folha.
+- **Correção (todas as telas):** a marca d'água da prévia dizia "Em elaboração" mesmo com o boletim já aprovado; agora diz "Prévia — documento não oficial".
+- O documento (`ReportCardView`) é o mesmo no portal da família e no histórico de versões, então o novo visual também vale lá no celular. O computador não mudou.
+
+### Alterado — 2026-12-21 (app da equipe sem cabeçalho, só no celular)
+- **Sem cabeçalho:** a barra superior do celular saiu (o computador mantém a dele). O conteúdo começa logo abaixo do entalhe, com a faixa translúcida da área segura.
+- **Voltar e ações no topo da página:** em páginas internas, o "voltar" e os botões da página (por exemplo, pré-visualizar e histórico) ficam numa linha acima do título e rolam com a página. Na raiz, as ações ficam ao lado do título. O título grande não encolhe mais para uma barra; em páginas compactas, o subtítulo continua atrás do "i".
+- **Logo no ícone "Conta":** o item da conta no menu inferior mostra a logo da escola, com o frasco âmbar de "Dados fictícios" preso a ela.
+- Removidos o contexto `MobileHeaderContext` em uso (o arquivo `mobile-header.ts` ficou sem uso; apagar exige autorização) e o CSS da barra do celular.
+- Testes `mobile.spec` e `responsive.spec` reescritos para o novo topo.
+
 ### Alterado — 2026-12-17 (cabeçalho do app da equipe, só no celular)
 - **Logo no canto direito:** o voltar e o título ficam à esquerda, e a logo da escola (link "Início") fica no canto direito, depois das ações da página. O título compacto, que aparece ao rolar, agora fica alinhado à esquerda.
 - **Perfil no menu inferior:** o ícone de perfil saiu do cabeçalho e virou o último item do menu de baixo, "Conta", com o frasco âmbar de "Dados fictícios" preso ao avatar (ADR-0011, adendo). O nome acessível não mudou.

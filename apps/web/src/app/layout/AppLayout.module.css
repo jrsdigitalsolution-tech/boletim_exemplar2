@@ -127,7 +127,6 @@
   -webkit-backdrop-filter: saturate(1.4) blur(14px);
   border-bottom: 1px solid var(--color-divider);
 }
-.mobileBrand, .back, .barTitle, .barActions { display: none; }
 .topTitle { flex: 1; min-width: 0; font: 600 0.9375rem/1.2 var(--font-text); color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .periodChip {
   flex: none;
@@ -204,60 +203,15 @@
   /* O selo completo vai para o painel da conta; a barra mostra o ícone de protótipo. */
   .banner { display: none; }
   .sidebar { display: none; }
-  .topbar {
-    top: 0;
-    height: calc(var(--mobile-header-height) + var(--safe-top));
-    gap: var(--space-1);
-    padding: var(--safe-top) calc(var(--space-2) + var(--safe-right)) 0 calc(var(--space-2) + var(--safe-left));
-    border-bottom-color: transparent;
-    background: color-mix(in srgb, var(--color-bg) 82%, transparent);
-    transition: border-color var(--motion-base) var(--ease-standard), background-color var(--motion-base);
-  }
-  .topbar[data-collapsed] { border-bottom-color: var(--color-divider); background: color-mix(in srgb, var(--color-surface) 84%, transparent); }
-  .topTitle, .periodChip { display: none; }
-  .mobileBrand { display: inline-grid; flex: none; place-items: center; min-width: var(--tap-min); min-height: var(--tap-min); margin-left: auto; border-radius: var(--radius-md); }
-  .back {
-    display: inline-flex;
-    align-items: center;
-    flex: 0 1 auto;
-    min-width: var(--tap-min);
-    max-width: 38%;
-    min-height: var(--tap-min);
-    padding-right: var(--space-2);
-    border-radius: var(--radius-md);
-    color: var(--color-primary);
-    font: 600 0.9375rem/1 var(--font-text);
-    text-decoration: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .back svg { flex: none; margin-left: -4px; }
-  .back:active { opacity: 0.6; }
-  .backLabel { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; transition: opacity var(--motion-fast); }
-  .topbar[data-collapsed] .backLabel { opacity: 0; width: 0; }
-  /* Título compacto: entra quando o título grande da página some sob a barra. */
-  .barTitle {
-    display: block;
-    flex: 1;
-    min-width: 0;
-    padding: 0 var(--space-2);
-    overflow: hidden;
-    color: var(--color-text);
-    font: 700 1rem/1.2 var(--font-display);
-    text-align: left;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    opacity: 0;
-    transform: translateY(6px);
-    transition: opacity var(--motion-base) var(--ease-standard), transform var(--motion-base) var(--ease-enter);
-  }
-  .topbar[data-collapsed] .barTitle { opacity: 1; transform: none; }
-  .barActions { display: flex; flex: none; align-items: center; }
-  .barActions :is(a, button) { min-height: 40px; }
+  /* Sem cabeçalho no celular: o conteúdo começa abaixo do entalhe (a faixa translúcida da área segura fica fixa). */
+  .shell { --header-h: 0px; }
+  .topbar { display: none; }
   .avatarWrap { position: relative; display: inline-flex; }
+  .avatarWrap > img { border-radius: var(--radius-full); box-shadow: 0 0 0 2px var(--white); }
   .protoDot { position: absolute; right: -7px; bottom: -4px; display: grid; place-items: center; width: 14px; height: 14px; border-radius: var(--radius-full); background: var(--color-warning-soft); color: var(--color-warning); box-shadow: 0 0 0 2px var(--navy-900); }
   .offline { margin-inline: calc(var(--space-4) + var(--safe-left)) calc(var(--space-4) + var(--safe-right)); }
   .main {
-    padding: var(--space-4) calc(var(--space-4) + var(--safe-right))
+    padding: calc(var(--space-4) + var(--safe-top)) calc(var(--space-4) + var(--safe-right))
       calc(var(--bottom-nav-height) + var(--safe-bottom) + var(--space-8)) calc(var(--space-4) + var(--safe-left));
   }
 

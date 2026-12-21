@@ -7,6 +7,7 @@ import { Card, DataTable, SegmentedControl, Skeleton } from '@semear/ui';
 import { api, qk } from '../../lib/api';
 import { formatDecimal } from '../../lib/format';
 import { QueryError } from '../../components/Page';
+import { useIsMobile } from '../../lib/hooks';
 import s from './StudentProfile.module.css';
 
 /**
@@ -18,6 +19,7 @@ export default function EvolutionPanel({ studentId }: { studentId: string }) {
   const q = useQuery({ queryKey: qk.evolution(studentId), queryFn: () => api.getEvolution(studentId) });
   const reduced = useReducedMotion();
   const [view, setView] = useState<'chart' | 'table'>('chart');
+  const isMobile = useIsMobile();
   if (q.isPending) return <Skeleton height={240} radius={8} />;
   if (q.isError) return <QueryError error={q.error} onRetry={() => q.refetch()} />;
   const e = q.data;
@@ -45,9 +47,28 @@ export default function EvolutionPanel({ studentId }: { studentId: string }) {
     );
   }
 
+  const table = (
+    <Card padded={false}>
+      <DataTable
+        caption="Resultados por componente e período"
+        hideCaption={false}
+        rows={e.components}
+        rowKey={(c) => c.id}
+        columns={[
+          { key: 'c', header: 'Componente', render: (c) => <strong>{c.name}</strong> },
+          ...e.periods.map((p, i) => ({ key: p.id, header: p.name, align: 'end' as const, render: (c: (typeof e.components)[number]) => formatDecimal(c.values[i]) })),
+        ]}
+      />
+    </Card>
+  );
+
   return (
     <div className={s.stack}>
-      <div className={s.row}>
+      {/* Celular: só os gráficos; a tabela fica para leitores de tela (os gráficos são decorativos para eles). */}
+      {isMobile ? (
+        <div className="sr-only">{table}</div>
+      ) : (
+        <div className={s.row}>
         <p className={s.muted}>Resultado por período em cada componente (escala 0–10). Períodos sem resultado completo aparecem vazios.</p>
         <SegmentedControl
           label="Formato da evolução"
@@ -58,20 +79,10 @@ export default function EvolutionPanel({ studentId }: { studentId: string }) {
             { id: 'table', label: 'Tabela' },
           ]}
         />
-      </div>
-      {view === 'table' ? (
-        <Card padded={false}>
-          <DataTable
-            caption="Resultados por componente e período"
-            hideCaption={false}
-            rows={e.components}
-            rowKey={(c) => c.id}
-            columns={[
-              { key: 'c', header: 'Componente', render: (c) => <strong>{c.name}</strong> },
-              ...e.periods.map((p, i) => ({ key: p.id, header: p.name, align: 'end' as const, render: (c: (typeof e.components)[number]) => formatDecimal(c.values[i]) })),
-            ]}
-          />
-        </Card>
+        </div>
+      )}
+      {view === 'table' && !isMobile ? (
+        table
       ) : (
         <ul className={s.multiples}>
           {e.components.map((c) => {
@@ -88,10 +99,17 @@ export default function EvolutionPanel({ studentId }: { studentId: string }) {
                   </div>
                   <div className={s.chartBox} aria-hidden>
                     <ResponsiveContainer width="100%" height={120}>
-                      <LineChart accessibilityLayer={false} data={data} margin={{ top: 8, right: 12, bottom: 0, left: -24 }}>
+                      <LineChart accessibilityLayer={false} data={data} margin={isMobile ? { top: 8, right: 4, bottom: 0, left: -8 } : { top: 8, right: 12, bottom: 0, left: -24 }}>
                         <CartesianGrid stroke={chart.grid} vertical={false} />
-                        <XAxis dataKey="period" tick={{ fill: chart.axis, fontSize: 12 }} axisLine={false} tickLine={false} />
-                        <YAxis domain={[0, 10]} ticks={[0, 5, 10]} tick={{ fill: chart.axis, fontSize: 12 }} axisLine={false} tickLine={false} />
+                        <XAxis
+                          dataKey="period"
+                          tick={{ fill: chart.axis, fontSize: 12 }}
+                          axisLine={false}
+                          tickLine={false}
+                          // Celular: rótulos dos bimestres afastados do "0" e das bordas, sem sobrepor.
+                          {...(isMobile && { padding: { left: 18, right: 18 }, tickMargin: 8, interval: 0 })}
+                        />
+                        <YAxis domain={[0, 10]} ticks={[0, 5, 10]} tick={{ fill: chart.axis, fontSize: 12 }} axisLine={false} tickLine={false} {...(isMobile && { width: 32 })} />
                         <ChartTooltip
                           cursor={{ stroke: chart.grid }}
                           formatter={(v) => [formatDecimal(String(v)), c.name]}

@@ -72,4 +72,12 @@ Pedido do proprietário para o app da equipe no celular:
 - **Portal da família:** fica como está por enquanto, porque o dock já tem até cinco itens (navegação e troca de filho).
 - **Computador:** não muda.
 
+## Adendo (21/12/2026) — app da equipe sem cabeçalho no celular
+
+Pedido do proprietário: no celular não existe mais barra superior no app da equipe.
+
+- O "voltar" e as ações da página ficam no topo do próprio conteúdo, acima do título, e rolam com a página.
+- A logo da escola passa a ser o ícone do item "Conta" do menu inferior, com o frasco âmbar preso a ela (selo permanente, AGENTS.md §4).
+- Substitui o adendo anterior de 17/12 (logo no canto direito do cabeçalho). O computador e o portal da família não mudam.
+
 **Consequências:** Tipografia e margens fluidas (`clamp`); a classe `.sr-only` e os rótulos acessíveis permanecem quando o texto visual é recolhido (ex.: controle segmentado só com ícones).

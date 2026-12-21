@@ -10,6 +10,7 @@ import {
   ClipboardPen,
   Download,
   Eye,
+  EyeOff,
   Sheet,
   FileText,
   Hash,
@@ -87,6 +88,7 @@ export function StudentProfilePage() {
           crumbs={[...crumbs.slice(0, 2), { label: firstName(p.student.name), to: `/alunos/${alunoId}` }, { label: open.label }]}
           title={open.label}
           subtitle={p.student.name}
+          hideTitle // a aba e o próprio documento já dizem o que é e de quem
         />
         {open.content}
       </>
@@ -361,6 +363,7 @@ function Overview({ p }: { p: StudentProfile }) {
 
 function CurrentReport({ p, ctx }: { p: StudentProfile; ctx: SchoolContext }) {
   const { can } = useSession();
+  const isMobile = useIsMobile();
   const period = p.summary.currentPeriod;
   const q = useQuery({
     queryKey: qk.reportCard(p.student.id, period.id),
@@ -380,16 +383,29 @@ function CurrentReport({ p, ctx }: { p: StudentProfile; ctx: SchoolContext }) {
   return (
     <DocSheet
       title={`Documento oficial do ${period.name}`}
+      hideTitle={isMobile}
       status={
         <StatusPill tone={ui.tone} icon={ui.icon}>
           {ui.label}
         </StatusPill>
       }
-      text={published ? 'Versão publicada. É o documento oficial que a família vê no portal.' : 'Ainda não disponível às famílias. A prévia sai marcada como não oficial.'}
+      text={
+        isMobile ? (
+          <>
+            {published ? <Eye aria-hidden size={14} /> : <EyeOff aria-hidden size={14} />}
+            {published ? 'Família já vê' : 'Família ainda não vê'}
+          </>
+        ) : published ? (
+          'Versão publicada. É o documento oficial que a família vê no portal.'
+        ) : (
+          'Ainda não disponível às famílias. A prévia sai marcada como não oficial.'
+        )
+      }
       download={
+        // Baixar é ação universal: ícone com nome acessível; no celular, sem moldura (ghost).
         <IconButton
           label={published ? 'Baixar PDF' : 'Baixar prévia'}
-          variant="secondary"
+          variant={isMobile ? 'ghost' : 'secondary'}
           icon={<Download aria-hidden size={18} />}
           onPress={() => printDocument(`Boletim ${period.name} - ${p.student.name}`)}
         />
@@ -405,7 +421,7 @@ function CurrentReport({ p, ctx }: { p: StudentProfile; ctx: SchoolContext }) {
       <ReportCardView
         draft={q.data.draft}
         context={ctx}
-        watermark={published ? undefined : 'Em elaboração — documento não oficial'}
+        watermark={published ? undefined : 'Prévia — documento não oficial'}
         opinionEditor={editable && <OpinionEditor key={q.data.summary.id} detail={q.data} />}
         header={{
           institution: ctx.institution.name,
@@ -426,6 +442,7 @@ function CurrentReport({ p, ctx }: { p: StudentProfile; ctx: SchoolContext }) {
  */
 function DocSheet({
   title,
+  hideTitle = false,
   status,
   text,
   download,
@@ -433,8 +450,10 @@ function DocSheet({
   children,
 }: {
   title: string;
+  /** Celular: o próprio documento diz o que é; o título fica só para leitores de tela. */
+  hideTitle?: boolean;
   status?: ReactNode;
-  text: string;
+  text: ReactNode;
   download: ReactNode;
   action?: ReactNode;
   children: ReactNode;
@@ -446,9 +465,9 @@ function DocSheet({
           <FileText size={20} />
         </span>
         <div className={s.docInfo}>
-          <h2>{title}</h2>
+          <h2 className={hideTitle ? 'sr-only' : undefined}>{title}</h2>
           {status}
-          <p>{text}</p>
+          {text && <p>{text}</p>}
         </div>
         <div className={s.docActions}>{download}</div>
         {action && <div className={s.docMore}>{action}</div>}
@@ -459,6 +478,7 @@ function DocSheet({
 }
 
 function AnnualReport({ p, ctx }: { p: StudentProfile; ctx: SchoolContext }) {
+  const isMobile = useIsMobile();
   const q = useQuery({
     queryKey: qk.annualReport(p.student.id),
     queryFn: () => api.getAnnualReport(p.student.id),
@@ -468,9 +488,10 @@ function AnnualReport({ p, ctx }: { p: StudentProfile; ctx: SchoolContext }) {
   return (
     <DocSheet
       title="Os quatro bimestres"
-      text="Bimestres em elaboração aparecem em itálico e não são vistos pelas famílias."
+      hideTitle={isMobile}
+      text={isMobile ? null : 'Bimestres em elaboração aparecem em itálico e não são vistos pelas famílias.'}
       download={
-        <IconButton label="Baixar PDF" variant="secondary" icon={<Download aria-hidden size={18} />} onPress={() => printDocument(`Boletim do ano - ${p.student.name}`)} />
+        <IconButton label="Baixar PDF" variant={isMobile ? 'ghost' : 'secondary'} icon={<Download aria-hidden size={18} />} onPress={() => printDocument(`Boletim do ano - ${p.student.name}`)} />
       }
     >
       <AnnualReportView report={q.data} institution={ctx.institution.name} audience="staff" />
@@ -506,6 +527,7 @@ function VersionsPanel({ p, ctx, mode }: { p: StudentProfile; ctx: SchoolContext
     queryFn: () => api.listVersions(p.student.id),
   });
   const [open, setOpen] = useState<PublishedVersion | null>(null);
+  const isMobile = useIsMobile();
   if (q.isPending) return <Skeleton height={200} radius={8} />;
   if (q.isError) return <QueryError error={q.error} onRetry={() => q.refetch()} />;
   if (q.data.length === 0)
@@ -547,13 +569,32 @@ function VersionsPanel({ p, ctx, mode }: { p: StudentProfile; ctx: SchoolContext
           <ul className={s.docs}>
             {q.data.map((v) => (
               <li key={v.id}>
-                <FileText aria-hidden size={20} className={s.docIcon} />
+                {isMobile ? (
+                  // Folha arquivada com o número do bimestre.
+                  <span className={s.docSheet} aria-hidden>
+                    {periodName(v.periodId).split(' ')[0]}
+                  </span>
+                ) : (
+                  <FileText aria-hidden size={20} className={s.docIcon} />
+                )}
                 <span className={s.docName}>
-                  Boletim — {periodName(v.periodId)} (v{v.versionNumber})<small className={s.muted}>Emitido em {formatDate(v.publishedAt)}</small>
+                  {isMobile ? (
+                    <span className={s.docTitle}>
+                      <span className="sr-only">Boletim — </span>
+                      {periodName(v.periodId)} <span className={s.docVersion}>v{v.versionNumber}</span>
+                    </span>
+                  ) : (
+                    <>Boletim — {periodName(v.periodId)} (v{v.versionNumber})</>
+                  )}
+                  <small className={s.muted}>Emitido em {isMobile ? new Date(v.publishedAt).toLocaleDateString('pt-BR') : formatDate(v.publishedAt)}</small>
                 </span>
-                <Button variant="secondary" size="sm" icon={<Eye aria-hidden size={16} />} onPress={() => setOpen(v)}>
-                  Ver e baixar
-                </Button>
+                {isMobile ? (
+                  <IconButton label={`Ver e baixar o boletim do ${periodName(v.periodId)}`} variant="ghost" icon={<Eye aria-hidden size={20} />} onPress={() => setOpen(v)} />
+                ) : (
+                  <Button variant="secondary" size="sm" icon={<Eye aria-hidden size={16} />} onPress={() => setOpen(v)}>
+                    Ver e baixar
+                  </Button>
+                )}
               </li>
             ))}
           </ul>

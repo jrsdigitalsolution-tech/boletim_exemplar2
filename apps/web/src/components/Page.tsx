@@ -1,21 +1,18 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import * as m from 'motion/react-m';
 import { Book } from '@semear/illustrations';
-import { Info } from 'lucide-react';
+import { ChevronLeft, Info } from 'lucide-react';
 import { Breadcrumbs, Button, ErrorState, IconButton, Modal, cx } from '@semear/ui';
 import { motion as tokens } from '@semear/tokens';
 import { ApiError, NetworkError } from '../lib/api';
 import { useIsMobile } from '../lib/hooks';
-import { useMobileHeader } from '../app/layout/mobile-header';
 import s from './Page.module.css';
 import { viewTransitions } from '../lib/view-transitions';
 
 /**
- * Cabeçalho de página. No celular segue o padrão nativo de "título grande":
- * a trilha vira o botão voltar da barra, as ações viram ícones na barra e,
- * ao rolar, o título encolhe para dentro da barra translúcida.
+ * Cabeçalho de página. No celular não há barra superior (decisão do dono, 21/12/2026):
+ * a trilha vira um "voltar" acima do título grande e as ações ficam ao lado do título, rolando com a página.
  */
 export function PageHeader({
   title,
@@ -26,6 +23,7 @@ export function PageHeader({
   titleId,
   centered = false,
   compact = false,
+  hideTitle = false,
   extra,
 }: {
   title: ReactNode;
@@ -36,57 +34,40 @@ export function PageHeader({
   titleId?: string;
   /** Celular: cabeçalho centralizado estilo "cartão de contato" (perfil). */
   centered?: boolean;
-  /** Celular: título só na barra (pequeno) e subtítulo atrás de um ícone de informação. */
+  /** Celular: subtítulo atrás de um ícone de informação. */
   compact?: boolean;
+  /** Título e subtítulo só para leitores de tela (o conteúdo já se apresenta, ex.: um documento). */
+  hideTitle?: boolean;
   /** Conteúdo abaixo do título (ex.: atalhos em botões redondos). */
   extra?: ReactNode;
 }) {
   const isMobile = useIsMobile();
-  const header = useMobileHeader();
-  const h1 = useRef<HTMLHeadingElement>(null);
   const back = crumbs?.filter((c) => c.to).at(-1);
-  const backTo = back?.to;
-  const backLabel = back?.label;
-  const inBar = compact && isMobile;
+  const tuck = compact && isMobile;
   const [infoOpen, setInfoOpen] = useState(false);
-
-  // Publica título e destino de volta para a barra do celular (o set ignora valores iguais).
-  useEffect(() => {
-    header?.set({ title: h1.current?.textContent ?? '', back: backTo && backLabel ? { to: backTo, label: backLabel } : null });
-  });
-  useEffect(() => () => header?.set(null), [header]);
-
-  // Título grande → barra compacta quando sai de baixo do cabeçalho fixo.
-  useEffect(() => {
-    if (!header) return;
-    if (!isMobile || !h1.current) return header.setCollapsed(false);
-    if (compact) {
-      header.setCollapsed(true);
-      return () => header.setCollapsed(false);
-    }
-    // Altura da barra fixa (0 quando ela deixa de ser fixa, em telas baixas).
-    const top = Math.max(0, Math.round(document.querySelector('[data-topbar]')?.getBoundingClientRect().bottom ?? 52));
-    const io = new IntersectionObserver(([e]) => header.setCollapsed(!e!.isIntersecting), { rootMargin: `-${top}px 0px 0px 0px` });
-    io.observe(h1.current);
-    return () => {
-      io.disconnect();
-      header.setCollapsed(false);
-    };
-  }, [header, isMobile, compact]);
-
-  const mobileActions = isMobile && header?.actionsSlot;
-  const info = inBar && subtitle && (
+  const info = tuck && subtitle && (
     <IconButton label="Sobre esta página" icon={<Info size={20} />} aria-haspopup="dialog" onPress={() => setInfoOpen(true)} />
   );
-  const barContent = (actions || info) && (
-    <div className={s.barActions}>
+  const actionBox = (actions || info) && (
+    <div className={cx(s.actions, isMobile && s.mobileActions)}>
       {info}
       {actions}
     </div>
   );
+  // Celular com "voltar": voltar e ações numa linha acima do título, que fica com a largura toda.
+  const topRow = isMobile && back;
   return (
-    <header className={cx(s.header, centered && s.centered, inBar && s.inBar)}>
-      {crumbs && (
+    <header className={cx(s.header, centered && s.centered)}>
+      {topRow && (
+        <div className={s.topRow}>
+          <Link to={back.to!} className={s.back} viewTransition={viewTransitions} aria-label={`Voltar para ${back.label}`}>
+            <ChevronLeft aria-hidden size={22} />
+            {back.label}
+          </Link>
+          {actionBox}
+        </div>
+      )}
+      {crumbs && !isMobile && (
         <div className={s.crumbs}>
           <Breadcrumbs
             items={crumbs.map((c) => ({
@@ -105,15 +86,14 @@ export function PageHeader({
       <div className={s.row}>
         {leading && <span className={s.leading}>{leading}</span>}
         <div className={s.titles}>
-          <h1 id={titleId} ref={h1} className={inBar ? 'sr-only' : undefined}>
+          <h1 id={titleId} className={hideTitle ? 'sr-only' : undefined}>
             {title}
           </h1>
-          {subtitle && !inBar && <div className={s.subtitle}>{subtitle}</div>}
+          {subtitle && !tuck && <div className={hideTitle ? 'sr-only' : s.subtitle}>{subtitle}</div>}
         </div>
-        {actions && !mobileActions && <div className={s.actions}>{actions}</div>}
+        {!topRow && actionBox}
       </div>
       {extra}
-      {barContent && mobileActions && createPortal(barContent, mobileActions)}
       {info && (
         <Modal isOpen={infoOpen} onOpenChange={setInfoOpen} title={typeof title === 'string' ? title : 'Sobre esta página'} size="sm">
           <p className={s.infoText}>{subtitle}</p>
