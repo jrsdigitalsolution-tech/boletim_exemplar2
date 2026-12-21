@@ -12,7 +12,7 @@ import { NoticeItem } from './NoticeItem';
 import s from './Family.module.css';
 
 const greeting = (h = new Date().getHours()) => (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite');
-const shortPeriod = (name: string) => name.replace(' bimestre', ' bim.');
+const shortPeriod = (name: string) => name.replace(' trimestre', ' tri.');
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** Entrada escalonada dos blocos (desligada com "reduzir movimento"). */
@@ -53,6 +53,7 @@ export function FamilyHomePage() {
       icon: BookOpenText,
       value: child.latestReport ? shortPeriod(child.latestReport.periodName) : 'Em breve',
       meta: child.latestReport ? ['publicado', `em ${formatDayMonth(child.latestReport.publishedAt)}`] : ['nenhum', 'publicado'],
+      short: child.latestReport ? `em ${formatDayMonth(child.latestReport.publishedAt)}` : 'nenhum',
     },
     {
       to: `/familia/${child.student.id}/frequencia`,
@@ -60,8 +61,9 @@ export function FamilyHomePage() {
       icon: CalendarDays,
       value: formatPercent(child.attendancePercent),
       meta: [child.absencesInPeriod === 0 ? 'sem faltas' : plural(child.absencesInPeriod, 'falta', 'faltas'), `no ${shortPeriod(child.currentPeriodName)}`],
+      short: child.absencesInPeriod === 0 ? 'sem faltas' : plural(child.absencesInPeriod, 'falta', 'faltas'),
     },
-    { to: '/familia/avisos', label: 'Avisos', icon: Bell, value: String(notices.length), meta: [notices.length === 1 ? 'aviso' : 'avisos', `de ${name}`] },
+    { to: '/familia/avisos', label: 'Avisos', icon: Bell, value: String(notices.length), meta: [notices.length === 1 ? 'aviso' : 'avisos', `de ${name}`], short: `de ${name}` },
   ];
   const decor = child.stageKind === 'INFANTIL' ? [Palette, Star, Shapes] : [Pencil, BookOpen, Sparkles];
 
@@ -116,13 +118,15 @@ export function FamilyHomePage() {
           </m.section>
 
           <m.nav className={s.tiles} {...enter(2)} aria-label={`Atalhos de ${name}`}>
-            {tiles.map(({ to, label, icon: Icon, value, meta }) => (
+            {tiles.map(({ to, label, icon: Icon, value, meta, short }) => (
               <Link key={label} to={to} className={s.tile} viewTransition={viewTransitions}>
                 <Icon className={s.tileBg} aria-hidden strokeWidth={1.5} />
                 <strong>{label}</strong>
                 <span className={s.tileValue}>{value}</span>
                 {/* Duas linhas curtas e fixas, em vez de uma frase que quebra em qualquer lugar. */}
-                <small>
+                {/* Celular: uma linha só, sem quebra. */}
+                <small className="mobile-only">{short}</small>
+                <small className="wide-only">
                   {meta.map((line) => (
                     <span key={line}>{line} </span>
                   ))}

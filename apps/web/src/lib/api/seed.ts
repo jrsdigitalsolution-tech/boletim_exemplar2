@@ -63,12 +63,11 @@ export const stages: Stage[] = [
 ];
 
 export const periods: AssessmentPeriod[] = [
-  { id: 'p1', schoolYearId: 'sy-2026', name: '1º bimestre', order: 1, startsOn: '2026-02-02', endsOn: '2026-04-17', status: 'CLOSED' },
-  { id: 'p2', schoolYearId: 'sy-2026', name: '2º bimestre', order: 2, startsOn: '2026-04-20', endsOn: '2026-07-03', status: 'CLOSED' },
-  { id: 'p3', schoolYearId: 'sy-2026', name: '3º bimestre', order: 3, startsOn: '2026-07-27', endsOn: '2026-10-02', status: 'CLOSED' },
-  { id: 'p4', schoolYearId: 'sy-2026', name: '4º bimestre', order: 4, startsOn: '2026-10-05', endsOn: '2026-12-18', status: 'CURRENT' },
+  { id: 'p1', schoolYearId: 'sy-2026', name: '1º trimestre', order: 1, startsOn: '2026-02-02', endsOn: '2026-05-08', status: 'CLOSED' },
+  { id: 'p2', schoolYearId: 'sy-2026', name: '2º trimestre', order: 2, startsOn: '2026-05-11', endsOn: '2026-08-28', status: 'CLOSED' },
+  { id: 'p3', schoolYearId: 'sy-2026', name: '3º trimestre', order: 3, startsOn: '2026-08-31', endsOn: '2026-12-18', status: 'CURRENT' },
 ];
-export const currentPeriodId = 'p4';
+export const currentPeriodId = 'p3';
 export const TIME_ZONE = 'America/Sao_Paulo';
 
 /**
@@ -85,13 +84,13 @@ export function schoolToday(now = new Date()): string {
 export const attendanceSheetId = (classId: string, date: string) => `att-${classId}-${date}`;
 
 /**
- * Regra de DEMONSTRAÇÃO conforme as decisões do proprietário: soma de pontos por bimestre (até 10),
+ * Regra de DEMONSTRAÇÃO conforme as decisões do proprietário: soma de pontos por trimestre (até 10),
  * aprovação com média anual 6. Recuperação, frequência mínima e fechamento anual: a validar com a escola.
  */
 export const rule: GradingRule = gradingRuleSchema.parse({
   id: 'rule-demo',
   version: 2,
-  label: 'Soma de pontos por bimestre — demonstração (a validar)',
+  label: 'Soma de pontos por trimestre — demonstração (a validar)',
   scale: { min: '0', max: '10' },
   decimals: 1,
   rounding: { mode: 'HALF_UP', step: null },
@@ -126,7 +125,7 @@ export const experienceFields: ExperienceField[] = [
 /** Indicadores qualitativos — exemplo configurável pela instituição. */
 export const indicators: QualitativeIndicator[] = [
   { id: 'ini', label: 'Iniciando', description: 'Começa a explorar com apoio' },
-  { id: 'des', label: 'Em desenvolvimento', description: 'Participa e avança com mediação' },
+  { id: 'des', label: 'Em evolução', description: 'Participa e avança com mediação' },
   { id: 'con', label: 'Consolidando', description: 'Demonstra com autonomia crescente' },
 ];
 
@@ -159,7 +158,44 @@ export interface Db {
   /** Chamadas registradas (as não iniciadas não são armazenadas). */
   attendance: Map<string, AttendanceSheet>;
   attendanceLogs: Map<string, ChangeLogEntry[]>;
+  /** Cuidados do dia a dia (fictícios; quais dados a escola registra é "a validar" com jurídico e escola). */
+  care: Map<string, StudentCare>;
+  /** Matérias do Fundamental; a secretaria cria e altera em Cadastros. */
+  components: CurriculumComponent[];
   today: string;
+}
+
+export interface StudentCare {
+  /** Dado sensível de saúde (LGPD, art. 11): só aparece no perfil para quem pode ver os responsáveis. */
+  health?: string;
+  /** Aviso da família: outra pessoa busca a criança hoje. */
+  pickupToday?: { name: string; relationship: string };
+}
+
+const HEALTH = ['Alergia a amendoim', 'Intolerância à lactose', 'Asma: usa bombinha antes da educação física', 'Alergia a picada de abelha'];
+/** Parentesco e nome combinam no gênero ("Avó Renata", "Tio Carlos"). */
+const PICKUP_KIN: [string, string[]][] = [
+  ['Avó', ['Beatriz', 'Renata', 'Simone']],
+  ['Tia', ['Daniela', 'Juliana', 'Tatiana']],
+  ['Madrinha', ['Fernanda', 'Patrícia']],
+  ['Avô', ['Roberto', 'Carlos']],
+  ['Tio', ['Eduardo', 'Gustavo', 'Marcelo']],
+];
+
+/** Gerador próprio: não altera os demais dados sintéticos. */
+function careOf(seed: number, students: Student[]) {
+  const r = rng(seed + 202);
+  const care = new Map<string, StudentCare>();
+  for (const s of students) {
+    const c: StudentCare = {};
+    if (r.int(1, 7) === 1) c.health = r.pick(HEALTH);
+    if (r.int(1, 8) === 1) {
+      const [relationship, names] = r.pick(PICKUP_KIN);
+      c.pickupToday = { name: `${r.pick(names)} ${s.name.split(' ').at(-1)}`, relationship };
+    }
+    if (c.health || c.pickupToday) care.set(s.id, c);
+  }
+  return care;
 }
 
 /** Situação da chamada de HOJE por turma na demonstração (as demais turmas já concluíram). */
@@ -221,7 +257,6 @@ function attendanceHistory(seed: number, today: string, classes: ClassGroup[], s
 }
 
 export const stageKindOf = (c: ClassGroup): StageKind => stages.find((s) => s.id === c.stageId)!.kind;
-export const componentsFor = (kind: StageKind) => components.filter((c) => c.stageKinds.includes(kind));
 export const reportCardId = (studentId: string, periodId: string) => `rc-${studentId}-${periodId}`;
 
 /** Pontos obtidos numa atividade que vale `max` (múltiplos de meio ponto). */
@@ -230,17 +265,20 @@ const grade = (r: ReturnType<typeof rng>, max: string) => {
   return (Math.round(Number(max) * frac * 2) / 2).toFixed(1);
 };
 
-function fundamentalDraft(r: ReturnType<typeof rng>, kind: StageKind, fill: number, periodOrder: number): FundamentalDraft {
+/** Atividades de um componente num trimestre (modelo de demonstração da soma de pontos). */
+export const assessmentTemplate = (cid: string, periodOrder: number): Omit<AssessmentEntry, 'status' | 'value'>[] => [
+  { id: `${cid}-av1`, label: `Prova do ${periodOrder}º trimestre`, kind: 'REGULAR', weight: '4' },
+  { id: `${cid}-trab`, label: 'Trabalho', kind: 'REGULAR', weight: '3' },
+  { id: `${cid}-ativ`, label: 'Atividades', kind: 'REGULAR', weight: '2' },
+  { id: `${cid}-part`, label: 'Participação', kind: 'REGULAR', weight: '1' },
+  { id: `${cid}-rec`, label: 'Recuperação', kind: 'RECOVERY', weight: '10' },
+];
+
+function fundamentalDraft(r: ReturnType<typeof rng>, kind: StageKind, fill: number, periodOrder: number, list = components): FundamentalDraft {
   const comps: FundamentalDraft['components'] = {};
   let absences = 0;
-  for (const c of componentsFor(kind)) {
-    const base: Omit<AssessmentEntry, 'status' | 'value'>[] = [
-      { id: `${c.id}-av1`, label: `Prova do ${periodOrder}º bimestre`, kind: 'REGULAR', weight: '4' },
-      { id: `${c.id}-trab`, label: 'Trabalho', kind: 'REGULAR', weight: '3' },
-      { id: `${c.id}-ativ`, label: 'Atividades', kind: 'REGULAR', weight: '2' },
-      { id: `${c.id}-part`, label: 'Participação', kind: 'REGULAR', weight: '1' },
-      { id: `${c.id}-rec`, label: 'Recuperação', kind: 'RECOVERY', weight: '10' },
-    ];
+  for (const c of list.filter((x) => x.stageKinds.includes(kind))) {
+    const base = assessmentTemplate(c.id, periodOrder);
     const assessments = base.map((a): AssessmentEntry => {
       if (a.kind === 'RECOVERY') return { ...a, status: 'PENDING', value: '' };
       if (r.next() > fill) return { ...a, status: 'PENDING', value: '' };
@@ -364,7 +402,7 @@ export function createDb(seed = 2026, today = schoolToday()): Db {
       }
       const id = reportCardId(s.id, p.id);
       const teacher = teachers.find((t) => t.id === c.teacherIds[0])!;
-      // Bimestres encerrados: publicados alguns dias após o fim; atual: atualizado em novembro.
+      // Trimestres encerrados: publicados alguns dias após o fim; atual: atualizado em novembro.
       const at = (
         p.status === 'CURRENT'
           ? new Date(Date.UTC(2026, 10, r.int(10, 26), r.int(11, 21), r.int(0, 59)))
@@ -389,5 +427,20 @@ export function createDb(seed = 2026, today = schoolToday()): Db {
     }
   }
   const { attendance, logs: attendanceLogs } = attendanceHistory(seed, today, classes, students, teachers);
-  return { teachers, classes, students, guardians, reportCards, drafts, changeLogs, attendance, attendanceLogs, today };
+  return { teachers, classes, students, guardians, reportCards, drafts, changeLogs, attendance, attendanceLogs, care: careOf(seed, students), components: components.map((c) => ({ ...c, stageKinds: [...c.stageKinds] })), today };
+}
+
+/** Aluno matriculado pela secretaria: um boletim em branco por trimestre, como o banco cria na matrícula. */
+export function enrollStudent(db: Db, s: Student, at: string) {
+  const c = db.classes.find((x) => x.id === s.classId)!;
+  const kind = stageKindOf(c);
+  const r = rng(1);
+  db.students.push(s);
+  for (const p of periods) {
+    const id = reportCardId(s.id, p.id);
+    const draft = kind === 'INFANTIL' ? infantilDraft(r, 0, p.order) : fundamentalDraft(r, kind, 0, p.order, db.components);
+    db.drafts.set(id, draft);
+    db.changeLogs.set(id, []);
+    db.reportCards.set(id, { id, studentId: s.id, classId: c.id, periodId: p.id, state: 'DRAFT', updatedAt: at, updatedByName: '—', rowVersion: 1, pendingCount: countPending(draft) });
+  }
 }

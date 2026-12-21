@@ -29,13 +29,14 @@ test.describe('perfil professor(a): escopo restrito', () => {
   test('acesso direto a turma não atribuída é negado pelo "servidor" (IDOR)', async ({ page }) => {
     await clientNavigate(page, '/turmas/c1');
     await expect(page.getByRole('heading', { name: 'Acesso não autorizado' })).toBeVisible();
-    await clientNavigate(page, '/turmas/c1/boletins/p4');
+    await clientNavigate(page, '/turmas/c1/boletins/p3');
     await expect(page.getByRole('heading', { name: 'Acesso não autorizado' })).toBeVisible();
   });
 
-  test('não vê dados de responsáveis e pode editar boletins da própria turma', async ({ page }) => {
+  test('não vê dados de responsáveis e pode editar boletins da própria turma', async ({ page, isMobile }) => {
     await page.getByRole('region', { name: /^Ensino Fundamental/ }).getByRole('link', { name: /6º ano A/ }).click();
-    await expect(page.getByRole('link', { name: /Preencher boletins/ })).toBeVisible();
+    // Celular: o atalho Boletins mora no menu de baixo (o botão do topo da turma some).
+    await expect(isMobile ? navLink(page, 'Boletins') : page.getByRole('link', { name: /Preencher boletins/ })).toBeVisible();
     await firstStudentLink(page).click();
     await openProfileSection(page, 'Visão geral');
     await expect(page.getByRole('heading', { name: 'Professores responsáveis' })).toBeVisible();
@@ -45,6 +46,6 @@ test.describe('perfil professor(a): escopo restrito', () => {
   test('troca de perfil limpa o cache (nenhum dado do perfil anterior permanece)', async ({ page }) => {
     await switchProfile(page, 'Gestão');
     await expect(page).toHaveURL(/\/painel$/);
-    await expect(navLink(page, 'Revisão')).toBeVisible();
+    await expect(navLink(page, 'Painel')).toBeVisible(); // Revisão sai do menu de baixo no celular (abre pelo Painel)
   });
 });

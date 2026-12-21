@@ -286,3 +286,29 @@
   /* Salvamento automático só como ícone (o texto fica para o leitor de tela). */
   .saveIcon [role='status'] > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+
+/* Celular, Educação Infantil: cada nível mostra barrinhas que crescem (1, 2, 3); o marcado fica azul cheio.
+   O texto continua por extenso: a cor e as barras só reforçam. */
+@media (max-width: 767px) {
+  .levels > div > label { --bar2: var(--color-divider); --bar3: var(--color-divider); gap: 6px; min-height: 64px; color: var(--color-text-muted); }
+  .levels > div > label::before {
+    content: '';
+    width: 22px;
+    height: 14px;
+    background:
+      linear-gradient(currentColor, currentColor) 0 100% / 6px 6px no-repeat,
+      linear-gradient(var(--bar2), var(--bar2)) 8px 100% / 6px 10px no-repeat,
+      linear-gradient(var(--bar3), var(--bar3)) 16px 100% / 6px 14px no-repeat;
+  }
+  .levels > div > label:nth-child(2) { --bar2: currentColor; }
+  .levels > div > label:nth-child(3) { --bar2: currentColor; --bar3: currentColor; }
+  .levels > div > label span { white-space: nowrap; }
+  .levels > div > label[data-selected] { --bar-off: rgb(255 255 255 / 0.35); background: var(--color-primary); color: var(--color-on-primary); box-shadow: var(--shadow-1); }
+  .levels > div > label[data-selected]:nth-child(1) { --bar2: var(--bar-off); --bar3: var(--bar-off); }
+  .levels > div > label[data-selected]:nth-child(2) { --bar3: var(--bar-off); }
+}
+/* Tela muito estreita: "Consolidando" cabe sem encostar no vizinho. */
+@container page (max-width: 360px) {
+  .levels > div > label { padding-inline: 0; }
+  .levels > div > label span { font-size: 0.75rem; }
+}

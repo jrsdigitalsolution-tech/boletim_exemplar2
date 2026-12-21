@@ -1,13 +1,10 @@
-import { PrototypeBanner, Skeleton } from '@semear/ui';
+import { Skeleton } from '@semear/ui';
 import s from './AppLayout.module.css';
 
 /** Primeira pintura enquanto a rota inicial é carregada: mesma estrutura do layout, sem dados. */
 export function AppShellFallback() {
   return (
     <div className={s.shell} aria-busy="true">
-      <div className={s.banner}>
-        <PrototypeBanner />
-      </div>
       <aside className={s.sidebar} aria-hidden>
         <Skeleton width={150} height={36} radius={6} />
         <Skeleton height={44} radius={6} />

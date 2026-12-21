@@ -82,7 +82,7 @@ export function FamilyReportPage() {
       ) : q.isError ? (
         <QueryError error={q.error} onRetry={() => q.refetch()} />
       ) : !anyPublished ? (
-        <EmptyState illustration={<Sprout size={120} />} title="Nenhum boletim publicado ainda" description="Assim que a escola publicar o boletim do bimestre, ele aparece aqui e você recebe um aviso." />
+        <EmptyState illustration={<Sprout size={120} />} title="Nenhum boletim publicado ainda" description="Assim que a escola publicar o boletim do trimestre, ele aparece aqui e você recebe um aviso." />
       ) : (
         <m.div className={s.report} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...tokens.spring.gentle, delay: 0.05 }}>
           <AnnualReportView report={q.data} institution={ctx.institution.name} audience="family" />
@@ -103,7 +103,7 @@ export function FamilyAttendancePage() {
         <AttendancePanel
           key={alunoId}
           studentId={alunoId}
-          note="Presenças e faltas registradas pela escola na chamada diária do bimestre atual. Em caso de dúvida ou para justificar uma falta, fale com a secretaria."
+          note="Presenças e faltas registradas pela escola na chamada diária do trimestre atual. Em caso de dúvida ou para justificar uma falta, fale com a secretaria."
         />
       </m.div>
     </div>

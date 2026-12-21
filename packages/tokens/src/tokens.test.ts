@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { accessiblePrimary, contrastRatio } from './index';
+import { accessiblePrimary, chart, contrastRatio } from './index';
 
 const css = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8');
 const token = (name: string) => {
@@ -65,6 +65,12 @@ describe('contraste dos tokens (WCAG 2.2)', () => {
   it('série do gráfico na cor da marca ≥ 3:1 sobre branco (1.4.11)', () => {
     const series = css.match(/--color-chart-series:\s*(#[0-9a-f]{6})/)![1]!;
     expect(contrastRatio(series, white)).toBeGreaterThanOrEqual(3);
+    // segunda série (saídas do financeiro) é o vermelho de alerta
+    expect(chart.series2).toBe(css.match(/--color-danger:\s*(#[0-9a-f]{6})/)![1]);
+    expect(contrastRatio(chart.series2, white)).toBeGreaterThanOrEqual(3);
+    // cores do extrato marinho do financeiro vêm dos tokens e contrastam com o marinho
+    expect([chart.onNavyMuted, chart.marker]).toEqual([token('blue-200'), token('lime')]);
+    for (const c of [chart.onNavy, chart.onNavyMuted, chart.marker]) expect(contrastRatio(c, token('navy-900'))).toBeGreaterThanOrEqual(4.5);
   });
 
   it('tema institucional sempre resulta em primária acessível', () => {

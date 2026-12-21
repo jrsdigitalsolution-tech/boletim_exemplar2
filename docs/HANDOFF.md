@@ -1,5 +1,38 @@
 # Ponto de continuação entre agentes
 
+> **Financeiro (21/12, noite), só no computador:**
+> - Redesenho feito (extrato marinho, 3 abas, demonstrativo em colunas, paginação). Página inteira cabe em cerca de 1 tela a 1440 px. e2e `finance.spec.ts` 3/3 depois do redesenho.
+> - Feito: `/financeiro` (`features/finance/`), API simulada em `lib/api/mock-finance.ts`, permissão `finance.manage` (só gestão).
+> - Validação: unitários 36/36, e2e `finance.spec.ts` 3/3 no Chromium, regressão visual do computador OK, tsc, lint e guarda OK.
+> - Pendente:
+>   - tabelas no banco (mensalidades, lançamentos, contatos de cobrança), com RLS só da gestão;
+>   - papel de secretaria (Fase 2);
+>   - versão do celular, se o dono pedir;
+>   - valores, categorias, multa e juros a validar com a escola e o jurídico.
+
+> **Agenda (21/12, noite):**
+> - Feito: computador e celular (tela própria em `features/agenda/AgendaMobile.tsx`, com post-its e folha de caderno).
+> - Menu de baixo: Agenda no lugar de Alunos (docente) e de Revisão (gestão).
+> - Validação: e2e da agenda 4/4 (Chromium e celular), projeto `mobile` 56/56 depois do ajuste em `permissions.spec.ts`, tsc e guarda OK.
+> - Pendente:
+>   - tabelas da agenda no banco (pessoal com RLS por dono e calendário da escola);
+>   - linhas no `DATA_INVENTORY` (anotações pessoais; aniversariantes "a validar");
+>   - `npm run check` completo antes do commit.
+
+> **Pendente de verificação pesada (21/12):** a bateria completa não foi rodada depois dos últimos ajustes do celular (chamada compacta, passaporte, perfil). Na última rodada, os testes `e2e/attendance.spec.ts` no WebKit esgotaram o tempo (2 falhas, a confirmar se é instabilidade). O teste de desempenho mediu LCP ~2,9 s (limite 2,5 s), igual na versão anterior: máquina carregada. Rodar `npm run check` antes do próximo commit.
+> **A validar (21/12):** cuidados do dia no passaporte (quem busca hoje, aviso de saúde) e o detalhe de saúde no perfil são dados fictícios; quais dados de saúde a escola registra, quem pode vê-los e como a família avisa quem busca dependem de jurídico e escola. Atualizar `docs/DATA_INVENTORY.md` quando decidido.
+
+> **Decisões de 21/12 (fim do dia):** uma escola só (sem `instituicao_id`), ano em **3 trimestres** (app e banco), cadastro de professores e alunos pelo **computador** primeiro, e conexão com o Supabase **autorizada a preparar**: o agente escreve o cliente e o `.env.example` só com nomes; o dono põe URL e chave `anon` no `.env` (nunca lido pelo agente). Login futuro com Google pelo Supabase Auth. O dono já rodou o arquivo 1 das migrações; os arquivos 2 a 7 estão prontos para rodar. Próximo: tela de cadastro (computador) + etapa 2 (funções da `api`, login, permissões) + teste de conexão.
+> **Banco de dados (21/12), etapa 1 escrita, não executada:** SQL em `supabase/migrations/` (7 arquivos), guia em `docs/BANCO_DE_DADOS.md`, ADR-0016 proposto. Não há servidor PostgreSQL nesta máquina (só cliente); o SQL foi apenas revisado. Próximo: (1) o dono roda num projeto Supabase **de teste** depois de criar as duas chaves no Vault (guia §4) — ou autoriza um PostgreSQL local temporário para o agente testar; (2) **etapa 2: logins e permissões** — funções do esquema `api` com checagem de papel/turma/vínculo, registro em `auditoria.acessos_sensiveis` ao decifrar, tradução de códigos português ↔ contratos, revisão do ADR-0008. Nenhuma conexão com Supabase foi feita nem está autorizada.
+
+> **Login e arquivos (21/12), escritos, não executados:**
+> - Feito: migrações 8 a 10, página `/entrar`, cliente Supabase e ADR-0017.
+> - Cadastros (computador) prontos: `/cadastros`, ficha completa, convite da equipe e compressão da foto. Ainda usam a API simulada. Próximo: funções da `api` no Supabase que gravam cifrado (etapa 2) e a versão do cadastro para o celular, se o dono pedir.
+> - O dono roda os arquivos 2 a 10 e segue o guia do banco, §4 (chaves) e §8 (ganchos, Google, CAPTCHA, `.env`).
+> - O SQL ainda não rodou em nenhum PostgreSQL. Foi oferecido testá-lo com o PGlite numa pasta temporária, sem resposta do dono.
+
+> **Foco mudou (21/12, fim do dia):** o dono pediu ajustes **só no computador**, mantendo o celular como está. Já feito no computador: selo no avatar da barra lateral (sem faixa no topo), trilha na barra superior, Painel sem o gráfico por turma, ficha do aluno sem título repetido e sem nome social, abas em pasta **ficha da equipe** (professores e colaboradores, com ou sem acesso; arquivo 11 do banco) e fichas de **turma** e **matéria** (sem arquivo novo). Os perfis de demonstração continuam com as turmas fixas da sessão: a troca de professor na ficha não muda o que o perfil Professor(a) vê. O dono roda agora os arquivos 2 a 11.
+
 > Leia antes de começar e atualize ao terminar (regra no [AGENTS.md](../AGENTS.md) §4.3).
 > Última atualização: 17/12/2026.
 

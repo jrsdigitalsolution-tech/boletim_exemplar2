@@ -61,7 +61,7 @@
 .docIcon { color: var(--color-primary); flex: none; }
 .docName { flex: 1; display: flex; flex-direction: column; font-weight: 600; }
 .docName small { margin: 0; font-weight: 400; }
-/* Celular: cada documento é uma folha arquivada (canto dobrado) com o número do bimestre. */
+/* Celular: cada documento é uma folha arquivada (canto dobrado) com o número do trimestre. */
 .docSheet {
   flex: none; display: grid; place-items: center; width: 40px; height: 48px;
   border: 1.5px solid var(--color-accent-soft); border-radius: var(--radius-sm);

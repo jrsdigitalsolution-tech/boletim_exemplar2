@@ -98,7 +98,10 @@ function DaySummary({ day, total, noRoll, pending, onlyPending, onToggle }: { da
       </p>
       {total > 2 && pending > 0 && (
         <button type="button" className={s.filter} aria-pressed={onlyPending} onClick={onToggle}>
-          <ListFilter aria-hidden size={16} /> Só pendências <span className={s.filterCount}>{pending}</span>
+          {/* Celular: só o alerta e a contagem; o texto fica para leitores de tela. */}
+          <ListFilter className="wide-only" aria-hidden size={16} />
+          <AlertTriangle className="mobile-only" aria-hidden size={18} />
+          <span className={s.filterText}>Só pendências</span> <span className={s.filterCount}>{pending}</span>
         </button>
       )}
     </div>

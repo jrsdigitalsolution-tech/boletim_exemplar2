@@ -1,0 +1,330 @@
+/* Cadastros (computador primeiro): abas de pasta presas a uma folha branca, com busca e tabela. */
+.folderTabs {
+  display: flex;
+  gap: var(--space-1);
+}
+/* A folha encosta na primeira aba: canto reto embaixo dela. */
+.folderTabs + * .panel,
+.folderTabs ~ [role='tabpanel'] > .panel {
+  border-top-left-radius: 0;
+}
+.folderTab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  margin-bottom: -1px;
+  padding: 0 var(--space-5);
+  white-space: nowrap;
+  border: 1px solid var(--color-divider);
+  border-bottom: 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font: 600 0.9375rem/1 var(--font-text);
+  cursor: pointer;
+  outline: none;
+  transition: background var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+}
+.folderTab[data-hovered] {
+  color: var(--color-text);
+}
+.folderTab[data-selected] {
+  z-index: 1;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: inset 0 3px 0 var(--color-primary);
+}
+.folderTab[data-focus-visible] {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.tabCount {
+  min-width: 28px;
+  padding: 3px var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-divider);
+  color: var(--color-text-muted);
+  font: 700 0.75rem/1 var(--font-display);
+  text-align: center;
+}
+.folderTab[data-selected] .tabCount {
+  background: var(--color-accent-soft);
+  color: var(--color-primary);
+}
+.panel {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-1);
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+.count {
+  margin: 0;
+  font: var(--text-h3);
+}
+.count span {
+  font: var(--text-body-sm);
+  color: var(--color-text-muted);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-divider);
+}
+.search {
+  flex: 1 1 280px;
+  max-width: 420px;
+}
+.classSelect {
+  min-width: 220px;
+}
+
+.head {
+  display: grid;
+  gap: var(--space-4);
+}
+/* Computador: contagem, filtros e botão numa linha só (decisão do dono, 21/12/2026). */
+@media (min-width: 1300px) {
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-divider);
+  }
+  .head .toolbar {
+    display: contents;
+  }
+  .head .toolbar > :last-child {
+    order: 1;
+    flex-shrink: 0;
+  }
+  /* A contagem já está na aba; aqui fica só para leitores de tela. */
+  .head .count {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .head .filters * {
+    white-space: nowrap;
+  }
+  .head .filters {
+    flex: 1;
+    flex-wrap: nowrap;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .head .search {
+    flex: 1 1 180px;
+    min-width: 180px;
+    max-width: 360px;
+  }
+  .head .classSelect {
+    min-width: 170px;
+  }
+}
+
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.who small {
+  display: block;
+  font: var(--text-caption);
+  color: var(--color-text-subtle);
+}
+.whoName {
+  font-weight: 600;
+  color: var(--color-text);
+}
+a.whoName {
+  text-decoration: none;
+}
+a.whoName:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+/* A coluna de ações nunca corta o rótulo do botão. */
+.panel td:last-child {
+  white-space: nowrap;
+}
+.panel td:last-child svg {
+  flex-shrink: 0;
+}
+/* Tablet: ação só com o ícone; o nome completo continua no aria-label. */
+@media (max-width: 1199px) {
+  .actionLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.drawingIcon {
+  flex-shrink: 0;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.mono {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+.missing {
+  font: var(--text-body-sm);
+  color: var(--color-warning);
+}
+.flags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* Ficha da equipe */
+.staffGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.span2 {
+  grid-column: span 2;
+}
+.access {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.access {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.access .note {
+  margin: 0;
+}
+.drawings {
+  margin-top: var(--space-5);
+}
+.pickLabel {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.drawingRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.drawing {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+.drawing[data-hovered] {
+  border-color: var(--color-primary);
+}
+.drawing[data-selected] {
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+  background: var(--color-accent-soft);
+}
+.drawing[data-focus-visible] {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.subjectIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-primary);
+}
+.rowActions {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+.classPick {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  border: 0;
+}
+.classPick legend {
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.classGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+.fieldError,
+.formError {
+  margin: var(--space-2) 0 0;
+  font: var(--text-body-sm);
+  color: var(--color-danger);
+}
+.formError {
+  padding: var(--space-3);
+  background: var(--color-danger-soft);
+  border-radius: var(--radius-md);
+}
+.note {
+  margin: var(--space-4) 0 0;
+  font: var(--text-caption);
+  color: var(--color-text-subtle);
+}
+
+/* Tablet: quatro abas cabem numa linha sem quebrar o nome. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .folderTab {
+    padding: 0 var(--space-3);
+  }
+}
+
+@media (max-width: 767px) {
+  .panel {
+    padding: var(--space-4);
+  }
+  .staffGrid {
+    grid-template-columns: 1fr;
+  }
+  .span2 {
+    grid-column: auto;
+  }
+  .search,
+  .classSelect {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}

@@ -40,7 +40,7 @@ test.describe('Portal das famílias', () => {
     await expectNoBrowserPersistence(page);
   });
 
-  test('boletim do ano: só bimestres publicados, tabela acessível e troca entre irmãs', async ({ page }) => {
+  test('boletim do ano: só trimestres publicados, tabela acessível e troca entre irmãs', async ({ page }) => {
     await openPortal(page);
     await portalNav(page).getByRole('link', { name: 'Boletim' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Boletim de Rosa' })).toBeVisible();
@@ -50,10 +50,10 @@ test.describe('Portal das famílias', () => {
     await chooseChild(page, 'Mariana');
     await expect(page.getByRole('heading', { level: 1, name: 'Boletim de Mariana' })).toBeVisible();
     await expect(page).toHaveURL(/\/familia\/[^/]+\/boletim$/);
-    const table = page.getByRole('table', { name: /Pontos por bimestre/ });
+    const table = page.getByRole('table', { name: /Pontos por trimestre/ });
     await expect(table.getByRole('rowheader', { name: 'Matemática' })).toBeVisible();
-    const periods = page.getByRole('list', { name: 'Situação dos bimestres' }).getByRole('listitem');
-    await expect(periods).toHaveCount(4);
+    const periods = page.getByRole('list', { name: 'Situação dos trimestres' }).getByRole('listitem');
+    await expect(periods).toHaveCount(3);
     await expect(periods.filter({ hasText: 'Em elaboração' })).toHaveCount(0); // família nunca vê rascunho
     await expect(page.getByRole('button', { name: 'Imprimir ou salvar PDF' })).toBeVisible();
     await expectAccessible(page, 'portal — boletim');
@@ -114,11 +114,11 @@ test.describe('Portal das famílias', () => {
   });
 });
 
-test('equipe: aba "Boletim do ano" com os 4 bimestres', async ({ page }) => {
-  await page.goto('/alunos/s61?aba=anual');
-  const table = page.getByRole('table', { name: /Pontos por bimestre/ });
+test('equipe: aba "Boletim do ano" com os 3 trimestres', async ({ page }) => {
+  await page.goto('/alunos/s47?aba=anual');
+  const table = page.getByRole('table', { name: /Pontos por trimestre/ });
   await expect(table).toBeVisible();
-  await expect(table.getByRole('columnheader', { name: '4º bimestre' })).toBeAttached();
-  await expect(page.getByRole('list', { name: 'Situação dos bimestres' }).getByText('Em elaboração')).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: '3º trimestre' })).toBeAttached();
+  await expect(page.getByRole('list', { name: 'Situação dos trimestres' }).getByText('Em elaboração')).toBeVisible();
   await expectAccessible(page, 'perfil — boletim do ano');
 });

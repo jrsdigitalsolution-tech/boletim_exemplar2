@@ -424,9 +424,24 @@
   /* Histórico só com ícone, sem moldura; fundo suave só ao tocar (o nome acessível continua "Histórico"). */
   .historyBtn { width: var(--tap-min); min-width: var(--tap-min); height: var(--tap-min); padding: 0; border: 0; border-radius: var(--radius-md); background: none; box-shadow: none; color: var(--color-primary); }
   .historyBtn[data-hovered], .historyBtn[data-pressed] { background: var(--color-accent-soft); }
-  .week { gap: 0; }
+  /* Setas da semana sobem para a linha da data (sem moldura); os cinco dias ocupam a régua inteira. */
+  .dateBar { position: relative; }
+  .dateHead { padding-right: 88px; min-height: var(--tap-min); }
+  .weekNav { position: absolute; top: var(--space-3); width: var(--tap-min); min-width: var(--tap-min); height: var(--tap-min); border-radius: var(--radius-md); background: none; box-shadow: none !important; }
+  .weekNav:first-child { right: calc(var(--space-3) + var(--tap-min)); }
+  .weekNav:last-child { right: var(--space-3); }
+  .weekNav[data-disabled] { opacity: 0.35; }
+  .day { min-height: 52px; gap: 2px; padding-bottom: 6px; }
+  .dayName { padding: 4px 0 3px; font-size: 0.6875rem; }
+  /* Contagem discreta numa linha: carimbo pequeno, número e o nome embaixo. */
+  .tally { gap: var(--space-2); }
+  .stack { display: none; } /* celular: só as contagens, sem a barra de distribuição */
+  .sumItem { gap: 2px 4px; }
+  .sumItem strong { font-size: 1rem; font-weight: 700; }
+  /* Só carimbo e número na tela; o nome continua para leitores de tela (a letra já identifica a marcação). */
+  .sumItem small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .letter { width: 18px; height: 18px; font-size: 0.6875rem; box-shadow: inset 0 0 0 1px currentColor; }
   .dateTitle { font-size: 1.125rem; }
-  .day { min-height: 60px; }
   .dateBar { padding-left: calc(var(--space-3) + 8px); padding-right: var(--space-3); }
   .dayNum { font-size: 1rem; }
   .note { font-size: 0.8125rem; }
@@ -435,17 +450,14 @@
   .footerBar { gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-radius: var(--radius-lg); }
 }
 @container page (max-width: 380px) {
+  /* Data, "Hoje", histórico e setas cabem numa linha só. */
+  .dateHead { column-gap: 6px; padding-right: calc(3 * var(--tap-min)); }
+  .dateTitle { font-size: 0.9375rem; white-space: nowrap; }
+  .dateHead > :not(h2):not(button) { padding-inline: 6px; } /* selo "Hoje" mais estreito, na mesma linha da data */
+  .historyBtn { position: absolute; top: var(--space-3); right: calc(var(--space-3) + 2 * var(--tap-min)); }
   /* Ação curta ("Concluir"); o nome acessível continua completo. */
   .footerBar > button:last-child svg, .btnExtra, .undoLabel { display: none; }
   .undo { min-width: 40px; padding-inline: var(--space-2); }
-  /* Tela mais estreita: contagens em 2 × 2, com o nome inteiro ao lado ("Justificadas" não é cortado). */
-  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-2); }
-  .sumItem { grid-template-columns: auto auto 1fr; justify-items: start; text-align: left; }
-  .sumItem .letter { grid-column: 1; }
-  .sumItem strong { grid-column: 2; }
-  .sumItem small { grid-column: 3; }
-  .sumItem:nth-child(odd) { box-shadow: none; }
-  .sumItem:nth-child(even) { padding-left: var(--space-3); }
 }
 .btnExtra { white-space: pre; }
 /* Celular: ações acima da barra de abas e da área de gestos; alvos de toque de 44 px. */

@@ -2,8 +2,8 @@ import { expect, expectAccessible, expectNoBrowserPersistence, test } from './fi
 import type { Page } from '@playwright/test';
 import { isMobileViewport, navLink, nextStudent, saveStatus } from './helpers';
 
-/** 5º aluno (ordem alfabética) do "1º ano A" nos dados sintéticos determinísticos: boletim do 4º bimestre em elaboração. */
-const EDITOR = '/turmas/c3/boletins/p4?aluno=s46';
+/** 21º aluno (ordem alfabética) do "1º ano A" nos dados sintéticos determinísticos: boletim do 3º trimestre em elaboração. */
+const EDITOR = '/turmas/c3/boletins/p3?aluno=s47';
 
 async function openEditor(page: Page) {
   await page.goto(EDITOR);
@@ -119,13 +119,13 @@ test.describe('editor de boletins — ensino fundamental', () => {
     const name = await page.getByRole('heading', { level: 1 }).textContent();
     await nextStudent(page);
     await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(name!);
-    await expect(page.getByText('6 de')).toBeVisible();
+    await expect(page.getByText('22 de')).toBeVisible();
   });
 });
 
 test.describe('editor — educação infantil', () => {
   test('registro qualitativo por campos de experiências, sem campo de nota', async ({ page }) => {
-    await page.goto('/turmas/c1/boletins/p4');
+    await page.goto('/turmas/c1/boletins/p3');
     await expect(page.getByRole('form', { name: /Boletim de/ })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'O eu, o outro e o nós' })).toBeVisible();
     await expect(page.getByLabel(/^Nota/)).toHaveCount(0);
@@ -139,15 +139,15 @@ test.describe('editor — educação infantil', () => {
       await expect(page.getByText('não geram nota, aprovação, reprovação ou comparação')).toBeVisible();
     }
     await expectAccessible(page, 'editor infantil');
-    const group = page.getByRole('radiogroup', { name: /^(Como a criança tem se desenvolvido neste campo|Desenvolvimento no campo)$/ }).first();
-    await group.getByText('Em desenvolvimento').click();
+    const group = page.getByRole('radiogroup', { name: /^(Como a criança tem se desenvolvido neste campo|Evolução no campo)$/ }).first();
+    await group.getByText('Em evolução').click();
     await expect(saveStatus(page)).toHaveAttribute('data-status', 'saved', { timeout: 8000 });
   });
 });
 
 test.describe('perfil do aluno — parecer pedagógico', () => {
   test('quem edita o boletim grava o parecer pelo perfil e o editor recebe o mesmo texto', async ({ page }) => {
-    await page.goto('/alunos/s46?aba=boletim');
+    await page.goto('/alunos/s47?aba=boletim');
     const region = page.getByRole('region', { name: /^Documento oficial/ });
     await expect(region.getByRole('button', { name: 'Baixar prévia' })).toBeVisible(); // só o ícone, com nome acessível
     await expect(region.getByRole('note')).toContainText('documento não oficial');

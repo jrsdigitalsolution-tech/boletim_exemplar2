@@ -33,7 +33,7 @@ test('nenhuma tela alarga a página no celular real (sem zoom-out automático ne
   test.setTimeout(90_000);
   const ctx = await browser.newContext({ viewport: { width: 412, height: 839 }, isMobile: browserName === 'chromium', hasTouch: true, deviceScaleFactor: 2.625 });
   const page = await ctx.newPage();
-  for (const url of ['/painel', '/turmas', '/turmas/c3', '/turmas/c3/chamada', '/turmas/c3/boletins/p4', '/turmas/c1/boletins/p4', '/alunos/s40', '/revisao']) {
+  for (const url of ['/painel', '/turmas', '/turmas/c3', '/turmas/c3/chamada', '/turmas/c3/boletins/p3', '/turmas/c1/boletins/p3', '/alunos/s40', '/revisao']) {
     await ready(page, url);
     expect(await page.evaluate(() => [innerWidth, document.documentElement.scrollWidth]), url).toEqual([412, 412]);
   }
@@ -47,7 +47,7 @@ test('sem cabeçalho: voltar e ações ficam no topo da página e rolam com ela'
   await expect(page.getByRole('banner')).toHaveCount(0); // nenhuma barra superior no celular
   await expect(page.getByRole('navigation', { name: 'Trilha de navegação' })).toHaveCount(0);
   const main = page.getByRole('main');
-  const action = main.getByRole('link', { name: 'Preencher boletins — 4º bimestre' });
+  const action = main.getByRole('link', { name: 'Preencher boletins — 3º trimestre' });
   await expect(action).toBeVisible();
   await expect(action).toHaveText(/^boletins$/i, { useInnerText: true }); // só a palavra-chave visível; nome acessível completo
   expect((await action.boundingBox())!.width).toBeLessThanOrEqual(140); // pílula compacta
@@ -68,7 +68,7 @@ test('painel: ícone de filtros abre os campos em painel inferior', async ({ pag
   await button.click();
   const sheet = page.getByRole('dialog', { name: 'Filtros do painel' });
   await expect(sheet).toBeVisible();
-  await expect(sheet.locator('[class*="modalContext"]')).toHaveText('4º bimestre'); // linha de contexto
+  await expect(sheet.locator('[class*="modalContext"]')).toHaveText('3º trimestre'); // linha de contexto
   await page.waitForTimeout(400); // fim da animação de entrada
   const box = await sheet.evaluate((d) => d.parentElement!.getBoundingClientRect());
   expect(Math.round(box.bottom)).toBe(844); // ancorado na base (bottom sheet)
@@ -82,7 +82,7 @@ test('painel: ícone de filtros abre os campos em painel inferior', async ({ pag
 });
 
 test('editor: faixa de alunos rolável troca de aluno e o atual fica destacado', async ({ page }) => {
-  await ready(page, '/turmas/c3/boletins/p4');
+  await ready(page, '/turmas/c3/boletins/p3');
   const strip = page.getByRole('navigation', { name: 'Alunos da turma' });
   const current = strip.locator('button[aria-current="page"]');
   await expect(current).toHaveCount(1);
@@ -97,13 +97,13 @@ test('editor: faixa de alunos rolável troca de aluno e o atual fica destacado',
 
 test('editor: deslizar o cartão para a esquerda avança para o próximo aluno @chromium-touch', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Toque simulado via CDP (Chromium)');
-  await ready(page, '/turmas/c3/boletins/p4?aluno=s46');
+  await ready(page, '/turmas/c3/boletins/p3?aluno=s47');
   const first = await page.getByRole('heading', { level: 1 }).textContent();
   // Gesto sobre o título de uma avaliação (a faixa de chips e os campos de texto ficam fora do gesto).
-  const label = (await page.getByText(/^Prova do 4º bimestre$/).first().boundingBox())!;
+  const label = (await page.getByText(/^Prova do 3º trimestre$/).first().boundingBox())!;
   await swipe(page, 330, 60, label.y + label.height / 2);
   await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(first!);
-  await expect(page.getByRole('navigation', { name: 'Alunos da turma' })).toContainText('6 de');
+  await expect(page.getByRole('navigation', { name: 'Alunos da turma' })).toContainText('22 de');
   await expect(page.getByRole('dialog')).toHaveCount(0); // salvou antes de trocar, sem bloqueio
 });
 

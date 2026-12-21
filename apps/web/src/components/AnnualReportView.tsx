@@ -14,8 +14,8 @@ const outcomeUi: Record<AnnualReport['components'][number]['outcome'], { label: 
 };
 
 /** Nível do indicador da Educação Infantil (para a cor do selo; o texto é sempre exibido). */
-const indicatorLevel = (label: string | null) => (label === 'Consolidando' ? 3 : label === 'Em desenvolvimento' ? 2 : label ? 1 : 0);
-const shortPeriod = (name: string) => name.replace(' bimestre', ' bim.');
+const indicatorLevel = (label: string | null) => (label === 'Consolidando' ? 3 : label === 'Em evolução' ? 2 : label ? 1 : 0);
+const shortPeriod = (name: string) => name.replace(' trimestre', ' tri.');
 
 export interface AnnualReportViewProps {
   report: AnnualReport;
@@ -24,15 +24,15 @@ export interface AnnualReportViewProps {
   audience: 'staff' | 'family';
 }
 
-/** Boletim do ano: os 4 bimestres lado a lado. Tabela no computador, cartões no celular (mesma marcação). */
+/** Boletim do ano: os 3 trimestres lado a lado. Tabela no computador, cartões no celular (mesma marcação). */
 export function AnnualReportView({ report, institution, audience }: AnnualReportViewProps) {
   const passing = report.passingGrade ? Number(report.passingGrade) : null;
   const note = (
     <>
-      Cada bimestre vale até 10 pontos (soma das atividades).
+      Cada trimestre vale até 10 pontos (soma das atividades).
       {passing !== null && <> Média de referência: {formatDecimal(report.passingGrade)}. Valores abaixo dela aparecem em vermelho com uma seta.</>}
       {audience === 'staff' && <> Regra: {report.ruleLabel}.</>}
-      {' '}A média anual é parcial até o fim do 4º bimestre.
+      {' '}A média anual é parcial até o fim do 3º trimestre.
     </>
   );
   const below = (v: string | null) => passing !== null && v !== null && Number(v) < passing;
@@ -68,7 +68,7 @@ export function AnnualReportView({ report, institution, audience }: AnnualReport
       </header>
 
       {/* Linha do tempo: texto curto visível (cabe no celular) e frase completa para leitores de tela. */}
-      <ol className={s.periods} aria-label="Situação dos bimestres">
+      <ol className={s.periods} aria-label="Situação dos trimestres">
         {report.periods.map((p) => {
           const [short, full] =
             p.visibility === 'PUBLISHED'
@@ -95,7 +95,7 @@ export function AnnualReportView({ report, institution, audience }: AnnualReport
         <section aria-label="Campos de experiências">
           <div className={s.wrap}>
             <table className={cx(s.table, s.infantil)}>
-              <caption className="sr-only">Desenvolvimento por campo de experiência em cada bimestre</caption>
+              <caption className="sr-only">Desenvolvimento por campo de experiência em cada trimestre</caption>
               <thead>
                 <tr>
                   <th scope="col">Campo de experiência</th>
@@ -128,7 +128,7 @@ export function AnnualReportView({ report, institution, audience }: AnnualReport
         <section aria-label="Componentes curriculares">
           <div className={s.wrap}>
             <table className={s.table}>
-              <caption className="sr-only">Pontos por bimestre, média anual e situação por componente curricular</caption>
+              <caption className="sr-only">Pontos por trimestre, média anual e situação por componente curricular</caption>
               <thead>
                 <tr>
                   <th scope="col">Componente</th>
@@ -194,7 +194,7 @@ export function AnnualReportView({ report, institution, audience }: AnnualReport
         <p className="wide-only">
           Frequência no ano: <strong>{formatPercent(report.attendance.percent)}</strong> · {report.attendance.absences}{' '}
           {report.attendance.absences === 1 ? 'falta' : 'faltas'} em {report.attendance.totalClasses} dias letivos registrados
-          {audience === 'family' ? ' (bimestres publicados)' : ''}
+          {audience === 'family' ? ' (trimestres publicados)' : ''}
         </p>
         <p className="mobile-only">
           Frequência <strong>{formatPercent(report.attendance.percent)}</strong>

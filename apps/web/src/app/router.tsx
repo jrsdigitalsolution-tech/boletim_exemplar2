@@ -2,10 +2,14 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { AppLayout } from './layout/AppLayout';
 import { AppShellFallback } from './layout/AppShellFallback';
 import { RouteError } from './RouteError';
-import { RequirePermission, HomeRedirect } from './guards';
+import { RequireLogin, RequirePermission, HomeRedirect } from './guards';
 
 /** Rotas carregadas sob demanda (code splitting por página). */
 const routes: RouteObject[] = [
+  { path: 'entrar', errorElement: <RouteError />, lazy: async () => ({ Component: (await import('../features/auth/LoginPage')).LoginPage }) },
+  {
+    element: <RequireLogin />,
+    children: [
   {
     element: <AppLayout />,
     errorElement: <RouteError />,
@@ -34,6 +38,25 @@ const routes: RouteObject[] = [
         element: <RequirePermission permission="reviewQueue.view" />,
         children: [{ index: true, lazy: async () => ({ Component: (await import('../features/review/ReviewPage')).ReviewPage }) }],
       },
+      {
+        path: 'agenda',
+        element: <RequirePermission permission="agenda.use" />,
+        children: [{ index: true, lazy: async () => ({ Component: (await import('../features/agenda/AgendaPage')).AgendaPage }) }],
+      },
+      {
+        path: 'financeiro',
+        element: <RequirePermission permission="finance.manage" />,
+        children: [{ index: true, lazy: async () => ({ Component: (await import('../features/finance/FinancePage')).FinancePage }) }],
+      },
+      {
+        path: 'cadastros',
+        element: <RequirePermission permission="registry.manage" />,
+        children: [
+          { index: true, lazy: async () => ({ Component: (await import('../features/registry/RegistryPage')).RegistryPage }) },
+          { path: 'alunos/novo', lazy: async () => ({ Component: (await import('../features/registry/StudentRecordPage')).StudentRecordPage }) },
+          { path: 'alunos/:alunoId', lazy: async () => ({ Component: (await import('../features/registry/StudentRecordPage')).StudentRecordPage }) },
+        ],
+      },
       { path: 'inicio', element: <Navigate to="/" replace /> },
       { path: '*', lazy: async () => ({ Component: (await import('./NotFound')).NotFound }) },
     ],
@@ -50,6 +73,8 @@ const routes: RouteObject[] = [
       { path: ':alunoId/boletim', lazy: async () => ({ Component: (await import('../features/family/FamilyPages')).FamilyReportPage }) },
       { path: ':alunoId/frequencia', lazy: async () => ({ Component: (await import('../features/family/FamilyPages')).FamilyAttendancePage }) },
       { path: '*', element: <Navigate to="/familia" replace /> },
+    ],
+  },
     ],
   },
 ];

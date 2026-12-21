@@ -22,6 +22,19 @@ import type {
   Stage,
   Student,
   Teacher,
+  EssentialSection,
+  StaffFunction,
+  StaffRecordInput,
+  ClassRecordInput,
+  SubjectInput,
+  AgendaEvent,
+  AgendaEventInput,
+  StudentRecordInput,
+  AgingBucket,
+  CashEntry,
+  CashEntryInput,
+  CollectionContactInput,
+  InvoiceStatus,
 } from '@semear/contracts';
 import type { GradingRule } from '@semear/grading-engine';
 
@@ -52,10 +65,82 @@ export interface Api {
   /** Conclui a chamada ou, se já concluída, registra uma correção. Exige todos os alunos marcados. */
   completeAttendance(classId: string, date: string, entries: AttendanceEntries, expectedRowVersion: number): Promise<AttendanceSheet>;
   getStudentAttendance(studentId: string): Promise<StudentAttendance>;
-  /** Boletim do ano: os 4 bimestres lado a lado. Para responsáveis, só bimestres publicados. */
+  /** Boletim do ano: os 3 trimestres lado a lado. Para responsáveis, só trimestres publicados. */
   getAnnualReport(studentId: string): Promise<AnnualReport>;
   /** Início do portal das famílias: filhos vinculados e avisos (boletins publicados e faltas). */
   getFamilyHome(): Promise<FamilyHome>;
+  /** Secretaria (permissão `registry.manage`): fichas dos alunos. */
+  listStudentRecords(): Promise<StudentRecordRow[]>;
+  getStudentRecord(studentId: string): Promise<StudentRecord>;
+  /** Cria (id nulo) ou atualiza a ficha. `newPhoto` só quando a foto mudou (já comprimida no aparelho). */
+  saveStudentRecord(input: StudentRecordInput, newPhoto?: Blob): Promise<StudentRecord>;
+  listStaff(): Promise<StaffRow[]>;
+  getStaffRecord(staffId: string): Promise<StaffRecord>;
+  /** Cria ou atualiza a ficha. Com acesso ao sistema, gera o convite: a pessoa só cria a conta com esse e-mail (ADR-0017). */
+  saveStaffRecord(input: StaffRecordInput): Promise<StaffRow>;
+  revokeInvite(staffId: string): Promise<StaffRow>;
+  getClassRecord(classId: string): Promise<ClassRecord>;
+  /** Cria ou altera a turma; professores e coordenação vêm das fichas da equipe. */
+  saveClassRecord(input: ClassRecordInput): Promise<ClassRecord>;
+  listSubjects(): Promise<SubjectRecord[]>;
+  /** Matéria nova ou etapa nova entra nos boletins ainda em edição do trimestre atual. */
+  saveSubject(input: SubjectInput): Promise<SubjectRecord>;
+  /** Agenda: compromissos da própria pessoa e calendário da escola, entre duas datas (inclusive). */
+  listAgenda(from: string, to: string): Promise<AgendaEvent[]>;
+  saveAgendaEvent(input: AgendaEventInput): Promise<AgendaEvent>;
+  deleteAgendaEvent(eventId: string): Promise<void>;
+  /** Aniversariantes do mês (AAAA-MM) nas turmas da pessoa; a gestão vê todos. */
+  listBirthdays(month: string): Promise<Birthday[]>;
+
+  /** Financeiro (só gestão): saldo mês a mês do ano, lançamentos de um mês e inadimplência. */
+  getCashFlow(year: string): Promise<CashFlow>;
+  listCashEntries(month: string): Promise<CashEntry[]>;
+  saveCashEntry(input: CashEntryInput): Promise<CashEntry>;
+  deleteCashEntry(entryId: string): Promise<void>;
+  listDelinquency(): Promise<Delinquency>;
+  getFamilyAccount(studentId: string): Promise<FamilyAccount>;
+  payInvoice(invoiceId: string, paidOn: string): Promise<void>;
+  registerCollectionContact(input: CollectionContactInput): Promise<void>;
+}
+
+export interface StudentRecord extends StudentRecordInput {
+  id: string;
+  /** Endereço temporário da foto (só em memória). */
+  photoUrl: string | null;
+  updatedAt: string;
+  updatedByName: string;
+}
+
+export interface StudentRecordRow {
+  id: string;
+  name: string;
+  socialName: string;
+  registration: string;
+  classId: string;
+  className: string;
+  guardians: number;
+  missing: EssentialSection[];
+  /** Só o aviso; o detalhe fica na ficha. */
+  healthAlert: boolean;
+  restriction: boolean;
+}
+
+export interface StaffRow {
+  id: string;
+  name: string;
+  function: StaffFunction;
+  classNames: string[];
+  /** `sem_acesso`: colaborador só com ficha, sem login. */
+  status: 'ativo' | 'convite_pendente' | 'convite_revogado' | 'sem_acesso';
+  /** E-mail mascarado: a lista não expõe o endereço inteiro. */
+  emailMasked: string;
+  invitedAt: string | null;
+  expiresAt: string | null;
+}
+
+export interface StaffRecord extends StaffRecordInput {
+  id: string;
+  status: StaffRow['status'];
 }
 
 export interface AnnualPeriod {
@@ -77,17 +162,17 @@ export interface AnnualReport {
   ruleLabel: string;
   passingGrade: string | null;
   periods: AnnualPeriod[];
-  /** Fundamental: pontos de cada bimestre (`null` = indisponível) e média anual. A frequência é a do ano, em `attendance`. */
+  /** Fundamental: pontos de cada trimestre (`null` = indisponível) e média anual. A frequência é a do ano, em `attendance`. */
   components: {
     id: string;
     name: string;
     values: (string | null)[];
-    /** Média dos bimestres disponíveis (parcial até o fim do ano). */
+    /** Média dos trimestres disponíveis (parcial até o fim do ano). */
     mean: string | null;
-    /** Situação só quando os 4 bimestres estão disponíveis. */
+    /** Situação só quando os 3 trimestres estão disponíveis. */
     outcome: 'MET' | 'NOT_MET' | 'NO_CRITERION' | 'INCOMPLETE';
   }[];
-  /** Educação Infantil: indicador de cada campo de experiência por bimestre. */
+  /** Educação Infantil: indicador de cada campo de experiência por trimestre. */
   fields: { id: string; name: string; indicators: (string | null)[] }[];
   opinions: (string | null)[];
   attendance: { totalClasses: number; absences: number; percent: string | null };
@@ -102,7 +187,7 @@ export interface FamilyChild {
   illustration: ClassGroup['illustration'];
   teachers: string[];
   currentPeriodName: string;
-  /** Frequência nas chamadas do bimestre atual. */
+  /** Frequência nas chamadas do trimestre atual. */
   attendancePercent: string | null;
   absencesInPeriod: number;
   latestReport: { periodId: string; periodName: string; publishedAt: string } | null;
@@ -188,6 +273,8 @@ export interface StudentRow {
   reportCard: ReportCardSummary;
   /** Faltas consecutivas mais recentes nas chamadas concluídas. */
   absenceStreak: number;
+  /** Cuidados do dia (fictícios, "a validar"): saúde só como aviso, sem o detalhe. */
+  care: { healthAlert: boolean; pickupToday: { name: string; relationship: string } | null; authorizedPickups: number };
 }
 
 export interface StudentProfile {
@@ -196,6 +283,8 @@ export interface StudentProfile {
   ageYears: number;
   /** Presente apenas para perfis com permissão `guardians.view`. */
   guardians: Guardian[] | null;
+  /** Detalhe de saúde (dado sensível): mesma permissão dos responsáveis; `null` sem permissão ou sem registro. */
+  health: string | null;
   currentReport: ReportCardSummary;
   attendancePercent: string | null;
 }
@@ -289,4 +378,81 @@ export class ConflictError<S = ReportCardConflict> extends ApiError {
     super(409, message);
     this.name = 'ConflictError';
   }
+}
+
+export interface ClassRecord extends ClassRecordInput {
+  id: string;
+  studentCount: number;
+}
+
+export interface SubjectRecord extends SubjectInput {
+  id: string;
+  /** Há notas ou pareceres lançados nesta matéria. */
+  inUse: boolean;
+}
+
+export interface Birthday {
+  studentId: string;
+  name: string;
+  day: number;
+  className: string;
+}
+
+export interface CashMonth {
+  month: string;
+  incomeCents: number;
+  expenseCents: number;
+  forecastIncomeCents: number;
+  forecastExpenseCents: number;
+}
+export interface CashFlow {
+  /** Saldo em caixa no início do ano (fictício). */
+  openingCents: number;
+  months: CashMonth[];
+}
+
+export interface Invoice {
+  id: string;
+  competence: string;
+  dueDate: string;
+  amountCents: number;
+  paidOn: string | null;
+  status: InvoiceStatus;
+}
+export interface CollectionContact {
+  id: string;
+  date: string;
+  channel: CollectionContactInput['channel'];
+  outcome: CollectionContactInput['outcome'];
+  promisedOn: string;
+  installments: number;
+  note: string;
+  byName: string;
+}
+/** Uma linha por aluno com mensalidade vencida ou em acordo. */
+export interface DelinquentRow {
+  studentId: string;
+  studentName: string;
+  className: string;
+  guardianName: string;
+  overdueCount: number;
+  overdueCents: number;
+  daysLate: number;
+  bucket: AgingBucket;
+  inAgreement: boolean;
+  lastContact: Pick<CollectionContact, 'date' | 'outcome'> | null;
+}
+export interface Delinquency {
+  rows: DelinquentRow[];
+  /** Alunos com mensalidade no ano, para a taxa de inadimplência. */
+  billedStudents: number;
+  /** Total vencido e não pago, em centavos. */
+  overdueCents: number;
+  /** Faturado até hoje (mensalidades vencidas, pagas ou não). */
+  billedCents: number;
+}
+export interface FamilyAccount {
+  row: Omit<DelinquentRow, 'lastContact'>;
+  invoices: Invoice[];
+  contacts: CollectionContact[];
 }

@@ -35,7 +35,9 @@ test.describe('chamada diária — docente', () => {
     await expect(classCard(page, '6º ano A')).toContainText('Falta a chamada de hoje');
     await classCard(page, '6º ano A').getByRole('link', { name: 'Fazer chamada' }).click();
     await expect(page).toHaveURL(/\/turmas\/c6\/chamada$/);
-    await expect(page.getByRole('navigation', { name: 'Seções da turma' }).getByRole('link', { name: /Chamada/ })).toHaveAttribute('aria-current', 'page');
+    // Celular: sem abas na turma; a Chamada acende no menu de baixo.
+    const sections = page.getByRole('navigation', { name: isMobile ? 'Navegação principal (móvel)' : 'Seções da turma' });
+    await expect(sections.getByRole('link', { name: /Chamada/ })).toHaveAttribute('aria-current', 'page');
     await expect(currentDay(page)).toHaveAccessibleName(/chamada pendente/);
 
     const conclude = page.getByRole('button', { name: 'Concluir chamada' });
@@ -70,10 +72,8 @@ test.describe('chamada diária — docente', () => {
     await expect(marked(page)).toHaveText(new RegExp(`${n}`));
     await expectMark(page, first, 'Falta');
     await expect(saveStatus(page)).toHaveAttribute('data-status', 'saved', { timeout: 10_000 });
-    // Volta ao topo: com a página rolada, o botão Histórico fica sob a barra fixa e o axe conta a sobreposição como alvo pequeno.
-    await page.evaluate(() => scrollTo(0, 0));
-    // Espera o rótulo "voltar" da barra terminar de reaparecer (no meio da transição, o contraste fica baixo).
-    await page.waitForFunction(() => [...document.querySelectorAll('[data-topbar] [class*="backLabel"]')].every((e) => getComputedStyle(e).opacity === '1'));
+    // Rola até o fim: ali nenhuma linha fica sob a barra fixa de ações (o axe conta a sobreposição como alvo pequeno).
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     await expectAccessible(page, 'chamada (docente, preenchida)');
 
     await conclude.click();
@@ -233,9 +233,9 @@ test.describe('chamada diária — gestão', () => {
   });
 
   test('editor do boletim mostra a frequência da chamada, sem campos para digitar', async ({ page }) => {
-    for (const url of ['/turmas/c1/boletins/p4', '/turmas/c6/boletins/p4']) {
+    for (const url of ['/turmas/c1/boletins/p3', '/turmas/c6/boletins/p3']) {
       await page.goto(url);
-      const freq = page.getByRole('region', { name: 'Frequência no bimestre' });
+      const freq = page.getByRole('region', { name: 'Frequência no trimestre' });
       await expect(freq).toContainText(/Da chamada diária: \d+ faltas? .*em \d+ dias? registrados?/);
       await expect(freq).toContainText('%');
       await expect(page.getByRole('textbox', { name: /Aulas dadas|Dias letivos|^Faltas$/ })).toHaveCount(0);

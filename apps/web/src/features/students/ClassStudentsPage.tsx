@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { AlertCircle, ArrowUpDown, ChevronRight, ClipboardPen, Clock3, Filter } from 'lucide-react';
+import { AlertCircle, ArrowUpDown, ChevronRight, ClipboardPen, Clock3, Filter, HeartPulse, UserCheck, Users } from 'lucide-react';
 import { Sprout } from '@semear/illustrations';
 import { Avatar, buttonClass, ChipSelect, cx, EmptyState, LoadingRegion, Pagination, SearchField, Skeleton, type SortDirection } from '@semear/ui';
 import { api, qk, type StudentQuery, type StudentRow, type StudentStatusFilter } from '../../lib/api';
@@ -42,7 +42,7 @@ export function buildStudentQuery(p: { q: string; status: StudentStatusFilter; s
 
 export function ClassStudentsPage() {
   const { turmaId = '' } = useParams();
-  const { can } = useSession();
+  const { can, profile } = useSession();
   const isMobile = useIsMobile();
   const [params, setParams] = useSearchParams();
   // A busca pode conter nomes de crianças: fica só em memória, nunca na URL (histórico/logs).
@@ -91,6 +91,7 @@ export function ClassStudentsPage() {
         section="alunos"
         actions={
           c &&
+          !(isMobile && profile === 'professor') && // docente no celular: Boletins está no menu de baixo
           can('reportCard.edit', { classId: c.group.id }) && (
             <Link
               to={`/turmas/${c.group.id}/boletins/${c.currentPeriod.id}`}
@@ -250,27 +251,64 @@ function Passport({ row, className }: { row: StudentRow; className: string }) {
           </span>
         </span>
       </span>
-      <span className={s.passportStamp}>
-        <span className={cx(s.bigStamp, s[`tone-${ui.tone}`])}>
-          <small>Boletim</small>
-          <span>
-            <StateIcon aria-hidden size={16} /> {ui.label}
+      {/* Cuidados do dia: quem busca hoje e aviso de saúde (o detalhe fica no perfil, só para quem pode ver). */}
+      <span className={s.care}>
+        {row.care.pickupToday ? (
+          <span className={cx(s.careRow, s.careNotice)}>
+            <UserCheck aria-hidden size={16} />
+            <span>
+              <small>Hoje quem busca</small>
+              {row.care.pickupToday.name} ({row.care.pickupToday.relationship.toLowerCase()})
+            </span>
           </span>
-        </span>
-      </span>
-      <span className={s.passportFoot}>
-        {pending && (
-          <span className={s.pendingChip}>
-            <AlertCircle aria-hidden size={14} /> {reportCard.pendingCount} {reportCard.pendingCount === 1 ? 'pendência' : 'pendências'}
+        ) : (
+          <span className={s.careRow}>
+            <Users aria-hidden size={16} />
+            <span>
+              <small>Busca</small>
+              {row.care.authorizedPickups} {row.care.authorizedPickups === 1 ? 'responsável autorizado' : 'responsáveis autorizados'}
+            </span>
           </span>
         )}
-        <AbsenceStreakBadge count={row.absenceStreak} />
+        {row.care.healthAlert && (
+          <span className={cx(s.careRow, s.careHealth)}>
+            <HeartPulse aria-hidden size={16} />
+            <span>
+              <small>Saúde</small>
+              Atenção: ver no perfil
+            </span>
+          </span>
+        )}
+        {/* Tudo empilhado, no mesmo molde: ícone, rótulo pequeno e o valor (a cor fica no ícone e no valor). */}
+        <span className={cx(s.careRow, s[`ink-${ui.tone}`])}>
+          <StateIcon aria-hidden size={16} />
+          <span>
+            <small>Boletim</small>
+            <strong>{ui.label}</strong>
+          </span>
+        </span>
+        {pending && (
+          <span className={cx(s.careRow, s['ink-danger'])}>
+            <AlertCircle aria-hidden size={16} />
+            <span>
+              <small>Pendências</small>
+              <strong>{reportCard.pendingCount}</strong>
+            </span>
+          </span>
+        )}
+      </span>
+      {row.absenceStreak > 0 && (
+        <span className={s.passportFoot}>
+          <AbsenceStreakBadge count={row.absenceStreak} />
+        </span>
+      )}
+      <span className={s.openProfile}>
         <span className={s.updatedInline}>
           <Clock3 aria-hidden size={12} /> Atualizado {formatRelative(reportCard.updatedAt)}
         </span>
-      </span>
-      <span className={s.openProfile}>
-        Abrir perfil <ChevronRight aria-hidden size={16} />
+        <span>
+          Abrir perfil <ChevronRight aria-hidden size={16} />
+        </span>
       </span>
     </Link>
   );

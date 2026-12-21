@@ -18,7 +18,7 @@ export function RollAttendance({ ctx, totals }: { ctx: SchoolContext; totals: At
   const pending = totals ? totals.schoolDays - totals.recordedDays : 0;
   return (
     <section className={s.attendance} aria-labelledby="frequencia-boletim">
-      <h3 id="frequencia-boletim">Frequência no bimestre</h3>
+      <h3 id="frequencia-boletim">Frequência no trimestre</h3>
       <p className={s.attPercent}>
         <strong>{formatPercent(safeAttendance(ctx.rule, att.totalClasses, att.absences)?.percent)}</strong>
       </p>

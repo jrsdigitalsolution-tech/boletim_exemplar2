@@ -20,8 +20,8 @@
 .identName { flex-basis: 100%; }
 .identName dd { font: 700 1.1875rem/1.3 var(--font-display); white-space: normal; }
 
-/* Linha do tempo dos bimestres: 4 passos ligados por um trilho (sempre numa linha). */
-.periods { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+/* Linha do tempo dos trimestres: 3 passos ligados por um trilho (sempre numa linha). */
+.periods { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
 .periods li { position: relative; display: grid; justify-items: center; gap: 2px; text-align: center; font: var(--text-caption); color: var(--color-text-muted); }
 /* Trilho entre os passos: azul até onde já foi publicado. */
 .periods li + li::before { content: ''; position: absolute; top: 13px; right: calc(50% + 18px); width: calc(100% - 36px); height: 2px; border-radius: 2px; background: var(--color-divider); }
@@ -73,24 +73,30 @@
 @container annual (max-width: 620px) {
   .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .table tbody { display: grid; }
-  .table tbody tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; gap: var(--space-3) 0; padding: var(--space-4) 0; border-bottom: 1px solid var(--color-divider); }
+  .table tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: var(--space-3) 0; padding: var(--space-4) 0; border-bottom: 1px solid var(--color-divider); }
   .table tbody tr:last-child { border-bottom: 0; }
   .table tbody tr:hover { background: none; }
   .table th, .table td { padding: 0; border: 0; }
-  .table tbody th { grid-column: 1 / 3; grid-row: 1; font: 700 1rem/1.3 var(--font-display); }
-  /* Notas dos bimestres: quatro colunas divididas por fios finos. */
+  .table tbody th { grid-column: 1 / -1; font: 700 1rem/1.3 var(--font-display); }
+  /* Notas dos trimestres: três colunas divididas por fios finos. */
   .periodCell, .infantil td { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center !important; }
   .periodCell + .periodCell { box-shadow: inset 1px 0 0 var(--color-divider); }
   .periodCell::before, .infantil td::before { content: attr(data-label); font: 500 0.75rem/1.2 var(--font-text); color: var(--color-text-muted); }
   .periodCell .value { font-size: 1rem; }
-  .infantil tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+  .infantil tbody tr { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
   .infantil td { align-items: flex-start; padding: var(--space-2) !important; border-radius: var(--radius-md); background: var(--color-surface-muted); text-align: left !important; }
   .infantil tbody th { grid-column: 1 / -1; }
   /* Resultado do ano: faixa da média com rótulo por extenso e número grande, centralizados. */
   .mean { display: grid; justify-items: center; gap: 2px; grid-column: 1 / -1; padding: var(--space-2) var(--space-3) !important; border-radius: var(--radius-md); text-align: center !important; }
   .mean::before { content: attr(data-label); font: 500 0.75rem/1.2 var(--font-text); color: var(--color-text-muted); }
   .mean strong { font-size: 1.5rem; }
-  .outcome { grid-column: 3 / -1; grid-row: 1; justify-self: end; }
+  /* Situação logo abaixo da média: o nome da matéria fica com a linha inteira e nunca é cortado. */
+  .outcome { grid-column: 1 / -1; justify-self: center; }
+}
+/* Tela estreita: no Infantil cada trimestre vira uma linha (trimestre à esquerda, nível à direita), sem cortar "Consolidando". */
+@container annual (max-width: 360px) {
+  .infantil tbody tr { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  .infantil td { flex-direction: row; align-items: center; justify-content: space-between; }
 }
 /* Celular: o boletim perde a moldura; quem o exibe dá a placa branca (perfil: folha do documento; portal: placa da página). */
 @container page (max-width: 520px) {

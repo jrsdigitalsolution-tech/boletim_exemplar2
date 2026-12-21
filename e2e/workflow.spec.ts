@@ -51,7 +51,7 @@ test.describe('revisão e publicação (gestão)', () => {
       window.dispatchEvent(new PopStateEvent('popstate'));
     }, href!);
     await expect(profileSection(page, 'Histórico')).toBeVisible();
-    await expect(page.getByText('4º bimestre · versão 1')).toBeVisible();
+    await expect(page.getByText('3º trimestre · versão 1')).toBeVisible();
     await expect(page.getByText('Vigente').first()).toBeVisible();
     await expect(page.getByText('Integridade verificada').first()).toBeVisible();
     await expect(page.getByText('Conteúdo divergente do hash')).toHaveCount(0);

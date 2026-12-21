@@ -49,11 +49,12 @@ export function InfantilForm({ ctx, readOnly, attendance }: { ctx: SchoolContext
             name={`fields.${f.id}.indicatorId`}
             render={({ field }) => (
               <RadioGroup
-                label={isMobile ? 'Desenvolvimento no campo' : 'Como a criança tem se desenvolvido neste campo'}
+                label={isMobile ? 'Evolução no campo' : 'Como a criança tem se desenvolvido neste campo'}
                 options={ctx.indicators.map((i) => ({ id: i.id, label: i.label, description: i.description }))}
                 value={field.value}
                 onChange={field.onChange}
                 isDisabled={readOnly}
+                className={s.levels}
               />
             )}
           />

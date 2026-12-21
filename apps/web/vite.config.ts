@@ -12,9 +12,9 @@ const csp = (scriptSrc: string) =>
     "default-src 'self'",
     `script-src ${scriptSrc}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    "img-src 'self' data: blob: https://*.supabase.co",
     "font-src 'self'",
-    "connect-src 'self' ws://localhost:* ws://127.0.0.1:*",
+    "connect-src 'self' ws://localhost:* ws://127.0.0.1:* https://*.supabase.co wss://*.supabase.co",
     "frame-ancestors 'none'",
     "base-uri 'none'",
     "form-action 'self'",
@@ -32,6 +32,9 @@ const securityHeaders = (scriptSrc: string) => ({
 
 export default defineConfig({
   plugins: [react()],
+  // Variáveis VITE_* lidas do .env da raiz do repositório (preenchido só pelo proprietário).
+  // Só as que começam com VITE_ chegam ao navegador; o resto do .env nunca sai do computador.
+  envDir: '../..',
   // Desenvolvimento local: o Vite injeta um script inline (preâmbulo do React Refresh) que a CSP estrita
   // bloqueava, deixando a página em branco. Só aqui scripts inline são permitidos; preview e produção
   // mantêm `script-src 'self'` (o build não tem scripts inline).

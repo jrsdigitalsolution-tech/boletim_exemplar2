@@ -1,0 +1,336 @@
+/* Ficha do aluno (computador primeiro): carteirinha e índice fixos à esquerda, seções à direita. */
+.layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+.side {
+  position: sticky;
+  top: calc(var(--topbar-height) + var(--space-4));
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Carteirinha: faixa azul da escola e a foto 3x4 presa por cima. */
+.idCard {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-5) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+  text-align: center;
+}
+.idCard::before {
+  content: '';
+  justify-self: stretch;
+  height: 56px;
+  margin: 0 calc(-1 * var(--space-5)) -64px;
+  background: var(--brand-gradient);
+}
+.photoFrame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  aspect-ratio: 3 / 4;
+  border: 4px solid var(--white);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  box-shadow: var(--shadow-2);
+  color: var(--color-primary);
+  font: 700 1.75rem/1 var(--font-display);
+  overflow: hidden;
+}
+.photoFrame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.idText {
+  display: grid;
+  gap: 2px;
+  font: var(--text-body-sm);
+  color: var(--color-text-muted);
+}
+.idText strong {
+  font: var(--text-h3);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+.photoActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.photoNote {
+  margin: 0;
+  font: var(--text-caption);
+  color: var(--color-text-subtle);
+}
+.photoError {
+  color: var(--color-danger);
+}
+
+/* Índice das seções, com a situação por extenso. */
+.index {
+  padding: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-xl);
+}
+.index ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.indexLink {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  column-gap: var(--space-3);
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.indexLink:hover {
+  background: var(--color-surface-muted);
+}
+.indexLink svg {
+  grid-row: span 2;
+  color: var(--color-primary);
+}
+.indexTitle {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.indexStatus {
+  font: var(--text-caption);
+  color: var(--color-text-subtle);
+}
+.todo {
+  color: var(--color-warning);
+}
+.bad {
+  color: var(--color-danger);
+}
+
+/* Seções */
+.sheet {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.section {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-1);
+  scroll-margin-top: calc(var(--topbar-height) + var(--space-4));
+}
+.section > button {
+  justify-self: start;
+}
+.sectionHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.sectionHead h2 {
+  margin: 0;
+  font: var(--text-h2);
+}
+.sectionIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-soft);
+  color: var(--color-primary);
+}
+.lock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+  white-space: nowrap;
+}
+.hint {
+  margin: calc(-1 * var(--space-2)) 0 0;
+  max-width: 72ch;
+  font: var(--text-body-sm);
+  color: var(--color-text-muted);
+}
+.sectionError {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font: var(--text-body-sm);
+}
+.empty {
+  margin: 0;
+  font: var(--text-body-sm);
+  color: var(--color-text-subtle);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.span2 {
+  grid-column: 1 / -1;
+}
+/* Identificação numa linha só no computador largo (decisão do dono, 21/12/2026). */
+@media (min-width: 1280px) {
+  .idGrid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(150px, 1fr) minmax(0, 0.9fr) minmax(0, 1.5fr);
+  }
+  /* Responsável em duas linhas: nome, parentesco e CPF; celular e e-mail. */
+  .guardGrid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .guardGrid > .wide {
+    grid-column: span 2;
+  }
+  /* Endereço em duas linhas: CEP, rua e número; complemento, bairro, cidade e estado. */
+  .addrGrid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .addrGrid > :nth-child(1) { grid-column: span 3; }
+  .addrGrid > :nth-child(2) { grid-column: span 7; }
+  .addrGrid > :nth-child(3) { grid-column: span 2; }
+  .addrGrid > :nth-child(n + 4) { grid-column: span 3; }
+}
+
+/* Item repetível (responsável, pessoa, registro): folha porcelana dentro da seção. */
+.item {
+  position: relative;
+  margin: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  min-width: 0;
+}
+.itemHead {
+  float: left;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  padding: 0 56px 0 0;
+  font: var(--text-h3);
+}
+.itemHead ~ * {
+  clear: both;
+}
+.remove {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+.tag {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  font: var(--text-caption);
+}
+.switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin-top: var(--space-4);
+}
+.docRow {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: end;
+}
+.consents {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.consent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 56px;
+  border-bottom: 1px solid var(--color-divider);
+}
+.consent:last-child {
+  border-bottom: 0;
+}
+.consent > :last-child:not(:first-child) {
+  width: min(280px, 100%);
+}
+
+/* Barra de salvar: fica presa ao pé da tela enquanto a ficha rola. */
+.saveBar {
+  position: sticky;
+  bottom: var(--space-4);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-3);
+}
+.saveState {
+  margin: 0 auto 0 0;
+  font: var(--text-body-sm);
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 1023px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .side {
+    position: static;
+  }
+}
+@media (max-width: 767px) {
+  .section {
+    padding: var(--space-4);
+  }
+  .grid,
+  .docRow {
+    grid-template-columns: 1fr;
+  }
+  .saveBar {
+    bottom: calc(var(--space-2) + var(--safe-bottom));
+    flex-wrap: wrap;
+  }
+  .saveState {
+    flex-basis: 100%;
+  }
+}

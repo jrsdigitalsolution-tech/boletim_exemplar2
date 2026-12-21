@@ -32,7 +32,6 @@ import {
 import { computeAnnualResult, computeAttendance, computePeriodResult, type PeriodResult } from '@semear/grading-engine';
 import {
   attendanceSheetId,
-  componentsFor,
   createDb,
   demoFamily,
   currentPeriodId,
@@ -45,9 +44,11 @@ import {
   schoolYears,
   stageKindOf,
   stages,
-  components,
   type Db,
 } from './seed';
+import { createAgenda } from './mock-agenda';
+import { createFinance } from './mock-finance';
+import { createRegistry } from './mock-registry';
 import {
   ApiError,
   ConflictError,
@@ -365,7 +366,7 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
       components:
         stage.kind === 'INFANTIL'
           ? []
-          : componentsFor(stage.kind).map((comp) => {
+          : db.components.filter((c) => c.stageKinds.includes(stage.kind)).map((comp) => {
               const results = fund.map((d) => (d?.components[comp.id] ? tryPeriod(d.components[comp.id]!.assessments) : null));
               const complete = results.filter((r): r is PeriodResult => r?.status === 'COMPLETE');
               const all = results.every((r) => r?.status === 'COMPLETE');
@@ -393,7 +394,13 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
     };
   }
 
+  const registry = createRegistry(db, { call, guard: (p) => guard(p), actorName, now: fmtNow });
+  const agenda = createAgenda(db, { call, guard: (p) => guard(p), actorName });
+  const finance = createFinance(db, { call, guard: (p) => guard(p), actorName });
   const api: Api = {
+    ...registry,
+    ...agenda,
+    ...finance,
     getContext: () =>
       call(() => ({
         today: db.today,
@@ -403,7 +410,7 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
         periods,
         currentPeriodId,
         rule,
-        components,
+        components: db.components,
         experienceFields,
         indicators,
       })),
@@ -523,7 +530,16 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
         const norm = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
         let rows: StudentRow[] = db.students
           .filter((s) => s.classId === classId)
-          .map((student) => ({ student, reportCard: db.reportCards.get(reportCardId(student.id, currentPeriodId))!, absenceStreak: streakOf(student.id, classId) }));
+          .map((student) => ({
+            student,
+            reportCard: db.reportCards.get(reportCardId(student.id, currentPeriodId))!,
+            absenceStreak: streakOf(student.id, classId),
+            care: {
+              healthAlert: !!db.care.get(student.id)?.health,
+              pickupToday: db.care.get(student.id)?.pickupToday ?? null,
+              authorizedPickups: db.guardians.get(student.id)?.length ?? 0,
+            },
+          }));
         if (q.q?.trim()) rows = rows.filter((r) => norm(r.student.name).includes(norm(q.q!)) || r.student.registration.includes(q.q!.trim()));
         if (q.status === 'pending') rows = rows.filter((r) => isEditable(r.reportCard.state));
         if (q.status === 'review') rows = rows.filter((r) => r.reportCard.state === 'AWAITING_REVIEW' || r.reportCard.state === 'APPROVED');
@@ -558,6 +574,7 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
           summary: classSummary(s.classId),
           ageYears: age,
           guardians: can(actor, 'guardians.view', { institutionId: institution.id, classId: s.classId }) ? (db.guardians.get(s.id) ?? []) : null,
+          health: can(actor, 'guardians.view', { institutionId: institution.id, classId: s.classId }) ? (db.care.get(s.id)?.health ?? null) : null,
           currentReport: current,
           attendancePercent: computeAttendance(rule, att.totalClasses, att.absences).percent,
         };
@@ -692,7 +709,7 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
         return {
           kind: 'FUNDAMENTAL',
           periods,
-          components: componentsFor(kind).map((c) => ({
+          components: db.components.filter((c) => c.stageKinds.includes(kind)).map((c) => ({
             id: c.id,
             name: c.name,
             values: drafts.map((d) => {
@@ -819,7 +836,7 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
               href: `/familia/${id}/boletim`,
             });
           }
-          // Aviso de falta somente no portal (decisão do proprietário): uma entrada por falta do bimestre atual.
+          // Aviso de falta somente no portal (decisão do proprietário): uma entrada por falta do trimestre atual.
           for (const date of schoolDaysBetween(currentPeriod.startsOn, db.today)) {
             const sh = db.attendance.get(attendanceSheetId(c.id, date));
             const e = sh?.status === 'COMPLETED' ? sh.entries[id] : null;

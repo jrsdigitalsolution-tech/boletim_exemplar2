@@ -1,0 +1,518 @@
+/* Financeiro: visual corporativo e sóbrio (tabelas, números alinhados, poucas cores). Tela de computador. */
+.page {
+  display: grid;
+  gap: var(--space-5);
+}
+.stack {
+  display: grid;
+  gap: var(--space-5);
+}
+.stack > * {
+  min-width: 0;
+}
+
+/* Extrato: o único bloco marinho da página. Saldo e curva do ano em cima, razão do mês embaixo. */
+.statement {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 2fr);
+  border-radius: var(--radius-lg);
+  background: var(--navy-900);
+  color: var(--white);
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
+}
+.balance {
+  display: grid;
+  align-content: center;
+  gap: var(--space-1);
+  padding: var(--space-6) var(--space-6) var(--space-5);
+}
+.balance h2 {
+  margin: 0;
+  color: var(--blue-200);
+  font: var(--text-body-sm);
+  font-weight: 600;
+}
+.balanceValue {
+  font: var(--text-h1);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.balance p {
+  max-width: 34ch;
+  margin: var(--space-1) 0 0;
+  color: var(--blue-200);
+  font: var(--text-body-sm);
+}
+.curve {
+  align-self: end;
+  padding: var(--space-4) var(--space-4) 0 0;
+}
+.ledger {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+}
+.ledgerItem {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-4) var(--space-6);
+}
+.ledgerItem + .ledgerItem {
+  border-inline-start: 1px solid rgb(255 255 255 / 0.14);
+}
+.ledgerItem dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--blue-200);
+  font: var(--text-body-sm);
+  font-weight: 600;
+}
+.ledgerItem dd {
+  margin: 0;
+}
+.ledgerValue {
+  font: var(--text-h3);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ledgerHint {
+  color: var(--blue-200);
+  font: var(--text-caption);
+}
+/* tons sobre o marinho (contraste conferido nos tokens) */
+.on-positive {
+  color: var(--lime);
+}
+.on-negative {
+  color: var(--color-danger-soft);
+}
+
+/* Abas em pasta (estilos de Registry.module.css): o primeiro painel encosta na aba */
+.tabPanel {
+  outline: none;
+}
+.tabPanel[data-focus-visible] {
+  box-shadow: 0 0 0 2px var(--color-focus-ring);
+  border-radius: var(--radius-sm);
+}
+.tabPanel > .panel,
+.tabPanel > .stack > .panel:first-child {
+  border-top-left-radius: 0;
+}
+
+/* Painéis */
+.panel {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+}
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+.panelHead > div:first-child {
+  flex: 1;
+  min-width: 240px;
+}
+.panelHead h2 {
+  margin: 0;
+  font: var(--text-h3);
+  font-weight: 700;
+}
+.panelHead p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font: var(--text-body-sm);
+}
+/* Demonstrativo do ano: 1ª coluna com o nome da linha, 12 colunas iguais; as barras ocupam as mesmas 12 colunas */
+.statementGrid {
+  --label: 112px;
+  display: grid;
+  overflow-x: auto;
+}
+.bars {
+  margin-inline-start: var(--label);
+  border-bottom: 1px solid var(--color-divider);
+}
+.matrix {
+  width: 100%;
+  min-width: 640px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font: var(--text-body-sm);
+}
+.matrix th:first-child {
+  width: var(--label);
+  text-align: left;
+}
+.matrix thead th {
+  padding: var(--space-1) 0;
+  text-align: center;
+}
+.matrix thead .linkButton {
+  min-height: 32px;
+  padding-inline: var(--space-2);
+  font: var(--text-body-sm);
+  font-weight: 700;
+}
+.matrix tbody th {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+.matrix td {
+  padding: var(--space-2) var(--space-1);
+  text-align: center;
+}
+.matrix tbody tr {
+  border-top: 1px solid var(--color-divider);
+}
+.matrix tbody tr:last-child {
+  border-top: 2px solid var(--color-text);
+}
+.future {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+/* mês atual: faixa azul bem clara em toda a coluna */
+.nowCol {
+  background: var(--color-accent-soft);
+}
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+  font: var(--text-body-sm);
+}
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.legend i + * {
+  margin-inline-end: var(--space-2);
+}
+.swatchIn {
+  background: var(--color-chart-series);
+}
+.swatchOut {
+  background: var(--color-danger);
+}
+.monthStep {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.monthStep h2 {
+  min-width: 11ch;
+}
+.subTitle {
+  margin: 0 0 var(--space-2);
+  font: var(--text-body);
+  font-weight: 700;
+}
+.chart {
+  margin-inline: calc(var(--space-2) * -1);
+}
+/* tabelas do financeiro: linhas mais baixas, números alinhados */
+.panel td,
+.panel th {
+  padding-block: var(--space-2);
+}
+
+/* Números */
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.strong {
+  font-weight: 700;
+}
+.positive {
+  color: var(--color-success);
+}
+.negative {
+  color: var(--color-danger);
+}
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: var(--text-body-sm);
+}
+.desc {
+  display: grid;
+}
+.desc small {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+.linkButton {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: var(--text-body);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.linkButton:hover {
+  text-decoration: underline;
+}
+.linkButton:focus-visible,
+.bucket:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+.linkActive {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-5);
+  border: 1px dashed var(--color-divider);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+}
+.note {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font: var(--text-caption);
+}
+
+/* Faixas de atraso: uma barra de distribuição e a legenda clicável */
+.distribution {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+}
+.distribution i {
+  flex-basis: 0;
+  min-width: 4px;
+  background: var(--bar);
+}
+.buckets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-divider);
+}
+.buckets li + li {
+  border-inline-start: 1px solid var(--color-divider);
+}
+.bucket {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+.bucket:hover {
+  background: var(--color-surface-muted);
+}
+.bucketName {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font: var(--text-body-sm);
+  font-weight: 600;
+}
+.bucketName i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--bar);
+}
+.bucket strong {
+  font: var(--text-h3);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.bucket small {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+.bucket-ate30 {
+  --bar: var(--color-info);
+}
+.bucket-ate60 {
+  --bar: var(--color-warning);
+}
+.bucket-ate90 {
+  --bar: var(--color-danger);
+}
+/* mais de 90 dias: mesma cor com hachura, para não depender só da cor */
+.bucket-mais90 {
+  --bar: repeating-linear-gradient(135deg, var(--color-danger) 0 3px, var(--color-danger-soft) 3px 5px);
+}
+.bucketActive {
+  box-shadow: inset 0 -3px 0 var(--color-primary);
+}
+.bucketActive .bucketName {
+  color: var(--color-primary);
+}
+
+.search {
+  width: 260px;
+}
+.filter {
+  width: 200px;
+}
+
+/* Conta da família */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+.facts div {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+.facts dt {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.history {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.history li {
+  display: grid;
+  gap: 2px;
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--color-divider);
+}
+.history span,
+.history small {
+  color: var(--color-text-muted);
+  font: var(--text-body-sm);
+}
+
+/* Formulários */
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-2);
+  align-items: start;
+}
+/* Escolha em cartões (ChoiceCards); a cor só aparece no escolhido */
+.choiceGroup {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-5);
+}
+.choiceLegend { grid-column: 1 / -1; font: var(--text-body-sm); font-weight: 600; color: var(--color-text); }
+.choiceCard {
+  --tone: var(--color-primary);
+  --tone-soft: var(--color-accent-soft);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard);
+}
+.choiceDanger {
+  --tone: var(--color-danger);
+  --tone-soft: var(--color-danger-soft);
+}
+.choiceCard[data-hovered] { border-color: var(--tone); }
+.choiceCard[data-selected] {
+  border-color: var(--tone);
+  background: var(--tone-soft);
+  box-shadow: inset 0 0 0 1px var(--tone);
+}
+.choiceCard[data-focus-visible] { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+.choiceIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+.choiceCard[data-selected] .choiceIcon { background: var(--tone); color: var(--color-surface); }
+.choiceLabel { display: block; font: var(--text-body); font-weight: 600; color: var(--color-text); }
+.choiceHint { display: block; font: var(--text-caption); color: var(--color-text-muted); }
+.span2 {
+  grid-column: span 2;
+}
+.deleteButton {
+  margin-right: auto;
+  color: var(--color-danger);
+}
+.formError {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+@media (max-width: 1279px) {
+  .ledger {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ledgerItem:nth-child(3) {
+    border-inline-start: 0;
+  }
+  .ledgerItem:nth-child(n + 3) {
+    border-top: 1px solid rgb(255 255 255 / 0.14);
+  }
+}
+@media (max-width: 1023px) {
+  .buckets,
+  .formGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

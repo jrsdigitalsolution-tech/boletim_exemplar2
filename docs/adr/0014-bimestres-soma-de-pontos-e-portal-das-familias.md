@@ -36,3 +36,5 @@ O protótipo usava trimestres e média ponderada, e só tinha perfis da equipe. 
 - O PDF oficial continua a cargo do servidor (fase de produção). No protótipo, "Imprimir ou salvar PDF" usa a impressão do navegador, com o selo de dados fictícios.
 - Termos de uso, política de privacidade e consentimentos do portal serão apresentados no primeiro acesso, depois da validação jurídica.
 - Testes: unidade (motor, contratos, isolamento do portal) e ponta a ponta em `e2e/family.spec.ts`, cobrindo navegação, acessibilidade (axe), ausência de persistência no navegador, isolamento e ausência de rolagem horizontal no celular.
+
+**Adendo (21/12/2026):** a escola divide o ano em **3 trimestres**, não em 4 bimestres (decisão do proprietário). A soma de pontos vale por trimestre; ver ADR-0016.

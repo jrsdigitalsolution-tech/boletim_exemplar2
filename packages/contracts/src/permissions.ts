@@ -35,7 +35,15 @@ export type Permission =
   /** Corrigir uma chamada já concluída (registrado no histórico). */
   | 'attendance.correct'
   /** Portal das famílias: só alunos vinculados e só conteúdo publicado. */
-  | 'portal.view';
+  | 'portal.view'
+  /** Secretaria: fichas de alunos, responsáveis e convites da equipe (ADR-0017). */
+  | 'registry.manage'
+  /** Agenda pessoal (compromissos só da pessoa) e leitura do calendário da escola. */
+  | 'agenda.use'
+  /** Publicar e alterar o calendário da escola. */
+  | 'agenda.school'
+  /** Financeiro: fluxo de caixa e controle interno de inadimplência (gestão e, na Fase 2, secretaria). */
+  | 'finance.manage';
 
 const byRole: Record<Role, readonly Permission[]> = {
   gestor: [
@@ -50,9 +58,13 @@ const byRole: Record<Role, readonly Permission[]> = {
     'reportCard.publish',
     'attendance.view',
     'attendance.correct',
+    'registry.manage',
+    'agenda.use',
+    'agenda.school',
+    'finance.manage',
   ],
-  coordenador: ['dashboard.view', 'reviewQueue.view', 'class.view', 'student.view', 'reportCard.view', 'reportCard.review', 'attendance.view'],
-  professor: ['class.view', 'student.view', 'reportCard.view', 'reportCard.edit', 'attendance.view', 'attendance.take', 'attendance.correct'],
+  coordenador: ['dashboard.view', 'reviewQueue.view', 'class.view', 'student.view', 'reportCard.view', 'reportCard.review', 'attendance.view', 'agenda.use'],
+  professor: ['class.view', 'student.view', 'reportCard.view', 'reportCard.edit', 'attendance.view', 'attendance.take', 'attendance.correct', 'agenda.use'],
   responsavel: ['portal.view', 'student.view', 'reportCard.view', 'attendance.view'],
 };
 

@@ -147,7 +147,7 @@ describe('apuração do período', () => {
   });
 });
 
-describe('soma de pontos (bimestre)', () => {
+describe('soma de pontos (trimestre)', () => {
   const sum = rule({ periodFormula: 'SUM', passingGrade: '6' });
   it('cada atividade respeita o próprio valor máximo', () => {
     expect(computePeriodResult(sum, [g('4', '4'), g('2.5', '3'), g('2', '2'), g('0.5', '1')]).value).toBe('9.0');
@@ -158,7 +158,7 @@ describe('soma de pontos (bimestre)', () => {
     const r = computePeriodResult(sum, [g('2', '4'), g('1', '3'), g('1', '2'), rec('6.5')]);
     expect(r).toMatchObject({ value: '6.5', recoveryApplied: true });
   });
-  it('média anual dos 4 bimestres define a situação', () => {
+  it('média anual dos 3 trimestres define a situação', () => {
     const p = (v: string) => computePeriodResult(sum, [g(v, '10')]);
     expect(computeAnnualResult(sum, [p('7'), p('5'), p('6'), p('6.5')])).toEqual({ status: 'COMPLETE', value: '6.1', outcome: 'MET' });
     expect(computeAnnualResult(sum, [p('5'), p('5'), p('6'), p('6')]).outcome).toBe('NOT_MET');

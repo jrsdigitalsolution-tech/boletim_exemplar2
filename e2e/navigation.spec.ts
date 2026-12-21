@@ -6,17 +6,12 @@ test.describe('navegação principal (gestão)', () => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/painel$/);
     await expect(page.getByRole('heading', { name: 'Painel da escola' })).toBeVisible();
-    if (isMobileViewport(page)) {
-      // Celular: selo de protótipo na barra; o texto completo abre no painel da conta.
-      await page.getByRole('button', { name: /^Conta e perfil de demonstração — protótipo com dados fictícios/ }).click();
-      await expect(page.getByRole('dialog', { name: 'Conta de demonstração' })).toContainText('sem validade oficial');
-      await page.keyboard.press('Escape');
-      await expect(page.getByRole('dialog')).toHaveCount(0);
-      await expect(page.getByText('Alunos', { exact: true })).toBeVisible();
-    } else {
-      await expect(page.getByRole('note', { name: 'Aviso de protótipo' })).toContainText('dados fictícios');
-      await expect(page.getByText('Alunos matriculados')).toBeVisible();
-    }
+    // Selo de protótipo preso à conta (menu inferior no celular, avatar da barra lateral no computador); o texto completo abre no painel.
+    await page.getByRole('button', { name: /conta e perfil de demonstração — protótipo com dados fictícios/i }).filter({ visible: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Conta de demonstração' })).toContainText('sem validade oficial');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByText(isMobileViewport(page) ? 'Alunos' : 'Alunos matriculados', { exact: true })).toBeVisible();
     await expectAccessible(page, 'painel');
 
     await navLink(page, 'Turmas').click();

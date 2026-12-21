@@ -9,7 +9,7 @@ const gestor: Actor = { userId: 'g1', institutionId: 'inst-demo', role: 'gestor'
 const professor: Actor = { userId: 't3', institutionId: 'inst-demo', role: 'professor', classIds: ['c3'], studentIds: [] };
 const coord: Actor = { userId: 'k1', institutionId: 'inst-demo', role: 'coordenador', classIds: ['c3'], studentIds: [] };
 
-const TODAY = '2026-11-27'; // sexta-feira no 4º bimestre
+const TODAY = '2026-11-27'; // sexta-feira no 3º trimestre
 
 function setup(seed = 7) {
   let actor = gestor;
@@ -309,7 +309,7 @@ describe('API simulada — portal das famílias', () => {
     expect(await statusOf(api.saveDraft(reportCardId('s61', currentPeriodId), {} as never, 1))).toBe(403);
   });
 
-  it('só conteúdo publicado: bimestre em elaboração fica oculto', async () => {
+  it('só conteúdo publicado: trimestre em elaboração fica oculto', async () => {
     const { api, db } = family();
     for (const id of familia.studentIds) {
       const annual = await api.getAnnualReport(id);
@@ -323,13 +323,13 @@ describe('API simulada — portal das famílias', () => {
         expect(await statusOf(api.getReportCard(id, p.id))).toBe(404);
       }
     }
-    // a equipe vê o mesmo bimestre como rascunho
+    // a equipe vê o mesmo trimestre como rascunho
     const staff = createMockApi({ getActor: () => gestor, latencyMs: [0, 0], seed: 2026, today: TODAY });
     const hidden = (await api.getAnnualReport('s61')).periods.findIndex((p) => p.visibility === 'HIDDEN');
     if (hidden >= 0) expect((await staff.getAnnualReport('s61')).periods[hidden]!.visibility).toBe('DRAFT');
   });
 
-  it('avisos: boletins publicados e faltas do bimestre, do mais recente ao mais antigo', async () => {
+  it('avisos: boletins publicados e faltas do trimestre, do mais recente ao mais antigo', async () => {
     const { api } = family();
     const { notices } = await api.getFamilyHome();
     expect(notices.length).toBeGreaterThan(0);
@@ -340,11 +340,11 @@ describe('API simulada — portal das famílias', () => {
 });
 
 describe('API simulada — boletim anual (soma de pontos)', () => {
-  it('média dos bimestres disponíveis; situação só com os 4 bimestres', async () => {
+  it('média dos trimestres disponíveis; situação só com os 3 trimestres', async () => {
     const { api, db } = setup();
     const s = db.students.find((x) => x.classId === 'c3')!;
     const annual = await api.getAnnualReport(s.id);
-    expect(annual.periods.map((p) => p.name)).toEqual(['1º bimestre', '2º bimestre', '3º bimestre', '4º bimestre']);
+    expect(annual.periods.map((p) => p.name)).toEqual(['1º trimestre', '2º trimestre', '3º trimestre']);
     expect(annual.passingGrade).toBe('6');
     for (const c of annual.components) {
       const vals = c.values.filter((v): v is string => v !== null).map(Number);
@@ -356,5 +356,183 @@ describe('API simulada — boletim anual (soma de pontos)', () => {
       if (c.values.some((v) => v === null)) expect(c.outcome).toBe('INCOMPLETE');
       else expect(c.outcome).toBe(Number(c.mean) >= 6 ? 'MET' : 'NOT_MET');
     }
+  });
+});
+
+describe('API simulada — cadastros da secretaria', () => {
+  const ficha = (classId: string, registration: string) => ({
+    id: null,
+    rowVersion: 0,
+    name: 'Aluno Novo Fictício',
+    socialName: '',
+    birthDate: '2018-05-20',
+    registration,
+    classId,
+    photo: null,
+    guardians: [{ id: 'gx', name: 'Responsável Fictícia', kinship: 'mae' as const, mobile: '85999990000', email: '', cpf: '', portalAccess: false, canPickUp: true, primary: true }],
+    pickups: [],
+    address: { cep: '', street: '', number: '', complement: '', district: '', city: '', uf: '' as const },
+    documents: [{ type: 'certidao_nascimento' as const, number: '12345678901234567890' }],
+    health: [],
+    consents: [],
+    restrictions: [],
+  });
+
+  it('só a gestão abre fichas e convites', async () => {
+    const { api, as } = setup();
+    as(professor);
+    expect(await statusOf(api.listStudentRecords())).toBe(403);
+    expect(await statusOf(api.listStaff())).toBe(403);
+    as(coord);
+    expect(await statusOf(api.getStudentRecord('s1'))).toBe(403);
+  });
+
+  it('nova ficha matricula o aluno na turma, com boletins em branco', async () => {
+    const { api } = setup();
+    const before = (await api.listStudents('c3', { page: 1, pageSize: 100 })).total;
+    const r = await api.saveStudentRecord(ficha('c3', '2026-90001'));
+    expect(r.rowVersion).toBe(1);
+    expect((await api.listStudents('c3', { page: 1, pageSize: 100 })).total).toBe(before + 1);
+    expect((await api.getReportCard(r.id, currentPeriodId)).summary.state).toBe('DRAFT');
+    expect((await api.listStudentRecords()).find((x) => x.id === r.id)?.missing).toEqual(['endereco']);
+  });
+
+  it('recusa matrícula repetida, versão antiga e entrada inválida', async () => {
+    const { api, db } = setup();
+    expect(await statusOf(api.saveStudentRecord(ficha('c3', db.students[0]!.registration)))).toBe(409);
+    const r = await api.saveStudentRecord(ficha('c3', '2026-90002'));
+    await api.saveStudentRecord({ ...r, name: 'Nome Alterado Fictício' });
+    expect(await statusOf(api.saveStudentRecord({ ...r, name: 'Outra Mudança' }))).toBe(409);
+    expect(await statusOf(api.saveStudentRecord({ ...ficha('c3', '2026-90003'), guardians: [] }))).toBe(422);
+  });
+
+  it('ficha da equipe: convite para quem entra no sistema, só ficha para os demais', async () => {
+    const { api } = setup();
+    const base = { id: null, rowVersion: 0, mobile: '', cpf: '', hiredOn: '', classIds: [] as string[] };
+    const prof = await api.saveStaffRecord({ ...base, name: 'Professora Convidada', function: 'professor', email: 'Nova.Prof@escola.example', classIds: ['c3'], systemAccess: true });
+    expect(prof).toMatchObject({ status: 'convite_pendente', emailMasked: 'no•••@escola.example', classNames: ['1º ano A'] });
+    expect(await statusOf(api.saveStaffRecord({ ...base, name: 'Outra Pessoa', function: 'gestor', email: 'nova.prof@escola.example', systemAccess: true }))).toBe(409);
+    const porteiro = await api.saveStaffRecord({ ...base, name: 'Porteiro Fictício', function: 'portaria', email: '', systemAccess: false });
+    expect(porteiro).toMatchObject({ status: 'sem_acesso', emailMasked: '' });
+    expect(await statusOf(api.saveStaffRecord({ ...base, name: 'Cozinheira Fictícia', function: 'cozinha', email: 'c@escola.example', systemAccess: true }))).toBe(422);
+    const ficha = await api.getStaffRecord(prof.id);
+    expect(await statusOf(api.saveStaffRecord({ ...ficha, rowVersion: 0 }))).toBe(409);
+    expect((await api.saveStaffRecord({ ...ficha, systemAccess: false })).status).toBe('sem_acesso');
+  });
+
+  it('ficha da turma: cria, liga professores pela equipe e protege a etapa', async () => {
+    const { api } = setup();
+    const nova = { id: null, rowVersion: 0, name: '2º ano C', stageId: 'st-ini', shift: 'Tarde' as const, illustration: 'star' as const, teacherIds: ['t3'], coordinatorIds: [] };
+    const c = await api.saveClassRecord(nova);
+    expect(c).toMatchObject({ name: '2º ano C', studentCount: 0, teacherIds: ['t3'] });
+    expect((await api.getClass(c.id)).teachers.map((t) => t.id)).toEqual(['t3']);
+    expect((await api.getStaffRecord('t3')).classIds).toContain(c.id);
+    expect(await statusOf(api.saveClassRecord({ ...nova, name: '2º Ano c' }))).toBe(409);
+    expect(await statusOf(api.saveClassRecord({ ...nova, teacherIds: ['e1'] }))).toBe(422);
+    const com = await api.getClassRecord('c3');
+    expect(await statusOf(api.saveClassRecord({ ...com, stageId: 'st-fin' }))).toBe(422);
+    expect(await statusOf(api.saveClassRecord({ ...com, rowVersion: 0 }))).toBe(409);
+    const sem = await api.saveClassRecord({ ...com, teacherIds: [] });
+    expect((await api.getClass(sem.id)).teachers).toEqual([]);
+  });
+
+  it('matéria: entra nos boletins em edição e não perde notas lançadas', async () => {
+    const { api, db } = setup();
+    const m = await api.saveSubject({ id: null, rowVersion: 0, name: 'Ensino Religioso', stageKinds: ['FUNDAMENTAL_FINAIS'] });
+    expect(m).toMatchObject({ inUse: false, stageKinds: ['FUNDAMENTAL_FINAIS'] });
+    // Um boletim ainda em edição do 6º ano A (Anos Finais), no trimestre atual (a semente é a mesma da API).
+    const aluno = db.students.find((s) => s.classId === 'c6' && ['DRAFT', 'IN_PROGRESS', 'RETURNED'].includes(db.reportCards.get(reportCardId(s.id, currentPeriodId))!.state))!;
+    const temMateria = async (id: string) => {
+      const d = (await api.getReportCard(aluno.id, currentPeriodId)).draft;
+      return d.kind === 'FUNDAMENTAL' && id in d.components;
+    };
+    expect(await temMateria(m.id)).toBe(true);
+    expect(await statusOf(api.saveSubject({ id: null, rowVersion: 0, name: 'ensino religioso', stageKinds: ['FUNDAMENTAL_INICIAIS'] }))).toBe(409);
+    const mat = (await api.listSubjects()).find((x) => x.id === 'mat')!;
+    expect(mat.inUse).toBe(true);
+    expect(await statusOf(api.saveSubject({ ...mat, stageKinds: ['FUNDAMENTAL_FINAIS'] }))).toBe(422);
+    const tirada = await api.saveSubject({ ...m, stageKinds: ['FUNDAMENTAL_INICIAIS'] });
+    expect(await temMateria(tirada.id)).toBe(false);
+  });
+});
+
+describe('API simulada — agenda da equipe', () => {
+  const novo = { id: null, scope: 'pessoal' as const, kind: 'compromisso' as const, title: 'Reunião com a coordenação', date: TODAY, allDay: false, start: '09:00', end: '10:00', notes: '' };
+
+  it('compromisso pessoal só aparece para quem criou; o calendário da escola aparece para todos', async () => {
+    const { api, as } = setup();
+    as(professor);
+    const meu = await api.saveAgendaEvent(novo);
+    expect(meu).toMatchObject({ editable: true, scope: 'pessoal' });
+    as(coord);
+    const doCoord = await api.listAgenda('2026-11-01', '2026-11-30');
+    expect(doCoord.some((e) => e.id === meu.id)).toBe(false);
+    expect(doCoord.find((e) => e.title === 'Dia da Consciência Negra')).toMatchObject({ scope: 'escola', editable: false });
+    expect(await statusOf(api.deleteAgendaEvent(meu.id))).toBe(404);
+  });
+
+  it('só a gestão publica e altera o calendário da escola', async () => {
+    const { api, as } = setup();
+    as(professor);
+    expect(await statusOf(api.saveAgendaEvent({ ...novo, scope: 'escola', kind: 'reuniao' }))).toBe(403);
+    const feriado = (await api.listAgenda('2026-11-20', '2026-11-20'))[0]!;
+    expect(await statusOf(api.saveAgendaEvent({ ...feriado, title: 'Outro' }))).toBe(403);
+    expect(await statusOf(api.saveAgendaEvent({ ...novo, kind: 'feriado' }))).toBe(422);
+    as(gestor);
+    expect(await api.saveAgendaEvent({ ...novo, scope: 'escola', kind: 'reuniao', title: 'Reunião pedagógica' })).toMatchObject({ editable: true, createdByName: expect.any(String) });
+  });
+
+  it('valida horário e mostra aniversariantes só das turmas da pessoa', async () => {
+    const { api, as, db } = setup();
+    as(professor);
+    expect(await statusOf(api.saveAgendaEvent({ ...novo, end: '08:00' }))).toBe(422);
+    expect(await statusOf(api.saveAgendaEvent({ ...novo, allDay: false, start: '' }))).toBe(422);
+    const mes = db.students.find((s) => s.classId === 'c3')!.birthDate.slice(0, 7).replace(/^\d{4}/, '2026');
+    const lista = await api.listBirthdays(mes);
+    expect(lista.length).toBeGreaterThan(0);
+    expect(lista.every((b) => b.className === '1º ano A')).toBe(true);
+    as(gestor);
+    expect((await api.listBirthdays(mes)).length).toBeGreaterThanOrEqual(lista.length);
+  });
+});
+
+describe('API simulada — financeiro', () => {
+  it('só a gestão vê o financeiro', async () => {
+    const { api, as } = setup();
+    for (const a of [professor, coord]) {
+      as(a);
+      expect(await statusOf(api.listDelinquency())).toBe(403);
+      expect(await statusOf(api.getCashFlow('2026'))).toBe(403);
+    }
+  });
+
+  it('valida o lançamento e o reflete no resumo do mês; o automático não se apaga', async () => {
+    const { api } = setup();
+    const month = TODAY.slice(0, 7);
+    expect(await statusOf(api.saveCashEntry({ kind: 'saida', category: 'mensalidade', description: 'Errado', amountCents: 100, date: TODAY, status: 'realizado' }))).toBe(422);
+    expect(await statusOf(api.saveCashEntry({ kind: 'saida', category: 'manutencao', description: 'Pintura', amountCents: 0, date: TODAY, status: 'realizado' }))).toBe(422);
+    const before = (await api.getCashFlow(month.slice(0, 4))).months.find((m) => m.month === month)!;
+    const saved = await api.saveCashEntry({ kind: 'saida', category: 'manutencao', description: 'Pintura da sala', amountCents: 1_500_00, date: TODAY, status: 'realizado' });
+    const after = (await api.getCashFlow(month.slice(0, 4))).months.find((m) => m.month === month)!;
+    expect(after.expenseCents - before.expenseCents).toBe(1_500_00);
+    const auto = (await api.listCashEntries(month)).find((e) => e.automatic)!;
+    expect(await statusOf(api.deleteCashEntry(auto.id))).toBe(404);
+    await api.deleteCashEntry(saved.id);
+  });
+
+  it('acordo muda a situação das vencidas e a baixa tira o aluno da lista', async () => {
+    const { api } = setup();
+    const row = (await api.listDelinquency()).rows[0]!;
+    expect(row.overdueCount).toBeGreaterThan(0);
+    expect(await statusOf(api.registerCollectionContact({ studentId: row.studentId, channel: 'telefone', outcome: 'acordo', promisedOn: '', installments: 2, note: '' }))).toBe(422);
+    await api.registerCollectionContact({ studentId: row.studentId, channel: 'telefone', outcome: 'acordo', promisedOn: TODAY, installments: 2, note: 'Duas parcelas' });
+    const account = await api.getFamilyAccount(row.studentId);
+    expect(account.invoices.filter((v) => v.status === 'em_acordo')).toHaveLength(row.overdueCount);
+    expect(account.contacts[0]).toMatchObject({ outcome: 'acordo', installments: 2 });
+    const open = account.invoices.filter((v) => v.status !== 'paga');
+    expect(await statusOf(api.payInvoice(open[0]!.id, '2099-01-01'))).toBe(422);
+    for (const v of open) await api.payInvoice(v.id, TODAY);
+    expect(await statusOf(api.payInvoice(open[0]!.id, TODAY))).toBe(409);
+    expect((await api.listDelinquency()).rows.some((r) => r.studentId === row.studentId)).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
 # DATABASE.md — Modelagem de dados
 
-> Proposta da Fase 0. O DDL definitivo será escrito como migrações SQL versionadas em `db/migrations/` na Fase 2.
+> Proposta da Fase 0. **Atualização (21/12/2026):** o DDL do Supabase está em [supabase/migrations/](supabase/migrations/), com nomes em português, e é explicado em linguagem simples em [docs/BANCO_DE_DADOS.md](docs/BANCO_DE_DADOS.md) ([ADR-0016](docs/adr/0016-supabase-esquema-api-e-criptografia.md)). Onde este arquivo e o SQL divergirem, vale o SQL.
 
 ## 1. Convenções
 

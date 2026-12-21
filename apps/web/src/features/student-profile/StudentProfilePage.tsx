@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   UserRound,
   Users,
+  HeartPulse,
   type LucideIcon,
 } from 'lucide-react';
 import { hashDocument, isEditable, type PublishedVersion, type ReportCardDraft } from '@semear/contracts';
@@ -203,7 +204,7 @@ function buildSections(p: StudentProfile, ctx: SchoolContext, attendance: boolea
       label: 'Boletim do ano',
       icon: Sheet,
       group: 'Boletim',
-      hint: 'Os quatro bimestres numa folha só',
+      hint: 'Os três trimestres numa folha só',
       content: <AnnualReport p={p} ctx={ctx} />,
     },
     attendance && {
@@ -357,6 +358,17 @@ function Overview({ p }: { p: StudentProfile }) {
           </p>
         </Card>
       )}
+      {p.health && (
+        <Card>
+          <h2 className={s.cardTitle}>
+            <HeartPulse aria-hidden size={18} /> Saúde
+          </h2>
+          <p>{p.health}</p>
+          <p className={s.privacy}>
+            <ShieldCheck aria-hidden size={14} /> Dado sensível (fictício): visível só para a gestão. Quais dados de saúde a escola registra está a validar.
+          </p>
+        </Card>
+      )}
     </div>
   );
 }
@@ -487,9 +499,9 @@ function AnnualReport({ p, ctx }: { p: StudentProfile; ctx: SchoolContext }) {
   if (q.isError) return <QueryError error={q.error} onRetry={() => q.refetch()} />;
   return (
     <DocSheet
-      title="Os quatro bimestres"
+      title="Os três trimestres"
       hideTitle={isMobile}
-      text={isMobile ? null : 'Bimestres em elaboração aparecem em itálico e não são vistos pelas famílias.'}
+      text={isMobile ? null : 'Trimestres em elaboração aparecem em itálico e não são vistos pelas famílias.'}
       download={
         <IconButton label="Baixar PDF" variant={isMobile ? 'ghost' : 'secondary'} icon={<Download aria-hidden size={18} />} onPress={() => printDocument(`Boletim do ano - ${p.student.name}`)} />
       }
@@ -570,7 +582,7 @@ function VersionsPanel({ p, ctx, mode }: { p: StudentProfile; ctx: SchoolContext
             {q.data.map((v) => (
               <li key={v.id}>
                 {isMobile ? (
-                  // Folha arquivada com o número do bimestre.
+                  // Folha arquivada com o número do trimestre.
                   <span className={s.docSheet} aria-hidden>
                     {periodName(v.periodId).split(' ')[0]}
                   </span>

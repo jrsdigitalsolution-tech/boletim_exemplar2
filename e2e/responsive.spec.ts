@@ -13,8 +13,8 @@ const PAGES: PageCheck[] = [
   '/painel',
   '/turmas',
   '/turmas/c3',
-  '/turmas/c3/boletins/p4',
-  '/turmas/c1/boletins/p4',
+  '/turmas/c3/boletins/p3',
+  '/turmas/c1/boletins/p3',
   '/alunos/s40',
   '/alunos/s40?aba=presenca',
   '/revisao',
@@ -141,7 +141,7 @@ test.describe('áreas seguras (notch, ilha dinâmica, barra de gestos)', () => {
 
   test('retrato: conteúdo fora do notch e da barra de gestos', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/turmas/c3/boletins/p4');
+    await page.goto('/turmas/c3/boletins/p3');
     await settle(page);
     await simulate(page, { top: 47, right: 0, bottom: 34, left: 0 });
     // Sem cabeçalho no celular: o topo da página (voltar e ações) começa abaixo do notch.
@@ -180,7 +180,7 @@ test.describe('padrões de app no celular', () => {
   test.skip(({ browserName }) => browserName === 'firefox');
 
   test('modal abre como bottom sheet de largura total', async ({ page }) => {
-    await page.goto('/turmas/c3/boletins/p4');
+    await page.goto('/turmas/c3/boletins/p3');
     await settle(page);
     await page.getByRole('button', { name: 'Pré-visualizar' }).click();
     const dialog = page.getByRole('dialog', { name: 'Pré-visualização' });
@@ -201,7 +201,7 @@ test.describe('padrões de app no celular', () => {
     const [g, r] = await Promise.all([group.boundingBox(), row.boundingBox()]);
     expect(g!.width).toBeGreaterThan(r!.width - 40); // linha nativa: nome em cima, seletor ocupando a largura
     const segments = await group.locator('label').evaluateAll((ls) => ls.map((l) => l.getBoundingClientRect()));
-    expect(Math.min(...segments.map((b) => b.height))).toBeGreaterThanOrEqual(44);
+    expect(Math.min(...segments.map((b) => b.height))).toBeGreaterThanOrEqual(43.9); // 44 px, com folga de arredondamento subpixel
     expect(Math.max(...segments.map((b) => b.width)) - Math.min(...segments.map((b) => b.width))).toBeLessThan(2); // segmentos iguais
     const footerBottom = await page.locator('main footer').evaluate((f) => f.getBoundingClientRect().bottom);
     const tabTop = await page.locator('nav[aria-label="Navegação principal (móvel)"]').evaluate((n) => n.getBoundingClientRect().top);

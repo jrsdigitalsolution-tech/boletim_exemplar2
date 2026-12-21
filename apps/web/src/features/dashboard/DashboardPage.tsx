@@ -179,7 +179,10 @@ export function DashboardPage() {
 
           <ReportsByState d={d} inProgress={inProgress} />
 
-          <div className={s.columns}>
+          {/* Computador: sem o gráfico de preenchimento por turma (decisão do dono, 21/12/2026); o celular segue igual. */}
+          {isMobile ? (
+            <>
+              <div className={s.columns}>
             <Card className={s.chartCard}>
               <div className={s.cardHead}>
                 <h2 className={s.sectionTitle}>Preenchimento por turma</h2>
@@ -199,9 +202,8 @@ export function DashboardPage() {
                 <PendencyPad items={d.pendencies} />
               )}
             </Card>
-          </div>
-
-          <div className={s.columns}>
+              </div>
+              <div className={s.columns}>
             <Card padded={false}>
               <h2 className={s.sectionTitle} style={{ padding: 'var(--space-5) var(--space-5) 0' }}>
                 Acompanhamento por professor
@@ -276,7 +278,96 @@ export function DashboardPage() {
                 })}
               </ol>
             </Card>
-          </div>
+              </div>
+            </>
+          ) : (
+            <>
+            <Card padded={false}>
+              <h2 className={s.sectionTitle} style={{ padding: 'var(--space-5) var(--space-5) 0' }}>
+                Acompanhamento por professor
+              </h2>
+              {isMobile ? (
+                <ul className={cx(s.teacherList, s.ruled)}>
+                  {d.byTeacher.map((t) => (
+                    <li key={t.teacherId} className={s.teacherRow}>
+                      <Avatar name={t.name} seed={t.teacherId} size={36} />
+                      <span className={s.teacherBody}>
+                        <strong>{t.name}</strong>
+                        <span className={s.bar} aria-hidden>
+                          <span style={{ width: `${t.filledPercent}%` }} />
+                        </span>
+                        <span className="sr-only">{t.filledPercent}% preenchido</span>
+                      </span>
+                      <span className={s.teacherPct} aria-hidden>
+                        {t.filledPercent}%
+                      </span>
+                      {t.pending > 0 && (
+                        <span className={s.pendCount} title="Boletins com pendências">
+                          {t.pending}
+                          <span className="sr-only"> com pendências</span>
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+              <div className={s.ruled}>
+              <DataTable
+                caption="Preenchimento por professor"
+                rows={d.byTeacher}
+                rowKey={(r) => r.teacherId}
+                columns={[
+                  { key: 'name', header: 'Professor(a)', render: (r) => <strong>{r.name}</strong> },
+                  { key: 'classes', header: 'Turmas', render: (r) => r.classNames.join(', '), hideBelow: 'md' },
+                  { key: 'filled', header: 'Preenchido', align: 'end', render: (r) => `${r.filledPercent}%` },
+                  { key: 'pending', header: 'Com pendências', align: 'end', render: (r) => r.pending },
+                ]}
+              />
+              </div>
+              )}
+            </Card>
+              <div className={cx(s.columns, s.even)}>
+            <Card>
+              <h2 className={s.sectionTitle}>Pendências pedagógicas</h2>
+              {d.pendencies.length === 0 ? (
+                <p className={s.note}>Nenhuma pendência no período selecionado.</p>
+              ) : (
+                <PendencyPad items={d.pendencies} />
+              )}
+            </Card>
+            <Card>
+              <h2 className={s.sectionTitle}>Atividades recentes</h2>
+              <ol className={s.activity}>
+                {d.activities.map((a) => {
+                  const body = (
+                    <>
+                      <span className={s.actDot} aria-hidden />
+                      <span>
+                        {/* O nome da turma entre parênteses não quebra no meio ("Infantil 4 — Girassol"). */}
+                        {a.text.split(/(\([^)]*\))/).map((part, i) => (i % 2 ? <span key={i} className={s.nowrap}>{part}</span> : part))}
+                        <small>
+                          {a.actorName} · {formatRelative(a.at)}
+                        </small>
+                      </span>
+                    </>
+                  );
+                  return (
+                    <li key={a.id}>
+                      {a.href ? (
+                        <Link to={a.href} className={s.actRow} viewTransition={viewTransitions}>
+                          {body}
+                        </Link>
+                      ) : (
+                        <div className={s.actRow}>{body}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </Card>
+              </div>
+            </>
+          )}
         </div>
       )}
     </>

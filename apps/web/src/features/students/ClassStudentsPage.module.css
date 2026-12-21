@@ -158,6 +158,7 @@
   scroll-padding-inline: var(--space-4);
   scrollbar-width: none;
   list-style: none;
+  align-items: flex-start; /* cada passaporte com a própria altura: sem vão vazio */
 }
 .passportTrack::-webkit-scrollbar { display: none; }
 /* Próximo passaporte aparece na borda: convida a deslizar. */
@@ -224,34 +225,31 @@
 .passportName { font: 800 1.25rem/1.15 var(--font-display); color: var(--ink); overflow-wrap: normal; }
 .passportName > span { display: block; font: 600 0.875rem/1.3 var(--font-text); }
 .passportReg { font: 600 0.875rem/1.2 var(--font-text); font-variant-numeric: tabular-nums; color: var(--ink); }
-/* Situação do boletim como carimbo pontilhado (o mesmo da chamada). */
-.passportStamp { display: flex; justify-content: center; padding: var(--space-4) var(--space-4) var(--space-2); }
-/* Carimbo de verdade: moldura dupla (pontilhada por fora, fio fino por dentro), rótulo pequeno e a situação grande. */
-.bigStamp {
-  display: inline-grid;
-  justify-items: center;
-  gap: 2px;
-  padding: 6px var(--space-4) 8px;
-  border: 2.5px dashed currentColor;
-  border-radius: var(--radius-md);
-  box-shadow: inset 0 0 0 3px var(--color-surface), inset 0 0 0 4px color-mix(in srgb, currentColor 55%, transparent);
-  transform: rotate(-3deg);
-  white-space: nowrap;
-}
-.bigStamp small { font: 700 0.6875rem/1 var(--font-text); letter-spacing: 0.04em; }
-.bigStamp > span { display: inline-flex; align-items: center; gap: 6px; font: 800 1.0625rem/1.15 var(--font-display); }
-.pendingChip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: var(--radius-md); background: var(--color-danger-soft); color: var(--color-danger); font: 700 0.75rem/1.3 var(--font-text); }
-.passportFoot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-4); }
+/* Cuidados do dia: linhas de formulário com ícone; aviso de busca e de saúde em destaque suave. */
+.care { display: grid; border-bottom: 1px solid var(--color-divider); }
+.careRow { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-3); padding: var(--space-2) var(--space-4); font: 600 0.875rem/1.3 var(--font-text); color: var(--color-text); }
+.careRow + .careRow { border-top: 1px solid var(--color-divider); }
+.careRow > svg { margin-top: 2px; color: var(--color-text-muted); }
+.careRow small { display: block; font: 600 0.75rem/1.2 var(--font-text); color: var(--color-text-muted); }
+.careNotice { background: var(--color-info-soft); }
+.careNotice > svg { color: var(--color-info); }
+.careHealth > svg { color: var(--color-danger); }
+.careRow strong { font-weight: 700; }
+.ink-info > svg, .ink-info strong { color: var(--color-info); }
+.ink-success > svg, .ink-success strong { color: var(--color-success); }
+.ink-warning > svg, .ink-warning strong { color: var(--color-warning); }
+.ink-danger > svg, .ink-danger strong { color: var(--color-danger); }
+.ink-neutral > svg { color: var(--color-text-muted); }
+.passportFoot { display: flex; padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--color-divider); }
 .updatedInline { display: inline-flex; align-items: center; gap: 4px; font: var(--text-caption); color: var(--color-text-muted); }
-.openProfile { display: flex; justify-content: center; align-items: center; gap: 4px; min-height: var(--tap-min); margin-top: auto; border-top: 1px solid var(--color-divider); font: 600 0.875rem/1 var(--font-text); color: var(--color-primary); }
+.openProfile { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: var(--tap-min); padding: 0 var(--space-4); font: 600 0.875rem/1 var(--font-text); color: var(--color-primary); }
+.openProfile > :last-child { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; white-space: nowrap; }
 /* Celular pequeno (iPhone SE, Galaxy S5): foto e textos menores, para o passaporte caber na tela. */
 @container page (max-width: 360px) {
   .passportBody { gap: var(--space-3); padding: var(--space-3); }
   .passportPhoto { width: 64px; }
   .passportName { font-size: 1.0625rem; }
   .passportName > span { font-size: 0.8125rem; }
-  .passportStamp { padding: var(--space-3) var(--space-3) var(--space-1); }
-  .bigStamp > span { font-size: 0.9375rem; }
   .passportPhoto [data-initials] { font-size: 1.25rem !important; }
   .updatedInline { display: none; } /* a data de atualização fica no perfil */
 }

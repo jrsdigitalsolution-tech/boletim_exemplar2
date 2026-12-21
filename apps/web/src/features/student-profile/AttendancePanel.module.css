@@ -120,6 +120,6 @@
 }
 
 .future { color: var(--color-text-subtle); }
-/* Dia útil fora do bimestre (ou sem aula): só o número, apagado, para a grade do mês ficar completa. */
+/* Dia útil fora do trimestre (ou sem aula): só o número, apagado, para a grade do mês ficar completa. */
 .off .num { color: var(--color-text-subtle); font-weight: 500; }
 .off, .future { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--blue-50) 6px 7px); }

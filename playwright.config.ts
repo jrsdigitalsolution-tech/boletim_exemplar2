@@ -26,6 +26,8 @@ export default defineConfig({
     command: 'npm run build && npm run preview:e2e -w @semear/web',
     url: 'http://localhost:4180',
     reuseExistingServer: !process.env.CI,
+    // Os testes rodam sempre no modo demonstração, mesmo que o .env do dono tenha o Supabase.
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' },
     timeout: 120_000,
   },
   // Desempenho roda isolado (sem concorrência de CPU): npm run test:perf (playwright.perf.config.ts)

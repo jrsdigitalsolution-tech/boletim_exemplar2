@@ -1,0 +1,51 @@
+/* Página de login. Celular: uma coluna, logo no topo, como tela de app.
+   Computador: faixa da marca à esquerda (marinho) e o formulário à direita. */
+.page { min-height: 100dvh; display: grid; }
+.brand { display: none; }
+.panel {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: calc(var(--safe-top) + var(--space-8)) calc(var(--safe-right) + var(--space-5)) calc(var(--safe-bottom) + var(--space-6)) calc(var(--safe-left) + var(--space-5));
+}
+.card { display: grid; gap: var(--space-4); width: 100%; max-width: 400px; }
+.logoMobile { justify-self: center; }
+.title { font: var(--text-h1); color: var(--color-text); text-align: center; }
+.subtitle { margin-top: calc(-1 * var(--space-3)); font: var(--text-body-sm); color: var(--color-text-muted); text-align: center; }
+.notice { padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--color-info-soft); color: var(--color-text); font: var(--text-body-sm); }
+.google, .submit { width: 100%; }
+.divider { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-3); font: var(--text-caption); color: var(--color-text-muted); }
+.divider::before, .divider::after { content: ''; height: 1px; background: var(--color-divider); }
+.form { display: grid; gap: var(--space-4); }
+.error { padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--color-danger-soft); color: var(--color-danger); font: 600 0.875rem/1.4 var(--font-text); }
+.locked { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--color-warning-soft); color: var(--color-warning); font: 600 0.875rem/1.4 var(--font-text); }
+.demo { justify-self: center; }
+.help { display: flex; gap: var(--space-2); font: var(--text-caption); color: var(--color-text-muted); }
+.help svg { flex: none; margin-top: 1px; color: var(--color-success); }
+.seal { font: var(--text-caption); color: var(--color-text-subtle); text-align: center; }
+
+/* Celular: o formulário fica numa folha branca, sem moldura extra. */
+@media (max-width: 767px) {
+  .card { padding: var(--space-6) var(--space-5); border-radius: var(--radius-2xl); background: var(--color-surface); box-shadow: var(--shadow-lift); }
+}
+
+/* Computador: duas colunas; a logo sai do formulário e vai para a faixa da marca. */
+@media (min-width: 768px) {
+  .page { grid-template-columns: minmax(320px, 5fr) 7fr; }
+  .brand {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: var(--space-4);
+    padding: var(--space-12);
+    background: var(--navy-900);
+    color: var(--color-on-primary);
+    text-align: center;
+  }
+  .brand :global(svg) { padding: var(--space-3); border-radius: var(--radius-full); background: var(--color-surface); }
+  .brandName { font: var(--text-h2); }
+  .brandLine { max-width: 28ch; font: var(--text-body); opacity: 0.85; }
+  .logoMobile { display: none; }
+  .card { padding: var(--space-8); border-radius: var(--radius-2xl); background: var(--color-surface); box-shadow: var(--shadow-lift); }
+}

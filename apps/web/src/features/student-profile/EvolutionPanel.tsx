@@ -86,7 +86,7 @@ export default function EvolutionPanel({ studentId }: { studentId: string }) {
       ) : (
         <ul className={s.multiples}>
           {e.components.map((c) => {
-            const data = e.periods.map((p, i) => ({ period: p.name.replace(' bimestre', ' bim'), value: c.values[i] === null ? null : Number(c.values[i]) }));
+            const data = e.periods.map((p, i) => ({ period: p.name.replace(' trimestre', ' tri'), value: c.values[i] === null ? null : Number(c.values[i]) }));
             const last = [...c.values].reverse().find((v) => v !== null) ?? null;
             return (
               <li key={c.id}>
@@ -106,7 +106,7 @@ export default function EvolutionPanel({ studentId }: { studentId: string }) {
                           tick={{ fill: chart.axis, fontSize: 12 }}
                           axisLine={false}
                           tickLine={false}
-                          // Celular: rótulos dos bimestres afastados do "0" e das bordas, sem sobrepor.
+                          // Celular: rótulos dos trimestres afastados do "0" e das bordas, sem sobrepor.
                           {...(isMobile && { padding: { left: 18, right: 18 }, tickMargin: 8, interval: 0 })}
                         />
                         <YAxis domain={[0, 10]} ticks={[0, 5, 10]} tick={{ fill: chart.axis, fontSize: 12 }} axisLine={false} tickLine={false} {...(isMobile && { width: 32 })} />

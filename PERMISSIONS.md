@@ -44,6 +44,10 @@ Legenda: ✅ permitido · 🔶 permitido dentro do escopo · ⚙️ se configura
 | Registrar ciência | ⛔ | ⛔ | ⛔ | ⛔ | 🔶 |
 | Consultar chamadas e presença (`attendance.view`) | ⛔ | ✅ | 🔶 | 🔶 | 🔶 (só a presença dos seus filhos; nunca a chamada da turma) |
 | Portal das famílias (`portal.view`) | ⛔ | ⛔ | ⛔ | ⛔ | 🔶 (só seus filhos e só boletins publicados — ADR-0014) |
+| Fichas dos alunos e convites da equipe (`registry.manage`) | ⛔ | ✅ | ⛔ | ⛔ | ⛔ |
+| Agenda pessoal e leitura do calendário da escola (`agenda.use`) | ⛔ | ✅ | 🔶 | 🔶 | ⛔ (só os próprios compromissos; aniversariantes só das suas turmas) |
+| Publicar o calendário da escola (`agenda.school`) | ⛔ | ✅ | ⛔ | ⛔ | ⛔ |
+| Financeiro: fluxo de caixa e inadimplência (`finance.manage`) | ⛔ | ✅ | ⛔ | ⛔ | ⛔ (secretaria entra na Fase 2, a validar) |
 | Registrar a chamada do dia (`attendance.take`) | ⛔ | ⛔ | ⛔ | 🔶 | ⛔ |
 | Corrigir chamada concluída (`attendance.correct`, auditado) | ⛔ | ✅ | ⛔ | 🔶 | ⛔ |
 | Ver auditoria da escola | ⛔ | ✅ | ⛔ | ⛔ | ⛔ |

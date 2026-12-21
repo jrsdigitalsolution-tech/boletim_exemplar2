@@ -18,6 +18,12 @@ export const motion = {
 /** Cores de gráfico (espelham tokens.css) para bibliotecas que exigem valores literais. */
 export const chart = {
   series: '#1738c8',
+  /** Segunda série (saídas do financeiro): vermelho de alerta, --color-danger (decisão do dono, 21/12/2026). */
+  series2: '#a33a2b',
+  /** Sobre o marinho (#0b1f5c): linha branca, texto e previsão em --blue-200 e marcador limão (decorativo). */
+  onNavy: '#ffffff',
+  onNavyMuted: '#c9d5fa',
+  marker: '#c8e801',
   track: '#e2e7f2',
   grid: '#e2e7f2',
   axis: '#46526e',

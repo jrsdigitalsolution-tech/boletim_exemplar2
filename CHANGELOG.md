@@ -4,12 +4,119 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); 
 
 ## [Não lançado]
 
+### Alterado — 2026-12-21 (Financeiro: novo design, só no computador)
+- **Topo:** os cinco cartões viraram um extrato marinho: saldo em destaque, curva do saldo no ano (ponto limão no mês atual) e uma linha de razão com entradas, saídas, resultado e inadimplência do mês.
+- **Novo lançamento mais claro:** o tipo virou dois cartões (Entrada em azul, Saída em vermelho, com explicação), o valor vem primeiro, a situação diz "Recebido" ou "Pago" conforme o tipo e a descrição traz um exemplo. Sem espaço vazio na grade.
+- **Registrar contato no mesmo estilo:** o resultado virou três cartões (Sem retorno, Promessa, Acordo) com explicação curta; canal, data e parcelas ficam numa linha só. Os dois modais usam o novo `ChoiceCards` do Financeiro.
+- **Três abas em pasta, no mesmo estilo dos Cadastros:** Visão do ano, Lançamentos e Inadimplência, com contador. Trocar de aba não volta mais ao topo da página.
+  - **Visão do ano:** demonstrativo com os 12 meses em colunas, barras alinhadas a cada mês e quatro linhas (entradas, saídas, resultado e saldo, em milhares de reais). O mês atual fica destacado, e clicar num mês abre os lançamentos dele.
+  - **Lançamentos:** um mês por vez (setas para o mês anterior e o próximo, mês no endereço) e 10 por página.
+  - **Inadimplência:** barra única de distribuição do valor vencido por faixa (mais de 90 dias com hachura), legenda clicável que filtra e lista com 10 alunos por página.
+- Saídas em vermelho, entradas em azul (pedido do dono).
+
+### Adicionado — 2026-12-21 (Financeiro, só no computador)
+- Nova página **Financeiro** (`/financeiro`), só para a gestão (permissão `finance.manage`), com visual corporativo e item no menu lateral do computador.
+- **Indicadores:** saldo em caixa, entradas, saídas e resultado do mês, e taxa de inadimplência.
+- **Fluxo de caixa:**
+  - gráfico de entradas e saídas dos 12 meses (previsto mais claro), entradas em azul e saídas em vermelho (`chart.series2` = `--color-danger`, testada em `tokens.test.ts`);
+  - resumo mensal com saldo acumulado;
+  - lançamentos do mês com filtro, para criar, editar e apagar. As mensalidades pagas entram sozinhas como lançamento automático.
+- **Inadimplência (controle interno; nada é enviado à família):**
+  - faixas de atraso (1–30, 31–60, 61–90, mais de 90 dias), com filtro e busca;
+  - conta da família numa gaveta, com as mensalidades, a baixa com a data do pagamento e o histórico de contatos;
+  - registro de contato: sem retorno, promessa ou acordo em até 12 parcelas.
+  - Multa, juros e regras de cobrança não são calculados (a validar com o jurídico).
+- Testes: unitários (só a gestão; validação; acordo e baixa) e e2e no computador, com axe.
+
+### Adicionado — 2026-12-21 (Agenda da equipe, computador e celular)
+- Nova página **Agenda** (`/agenda`) para professoras, coordenação e gestão. Cada pessoa tem compromissos e lembretes só dela, e a gestão publica o calendário da escola (feriados, recessos, fim de trimestre, conselho de classe), visto por todos. Permissões novas: `agenda.use` e `agenda.school`.
+- **Computador:** semana, painel marinho de números, quadro da semana, feriados e aniversariantes do mês (só nome, dia e turma; "a validar"), resumo do mês, agenda do dia e progresso do ano letivo.
+- **Celular (tela própria):**
+  - semana em cartão marinho, que desliza para os lados (as setas fazem o mesmo, para quem não usa gesto);
+  - resumo em três post-its retos, com fita e ponta dobrada, que abrem a lista completa numa folha que sobe;
+  - dia e resto da semana numa folha de caderno com espiral, margem vermelha e pauta;
+  - mês sob demanda numa folha inferior;
+  - botão "Novo" fixo acima do menu de baixo.
+- **Menu de baixo do celular:** a Agenda entra no lugar de **Alunos**, no docente (os alunos continuam a um toque dentro da turma), e no lugar de **Revisão**, na gestão (aberta pelos números do Painel).
+- Testes: unitários da API da agenda e e2e no computador e no celular (criar pelo "Novo", escolher o dia pelo mês, sem rolagem lateral, axe).
+
+### Alterado — 2026-12-21 (só no computador; o celular não mudou)
+- Saiu a faixa amarela "Protótipo com dados fictícios" do topo. O selo virou o frasco âmbar preso ao avatar da conta, na barra lateral, que abre o painel da conta com o texto completo e o "Visualizar como" (mesmo painel do celular).
+- A trilha (ex.: "Cadastros > Nome") subiu para a barra superior, abaixo do nome da escola, em todas as páginas.
+- Ficha do aluno: sem o título e o subtítulo repetidos (a carteirinha já mostra o nome) e sem o campo "Nome social" na tela. A coluna continua no banco.
+- Painel: sem o gráfico "Preenchimento por turma". "Acompanhamento por professor" ocupa a largura toda, com "Pendências pedagógicas" e "Atividades recentes" lado a lado abaixo.
+- Cadastros: sem título e subtítulo visíveis (o cabeçalho vazio não ocupa espaço), com abas de pasta presas à folha, com ícone e contagem.
+- Ficha do aluno: identificação numa linha, responsável em duas linhas e endereço em duas linhas, a partir de 1280 px.
+- Regressão visual: a imagem de referência da tela de Turmas no computador foi regravada, porque saíram a faixa do topo e os bimestres e entrou o item Cadastros.
+
+### Adicionado — 2026-12-21 (fichas de turma e de matéria, só no computador)
+- Cadastros ganha as abas **Turmas** e **Matérias**, presas à folha como as outras.
+  - **Ficha da turma:** nome, etapa, turno, desenho, professores e coordenação, escolhidos entre as fichas da equipe. A etapa não muda depois que a turma tem alunos. Nome repetido no ano é recusado. A turma nova aparece em Turmas na hora.
+  - **Ficha da matéria:** nome e etapas do Fundamental (Anos Iniciais, Anos Finais). Matéria nova ou etapa nova entra nos boletins ainda em edição do trimestre atual. Uma etapa com notas lançadas não pode sair da matéria.
+  - As matérias passam a ser dados da sessão de demonstração (`db.components`), e não mais uma lista fixa.
+  - Banco: sem arquivo novo; usa as colunas que já existem em `escola.turmas` e `escola.componentes_curriculares`.
+- Fichas dos alunos e Equipe: no computador largo (a partir de 1300 px), busca, filtros e botão ficam numa linha só. A contagem, que já aparece na aba, fica só para leitores de tela.
+- No tablet, os botões "Editar ficha" mostram só o ícone, com o nome completo para leitores de tela. O e-mail da equipe e os professores da turma aparecem abaixo do nome.
+- Testes: 2 da API e 2 em `e2e/registry.spec.ts`.
+
+### Adicionado — 2026-12-21 (ficha da equipe, só no computador)
+- A aba **Equipe** de Cadastros troca o convite por uma **ficha básica**: nome, função, celular, e-mail, CPF, data de admissão e turmas (para professor e coordenação). Vale também para colaboradores sem acesso ao sistema (secretaria, apoio, portaria, cozinha, limpeza), que aparecem como "Sem acesso ao sistema".
+- "Acesso ao sistema" é um botão na ficha, só para professor, coordenação e gestão. Ligado numa ficha nova, cria o convite de 14 dias. Desligado, encerra a conta ou o convite. Cada linha ganha o botão "Editar ficha".
+- A API simulada valida de novo e recusa e-mail ou CPF repetidos e versão antiga da ficha. Banco: arquivo 11 (`pessoas.equipe` e `pessoas.equipe_turmas`), com celular, e-mail e CPF cifrados, fechado por RLS e sem acesso direto.
+- Testes: validação, API e `e2e/registry.spec.ts` atualizados.
+
+### Adicionado — 2026-12-21 (Cadastros da secretaria, no computador primeiro)
+- Área **Cadastros** (`/cadastros`), só para a gestão (`registry.manage`). Fica no menu lateral do computador e não aparece no menu inferior do celular.
+  - **Fichas dos alunos:** busca por nome ou matrícula, filtro por turma, filtros "Incompletas" e "Com avisos". A situação da ficha aparece por extenso (ex.: "Falta: endereço, certidão").
+  - **Ficha completa** (`/cadastros/alunos/novo` e `/cadastros/alunos/:id`), com as colunas do banco: identificação e nome social, turma, responsáveis (parentesco, celular, e-mail, CPF, portal, busca, contato principal), quem mais pode buscar, endereço, documentos, saúde e cuidados, autorizações da família e restrições judiciais. Carteirinha com foto 3x4, índice das seções com a situação de cada uma, barra de salvar fixa e aviso ao sair sem salvar.
+  - **Foto** só com a autorização da família. É reduzida no aparelho para WebP de 512 px, até 300 KB e sem dados de localização (`lib/photo.ts`).
+  - **Equipe:** lista com e-mail mascarado e convite (nome, e-mail, papel, turmas) válido por 14 dias, que pode ser cancelado.
+- Validação compartilhada entre a tela e a API em `@semear/contracts/registry`: CPF com dígitos, telefone com DDD, um único contato principal, e-mail obrigatório para o portal, foto só com autorização, endereço completo quando começado e restrição judicial que não convive com a permissão contrária. A API simulada valida de novo e recusa matrícula ou documento repetidos e versão antiga da ficha.
+- Testes: 7 de validação, 4 da API e `e2e/registry.spec.ts`, com auditoria axe, no Chromium, no Firefox e no WebKit.
+
+### Adicionado — 2026-12-21 (login, convites, limites e arquivos; ADR-0017)
+- Página `/entrar` (celular e computador): Google ou e-mail e senha, limite de 5 tentativas no aparelho com bloqueio de 15 minutos e contagem regressiva, e mensagens claras. Sem as variáveis do Supabase, abre em modo demonstração com os controles desligados.
+- Cliente `@supabase/supabase-js` 2.120.1 (só o esquema `api`, PKCE, sessão por aba). Rotas protegidas por `RequireLogin` quando o Supabase está configurado. CSP libera só `*.supabase.co`.
+- Banco, arquivos 8 a 10:
+  - permissões por papel e turma;
+  - buckets privados `fotos-alunos` (300 KB, WebP/JPEG, com consentimento) e `boletins-pdf` (2 MB, vinculado à versão publicada);
+  - convites obrigatórios (gancho + gatilho em `auth.users`);
+  - bloqueio por tentativas de senha no servidor;
+  - limite de uso por pessoa (HTTP 429);
+  - `api.quem_sou_eu`.
+- `.env.example` com os nomes `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (valores fictícios). Guia do banco §8 com os passos do dono no painel. Teste e2e `e2e/login.spec.ts`.
+
+### Alterado — 2026-12-21 (uma escola só e ano em 3 trimestres, decisão do proprietário)
+- Banco: arquivos 2 a 7 de `supabase/migrations/` sem `instituicao_id` (o Semear atende uma escola; `escola.instituicao` tem uma linha só, travada) e com no máximo 3 trimestres por ano. O arquivo 1, já aplicado pelo proprietário, não mudou; as descrições dos esquemas são corrigidas no arquivo 2.
+- App: 4 bimestres viraram 3 trimestres (1º: 02/02–08/05, 2º: 11/05–28/08, 3º: 31/08–18/12, datas de demonstração a validar). Textos, abreviação "tri.", regra "Soma de pontos por trimestre", boletim do ano em 3 colunas. No celular, o nome da matéria no boletim do ano não é mais cortado pelo selo da situação (que desceu para baixo da média) e, em telas estreitas, o Infantil mostra um trimestre por linha.
+- Testes ajustados aos novos dados fictícios (aluno de referência do editor passou a ser s47) e tolerância de arredondamento subpixel na medida de 44 px.
+
+### Adicionado — 2026-12-21 (banco de dados no Supabase, etapa 1: estrutura)
+- SQL de construção em `supabase/migrations/` (7 arquivos): esquemas `escola`, `pessoas`, `sensivel`, `frequencia`, `boletim`, `auditoria`, `privado` e `api` (único exposto), com nomes e explicações em português gravados no banco.
+- Dados sensíveis (saúde, endereços, documentos, contatos, restrições judiciais, documento e telefone de quem busca) criptografados com AES-256 (`pgcrypto`), chaves no Supabase Vault criadas pelo proprietário; índice cego para CPF e contatos.
+- Trancamento: RLS em todas as tabelas, sem permissões para `anon`/`authenticated`; gatilhos de imutabilidade (versões publicadas, PDFs, histórico, correções, auditoria encadeada por hash), de edição só em rascunho, de Infantil sem nota e de registro automático de correção de chamada.
+- Guia em linguagem simples [docs/BANCO_DE_DADOS.md](docs/BANCO_DE_DADOS.md), [ADR-0016](docs/adr/0016-supabase-esquema-api-e-criptografia.md) (proposto) e novas linhas no inventário de dados. **Ainda não executado em nenhum banco.**
+
+### Alterado — 2026-12-21 (boletim da Educação Infantil)
+- O indicador "Em desenvolvimento" passou a se chamar "Em evolução" (editor, boletim, boletim do ano, PDF, celular e computador), a pedido do proprietário; o nome dos indicadores segue "a validar" com a coordenação pedagógica.
+- Celular: a escolha Iniciando / Em evolução / Consolidando ganhou barrinhas que crescem a cada nível (1, 2, 3) e a opção marcada fica azul cheia; nomes numa linha só, também no iPhone SE. Rótulo do grupo no celular: "Evolução no campo". O computador continua com os botões de opção e as descrições.
+
+### Alterado — 2026-12-21 (Turmas, filtro de pendências, só no celular)
+- O filtro "Só pendências" virou um botão âmbar com ícone de alerta e a contagem; tocado, fica preenchido e mostra só as turmas com pendências. O nome acessível continua "Só pendências 5". O computador não mudou.
+
+### Alterado — 2026-12-21 (portal da família, atalhos, só no celular)
+- Atalhos Boletim, Frequência e Avisos no celular: sem ícones e sem quebras de linha. Cada cartão tem rótulo, valor maior e uma linha curta ("em 06/10", "sem faltas", "de Rosa"), com um fio da cor do tema do filho no topo. O computador não mudou.
+
 ### Alterado — 2026-12-21 (perfil do aluno, "Boletim atual", só no celular)
 - Perfil do aluno no celular, menos textos: as subpáginas (Boletim do ano, Documentos, Histórico, Presença) não repetem o título e o nome do aluno (continuam para leitores de tela); o Boletim do ano perde "Os quatro bimestres" e a nota sobre itálico. A frequência ficou curta ("Frequência 92,7%"); a regra avaliativa, a explicação dos pontos e o aviso de LGPD do parecer foram para um botão "i" (`components/InfoTip.tsx`). No computador e no PDF impresso os textos continuam por extenso (utilitários globais `.mobile-only` e `.wide-only`). O selo "Dados fictícios" foi mantido.
 - Faixa do documento no celular mais baixa: situação, "Família ainda não vê" e baixar numa linha (a frase desce inteira só se não couber); o baixar virou um ícone sem moldura, com nome acessível "Baixar PDF"/"Baixar prévia"; no Boletim do ano a faixa tem só o ícone.
 - Documentos no celular: cada boletim é uma folha arquivada com o número do bimestre, título curto com selo da versão, data numérica e um ícone de olho ("Ver e baixar o boletim do …") no lugar do botão.
 - Presença no celular: saíram os cartões Dias registrados, Faltas e Faltas justificadas (o calendário já mostra; tocar no dia abre o resumo); fica só a frequência.
 - Evolução no celular: saíram o texto de explicação e a troca Gráficos/Tabela; a tabela continua para leitores de tela. Eixos dos gráficos com folga para o "0" e os bimestres não se sobreporem.
+- Passaporte da turma no celular: a situação do boletim e as pendências viraram duas casas de formulário retas, como Nome e Matrícula (rótulo pequeno, valor embaixo, separadas por fio), sem carimbo inclinado nem fundo. "Atualizado…" divide a última linha com "Abrir perfil", e cada passaporte tem a própria altura (sem vão vazio).
+- Chamada no celular mais compacta: as setas da semana (e, em telas estreitas, o histórico) foram para a linha da data, sem moldura, e os cinco dias ocupam a régua inteira; a contagem mostra só o carimbo (P, F, J, ?) e o número, sem nomes visíveis (continuam para leitores de tela) e sem a barra de distribuição.
+- Turma no celular sem abas Alunos/Chamada e, para o docente, sem o botão Boletins (já estão no menu de baixo). A gestão ganhou o atalho Chamada no menu de baixo (Painel, Turmas, Chamada, Revisão, Conta); dentro de uma turma, o atalho abre direto essa turma. A gestão mantém o botão Boletins no topo da turma.
+- Passaporte do aluno com os cuidados do dia (dados fictícios, a validar com escola e jurídico): "Hoje quem busca" (aviso da família, em destaque) ou quantos responsáveis estão autorizados, e um aviso "Saúde: atenção, ver no perfil", sem o detalhe. O detalhe de saúde (dado sensível, LGPD art. 11) aparece só no perfil, para quem pode ver os responsáveis (gestão). Dados gerados por gerador próprio, sem alterar os demais. Tudo empilhado no mesmo molde (ícone, rótulo, valor): Busca, Saúde, Boletim e Pendências.
 - **Documento mais sério e com menos texto:**
   - a faixa do topo mostra só a situação, uma frase curta ("A família ainda não vê.") e o botão de baixar; o título "Documento oficial do…" fica só para leitores de tela;
   - cabeçalho como papel timbrado: escola e "Boletim — 4º bimestre" centralizados, fio duplo e identificação em quadro com fios;

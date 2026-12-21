@@ -18,12 +18,12 @@ const capitalize = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 const WEEKDAY_NAMES = ['segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira'];
 
 type Day = StudentAttendance['days'][number];
-/** Dia do bimestre, data de um dia útil fora dele (só o número, apagado) ou casa vazia. */
+/** Dia do trimestre, data de um dia útil fora dele (só o número, apagado) ou casa vazia. */
 type Slot = Day | string | null;
 /** Um mês útil (segunda a sexta) nunca passa de 5 semanas: todos os meses têm a mesma grade. */
 const WEEKS = 5;
 
-/** Monta o mês inteiro em semanas de segunda a sexta, marcando os dias registrados do bimestre. */
+/** Monta o mês inteiro em semanas de segunda a sexta, marcando os dias registrados do trimestre. */
 function monthsOf(days: Day[]) {
   const byDate = new Map(days.map((d) => [d.date, d]));
   return [...new Set(days.map((d) => d.date.slice(0, 7)))].map((key) => {
@@ -102,14 +102,14 @@ function AttendanceView({ a, note }: { a: StudentAttendance; note: string }) {
         <Tile
           label="Faltas"
           value={a.totals.absent}
-          hint={a.totals.absent === 0 ? 'Nenhuma falta no bimestre' : 'registradas na chamada'}
+          hint={a.totals.absent === 0 ? 'Nenhuma falta no trimestre' : 'registradas na chamada'}
           icon={markUi.ABSENT.icon}
           tone={a.totals.absent === 0 ? 'neutral' : 'danger'}
         />
         <Tile
           label="Faltas justificadas"
           value={a.totals.justified}
-          hint={a.totals.justified === 0 ? 'Nenhuma no bimestre' : 'com justificativa registrada'}
+          hint={a.totals.justified === 0 ? 'Nenhuma no trimestre' : 'com justificativa registrada'}
           icon={markUi.JUSTIFIED.icon}
           tone={a.totals.justified === 0 ? 'neutral' : 'info'}
         />
@@ -191,7 +191,7 @@ function AttendanceView({ a, note }: { a: StudentAttendance; note: string }) {
                             <span aria-hidden className={s.num}>
                               {Number(d.slice(8))}
                             </span>
-                            <span className="sr-only">{formatLongDay(d)}: fora do bimestre ou sem aula</span>
+                            <span className="sr-only">{formatLongDay(d)}: fora do trimestre ou sem aula</span>
                           </span>
                         ) : (
                           d && <DayCell d={d} onOpen={isMobile ? setOpenDay : undefined} />

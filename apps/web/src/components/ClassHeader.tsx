@@ -7,6 +7,7 @@ import type { ClassSummary, Dashboard } from '../lib/api';
 import { useSession } from '../app/session';
 import { viewTransitions } from '../lib/view-transitions';
 import { PageHeader } from './Page';
+import { useIsMobile } from '../lib/hooks';
 import s from './ClassHeader.module.css';
 
 /** Nome curto da etapa, como a escola fala (etiquetas e agrupamentos). */
@@ -27,6 +28,7 @@ export const ShiftIcon = ({ shift }: { shift: string }) => (shift === 'Manhã' ?
 /** Cabeçalho comum às seções da turma, com navegação "Alunos | Chamada" (abas por rota). */
 export function ClassHeader({ classId, c, section, actions }: { classId: string; c: ClassSummary | undefined; section: 'alunos' | 'chamada'; actions?: ReactNode }) {
   const { can } = useSession();
+  const isMobile = useIsMobile();
   const name = c?.group.name ?? '…';
   const pendingToday = c && c.attendanceToday.status !== 'COMPLETED';
   // "Infantil 4 — Girassol": a série fica pequena acima e o nome próprio vira o destaque (como na placa de Turmas).
@@ -86,7 +88,8 @@ export function ClassHeader({ classId, c, section, actions }: { classId: string;
         }
         actions={actions}
       />
-      {can('attendance.view', { classId }) && (
+      {/* Celular: Alunos e Chamada já estão no menu de baixo. */}
+      {!isMobile && can('attendance.view', { classId }) && (
         <nav aria-label="Seções da turma" className={s.tabs}>
           <NavLink end to={`/turmas/${classId}`} className={({ isActive }) => cx(s.tab, isActive && s.active)} viewTransition={viewTransitions}>
             <Users aria-hidden size={18} /> Alunos

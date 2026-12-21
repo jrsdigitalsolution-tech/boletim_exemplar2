@@ -57,7 +57,9 @@ export interface TextFieldProps extends FieldBase {
   onChange?: (v: string) => void;
   onBlur?: () => void;
   name?: string;
-  type?: 'text' | 'email' | 'password';
+  type?: 'text' | 'email' | 'password' | 'tel' | 'date' | 'time';
+  inputMode?: 'numeric' | 'decimal' | 'tel' | 'email';
+  maxLength?: number;
   placeholder?: string;
   autoComplete?: string;
 }

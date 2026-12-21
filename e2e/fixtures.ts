@@ -34,11 +34,11 @@ export async function expectAccessible(page: Page, context: string) {
   expect(serious.map((v) => `${v.id}: ${v.help} (${v.nodes.length}) → ${v.nodes[0]?.target.join(' ')}`), `axe em ${context}`).toEqual([]);
 }
 
-/** Troca o perfil de demonstração: faixa do topo no desktop; no celular, pelo painel da conta (avatar). */
+/** Troca o perfil de demonstração pelo painel da conta (avatar da barra lateral no computador; "Conta" no menu inferior do celular). */
 export async function switchProfile(page: Page, label: 'Gestão' | 'Professor(a)' | 'Família') {
   await page.getByRole('dialog').waitFor({ state: 'detached' }); // painel anterior terminando de fechar
   const visible = page.locator('[aria-label="Perfil de demonstração"]').filter({ visible: true });
-  const account = page.getByRole('button', { name: 'Conta e perfil de demonstração' });
+  const account = page.getByRole('button', { name: 'Conta e perfil de demonstração' }).filter({ visible: true });
   await visible.or(account).first().waitFor(); // aguarda o layout (faixa no desktop ou avatar no celular)
   if ((await visible.count()) === 0) await account.click();
   await visible.first().getByText(label, { exact: true }).click();
