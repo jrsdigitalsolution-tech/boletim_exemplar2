@@ -9,6 +9,7 @@ import { firstName, formatDayMonth, formatLongDay, formatPercent } from '../../l
 import { viewTransitions } from '../../lib/view-transitions';
 import { indexOf, usePortal } from './PortalLayout';
 import { NoticeItem } from './NoticeItem';
+import { EventDeck } from './EventDeck';
 import s from './Family.module.css';
 
 const greeting = (h = new Date().getHours()) => (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite');
@@ -38,6 +39,7 @@ export function FamilyHomePage() {
     );
   }
   const notices = home.notices.filter((n) => n.studentId === child.student.id);
+  const events = home.events.filter((e) => e.studentIds.includes(child.student.id));
   const name = firstName(child.student.name);
   const kids = home.children;
   const at = indexOf(home, child.student.id);
@@ -75,6 +77,13 @@ export function FamilyHomePage() {
         </h1>
         <p>{ctx ? formatLongDay(ctx.today) : ' '}</p>
       </m.header>
+
+      {/* Eventos da escola: pilha de cartões para arrancar um a um. */}
+      {events.length > 0 && (
+        <m.div className={s.deckTop} {...enter(1)}>
+          <EventDeck key={child.student.id} events={events} />
+        </m.div>
+      )}
 
       <div className={s.columns}>
         <div className={s.colMain}>
@@ -136,7 +145,13 @@ export function FamilyHomePage() {
           </m.nav>
         </div>
 
-        <m.section className={s.colSide} {...enter(3)} aria-labelledby="recentes">
+        <div className={s.colSide}>
+        {events.length > 0 && (
+          <m.div className={s.deckSide} {...enter(3)}>
+            <EventDeck key={child.student.id} events={events} />
+          </m.div>
+        )}
+        <m.section {...enter(3)} aria-labelledby="recentes">
           <div className={s.sectionHead}>
             <h2 id="recentes" className={s.sectionTitle}>
               Avisos de {name}
@@ -159,6 +174,7 @@ export function FamilyHomePage() {
             </ul>
           )}
         </m.section>
+        </div>
       </div>
     </div>
   );

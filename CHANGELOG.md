@@ -2,7 +2,26 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento semântico a partir da primeira versão executável.
 
-## [Não lançado]
+
+
+### Alterado — Painel da gestão repaginado no computador (celular sem mudança)
+
+- Totais da escola (alunos, professores, turmas) dentro do quadro azul, que ficou mais baixo; os três cartões soltos saem do computador.
+- Chamada de hoje: turmas sem chamada em linhas clicáveis. Financeiro do mês: resultado do mês e extrato em linhas (entradas, saídas, em atraso). Detalhes presos ao pé dos cartões, sem vão no meio.
+- Boletins e pendências com a mesma altura; "Mais sobre os boletins" abre professores e atividades lado a lado.
+- Em 1024 px, os totais descem para uma linha sob o título.
+
+### Alterado — Painel da gestão: resumo geral da escola (celular e computador)
+- Logo após os números gerais, três cartões: **Chamada de hoje** (turmas com chamada feita, presentes e faltas, e atalho para cada turma que falta), **Financeiro do mês** (saldo em caixa, entradas, saídas e valor em atraso; só para quem tem `finance.manage`) e **Agenda e eventos** (próximos 30 dias do calendário da escola e os eventos publicados para as famílias).
+- Boletins resumidos: andamento do trimestre ao lado das pendências. Acompanhamento por professor, atividades recentes e, no celular, o gráfico por turma continuam disponíveis em "Mais sobre os boletins", que abre ao toque.
+- API simulada: `getDashboard` passa a devolver `attendanceToday` e `familyEvents`. Novo teste `e2e/dashboard.spec.ts`.
+### Adicionado — Portal da família: eventos da escola em pilha de cartazes
+- Feliz Natal e Colônia de Férias com os cartazes e as frases enviados pela escola (WebP de cerca de 85 KB cada, em `apps/web/src/assets/eventos/`). Datas, horários, local e o que levar da Colônia ainda são provisórios.
+- Pilha de cartões em giro sem fim, como na chamada: arrastar o cartão de cima para o lado o manda para o fundo e mostra o seguinte. No teclado, as setas ← → fazem o mesmo. Sem botões na tela, a pedido do proprietário: quem não consegue arrastar não tem como passar os cartões pelo toque (WCAG 2.5.7, a validar). Nada fica salvo no navegador.
+- Início: no celular, a pilha fica logo abaixo da saudação; no computador, no alto da coluna dos avisos. Em Avisos, a pilha vem antes dos avisos do sistema, que não mudaram, e segue o filtro por filho.
+- Página do evento (`/familia/eventos/:id`): o cartaz inteiro, quando, horário, local, para quem, texto e o que levar.
+- Evento sem cartaz: cartaz gerado com a arte do tema (Natal ou Colônia, desenhada no código) e o título.
+- Público: toda a escola ou turmas escolhidas; cada família vê só o que vale para os filhos dela.
 
 ### Alterado — 2026-12-21 (Financeiro: novo design, só no computador)
 - **Topo:** os cinco cartões viraram um extrato marinho: saldo em destaque, curva do saldo no ano (ponto limão no mês atual) e uma linha de razão com entradas, saídas, resultado e inadimplência do mês.

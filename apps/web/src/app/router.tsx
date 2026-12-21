@@ -70,6 +70,7 @@ const routes: RouteObject[] = [
     children: [
       { index: true, lazy: async () => ({ Component: (await import('../features/family/FamilyHomePage')).FamilyHomePage }) },
       { path: 'avisos', lazy: async () => ({ Component: (await import('../features/family/FamilyPages')).FamilyNoticesPage }) },
+      { path: 'eventos/:eventoId', lazy: async () => ({ Component: (await import('../features/family/FamilyEventPage')).FamilyEventPage }) },
       { path: ':alunoId/boletim', lazy: async () => ({ Component: (await import('../features/family/FamilyPages')).FamilyReportPage }) },
       { path: ':alunoId/frequencia', lazy: async () => ({ Component: (await import('../features/family/FamilyPages')).FamilyAttendancePage }) },
       { path: '*', element: <Navigate to="/familia" replace /> },

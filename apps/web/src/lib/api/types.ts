@@ -203,10 +203,35 @@ export interface FamilyNotice {
   href: string;
 }
 
+/** Tema do banner de um evento especial; cada tema tem arte própria no portal. */
+export type FamilyEventTheme = 'natal' | 'colonia';
+
+/** Evento ou comunicado especial da escola, com banner, para toda a escola ou turmas escolhidas. */
+export interface FamilyEvent {
+  id: string;
+  theme: FamilyEventTheme;
+  title: string;
+  summary: string;
+  body: string[];
+  startsOn: string;
+  endsOn?: string;
+  time?: string;
+  place?: string;
+  bring?: string[];
+  /** Cartaz enviado pela escola; sem ele, o portal usa a arte do tema. */
+  poster?: { url: string; alt: string };
+  publishedAt: string;
+  /** "Toda a escola" ou o nome das turmas. */
+  audience: string;
+  /** Filhos da família a quem o evento se aplica. */
+  studentIds: string[];
+}
+
 export interface FamilyHome {
   guardianName: string;
   children: FamilyChild[];
   notices: FamilyNotice[];
+  events: FamilyEvent[];
 }
 
 export interface SchoolContext {
@@ -239,6 +264,10 @@ export interface Dashboard {
   byTeacher: { teacherId: string; name: string; classNames: string[]; filledPercent: number; pending: number }[];
   activities: Activity[];
   pendencies: { id: string; text: string; count: number; href: string }[];
+  /** Chamada do dia letivo de hoje nas turmas do filtro. */
+  attendanceToday: { date: string; classes: number; done: number; present: number; absent: number; pending: { classId: string; name: string }[] };
+  /** Eventos publicados para as famílias que ainda não terminaram. */
+  familyEvents: { id: string; title: string; startsOn: string; endsOn?: string; audience: string }[];
 }
 
 export interface ClassSummary {

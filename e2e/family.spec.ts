@@ -112,6 +112,33 @@ test.describe('Portal das famílias', () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), label).toBeLessThanOrEqual(0);
     }
   });
+
+  test('eventos da escola: pilha de cartazes, arrancar e página do evento', async ({ page }) => {
+    await openPortal(page);
+    const pilha = page.getByRole('region', { name: 'Eventos da escola' });
+    await expect(pilha.getByRole('link', { name: /Feliz Natal!/ })).toBeVisible();
+    await expectAccessible(page, 'início com eventos');
+    // Giro sem fim: arrastar (ou a seta do teclado) manda o cartão de cima para o fundo.
+    const topo = pilha.getByRole('link', { name: /Feliz Natal!/ });
+    const box = (await topo.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 - 200, box.y + box.height / 3, { steps: 8 });
+    await page.mouse.up();
+    await expect(pilha.getByRole('link', { name: /Colônia de Férias 2027/ })).toBeVisible();
+    await expect(page).toHaveURL(/\/familia$/); // arrastar não abre o evento
+    await pilha.getByRole('link', { name: /Colônia de Férias 2027/ }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(pilha.getByRole('link', { name: /Feliz Natal!/ })).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await pilha.getByRole('link', { name: /Colônia de Férias 2027/ }).click();
+
+    await expect(page).toHaveURL(/\/familia\/eventos\/ev-colonia-2027$/);
+    await expect(page.getByRole('img', { name: /Cartaz da Colônia de Férias/ })).toBeVisible();
+    await expect(page.getByText('11 a 22 de janeiro')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'O que levar' })).toBeVisible();
+    await expectAccessible(page, 'página do evento');
+  });
 });
 
 test('equipe: aba "Boletim do ano" com os 3 trimestres', async ({ page }) => {

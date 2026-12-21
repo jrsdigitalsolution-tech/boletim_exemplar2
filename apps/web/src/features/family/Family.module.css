@@ -184,3 +184,82 @@
   .pageHead :global(button) { display: none; }
   .pageHead, .report { padding: 0; box-shadow: none; }
 }
+
+/* ---------- Eventos da escola: pilha de cartões (arrancar um a um) ---------- */
+.deck { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; max-width: 420px; margin-inline: auto; }
+.deckStack { position: relative; display: grid; padding-bottom: 24px; overflow-x: clip; }
+.deckSlot { grid-area: 1 / 1; transform-origin: 50% 100%; }
+.deckCard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lift);
+  color: var(--color-text);
+  text-decoration: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.deckCard:active { cursor: grabbing; }
+.deckCard:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 3px; }
+.deckArt { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.deckBody { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) var(--space-4) var(--space-4); }
+.deckWhen { display: inline-flex; align-items: center; gap: 4px; font: var(--text-caption); font-weight: 700; color: var(--color-primary); }
+.deckBody strong { font: 800 1.125rem/1.25 var(--font-display); }
+.deckSummary { font: var(--text-body-sm); color: var(--color-text-muted); }
+
+/* Página do evento */
+.eventPage { overflow: hidden; border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-lift); }
+.eventHero { display: block; width: 100%; height: auto; aspect-ratio: 12 / 5; }
+/* Cartaz da escola: inteiro, sem corte */
+.eventPoster { aspect-ratio: 1; object-fit: contain; max-width: 560px; margin-inline: auto; }
+.eventSheet { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); }
+.eventSheet > p { font: var(--text-body); color: var(--color-text); }
+.eventSheet > p.eventLead { font: var(--text-h3); font-weight: 700; }
+.eventFacts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2); margin: 0; }
+.eventFacts > div { padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-muted); }
+.eventFacts dt { display: flex; align-items: center; gap: 4px; font: var(--text-caption); color: var(--color-text-muted); }
+.eventFacts dd { margin: 2px 0 0; font: var(--text-body-sm); font-weight: 600; }
+.eventBring { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.eventBring li { display: flex; align-items: center; gap: var(--space-2); font: var(--text-body-sm); }
+.eventBring svg { flex: none; color: var(--green-600); }
+.eventSheet > p.eventNote { font: var(--text-caption); color: var(--color-text-muted); }
+
+/* Cores da arte dos banners: só tokens */
+.artNavy { fill: var(--navy-900); }
+.artWhite { fill: var(--color-surface); }
+.artLime { fill: var(--lime); }
+.artSun { fill: var(--sun); }
+.artSky { fill: var(--sky); }
+.artClay { fill: var(--clay); }
+.artGreen { fill: var(--green-600); }
+.artGreenLight { fill: var(--green-400); }
+.artSunStroke { stroke: var(--sun); stroke-width: 4; stroke-linecap: round; }
+.artNavyStroke { fill: none; stroke: var(--navy-900); stroke-width: 2; }
+
+/* Computador: página do evento centralizada */
+@media (min-width: 768px) {
+  .eventPage { width: 100%; max-width: 760px; margin-inline: auto; }
+  .eventSheet { padding: var(--space-6); }
+  .eventFacts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* Cartaz gerado (evento sem cartaz da escola): arte do tema em quadrado e o título por cima */
+.deckGenerated { position: relative; display: grid; place-items: center; }
+.deckGenerated > * { grid-area: 1 / 1; }
+.deckGenerated strong {
+  max-width: 80%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--navy-900) 78%, transparent);
+  color: var(--color-surface);
+  font: 800 clamp(1.375rem, 6cqi, 2rem)/1.15 var(--font-display);
+  text-align: center;
+}
+/* Início: no celular a pilha fica no topo; no computador (duas colunas), na coluna dos avisos */
+.deckSide { margin-bottom: var(--space-5); }
+@media (max-width: 899px) { .deckSide { display: none; } }
+@media (min-width: 900px) { .deckTop { display: none; } .deckSide .deck { max-width: none; } }

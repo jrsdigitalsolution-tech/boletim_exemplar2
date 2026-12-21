@@ -1,5 +1,9 @@
 # Ponto de continuação entre agentes
 
+> **Painel da gestão (21/12):** resumo geral da escola (chamada de hoje, financeiro do mês, agenda e eventos) e boletins resumidos, no celular e no computador; detalhes dos boletins em bloco recolhível. **Computador repaginado (21/12):** totais no quadro azul, cartões do resumo alinhados, boletins e pendências na mesma altura. Próximas telas do computador (aguardam pedido do dono): Revisão (lista longa), Cadastros (paginação), Aluno visão geral, Boletim atual (campo vazio na prévia), Família início (coluna vazia), Chamada, Presença.
+
+> **Eventos da família (21/12):** pilha de cartazes (Natal e Colônia, enviados pelo proprietário) no início e em Avisos, no celular e no computador, e página do evento. Pendentes: datas, horário, local e o que levar oficiais da Colônia; tela da gestão para publicar eventos e enviar cartazes (bucket próprio no Supabase, separado das fotos internas); tabela de eventos. O cartaz da Colônia mostra crianças: se forem alunos reais, é preciso autorização de uso de imagem dos responsáveis (a validar).
+
 > **Financeiro (21/12, noite), só no computador:**
 > - Redesenho feito (extrato marinho, 3 abas, demonstrativo em colunas, paginação). Página inteira cabe em cerca de 1 tela a 1440 px. e2e `finance.spec.ts` 3/3 depois do redesenho.
 > - Feito: `/financeiro` (`features/finance/`), API simulada em `lib/api/mock-finance.ts`, permissão `finance.manage` (só gestão).

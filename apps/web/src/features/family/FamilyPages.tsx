@@ -15,6 +15,7 @@ import { QueryError } from '../../components/Page';
 import { AttendancePanel } from '../student-profile/AttendancePanel';
 import { usePortal } from './PortalLayout';
 import { NoticeItem } from './NoticeItem';
+import { EventDeck } from './EventDeck';
 import s from './Family.module.css';
 
 /**
@@ -22,7 +23,7 @@ import s from './Family.module.css';
  * Desktop: placa branca com título, explicação e ações. Celular: título pequeno na barra, a explicação atrás de
  * um ícone "i" e as ações como ícones na barra; o h1 continua para leitores de tela.
  */
-function PageHead({ title, info, print }: { title: string; info?: ReactNode; print?: boolean }) {
+export function PageHead({ title, info, print }: { title: string; info?: ReactNode; print?: boolean }) {
   const isMobile = useIsMobile();
   const { barSlot } = usePortal();
   const [infoOpen, setInfoOpen] = useState(false);
@@ -118,9 +119,14 @@ export function FamilyNoticesPage() {
   const names = new Map(home.children.map((c) => [c.student.id, firstName(c.student.name)]));
   const list = home.notices.filter((n) => filter === 'all' || n.studentId === filter);
   const count = (id: string) => home.notices.filter((n) => id === 'all' || n.studentId === id).length;
+  const events = home.events.filter((e) => filter === 'all' || e.studentIds.includes(filter));
+  // Nome do filho só quando o evento não vale para todos os filhos da família.
+  const eventChild = (ids: string[]) => (home.children.length > 1 && ids.length === 1 ? names.get(ids[0]!) : undefined);
   return (
     <div className={s.page}>
       <PageHead title="Avisos" info="Boletins publicados e faltas registradas na chamada." />
+      {/* Eventos da escola: a mesma pilha do início, antes dos avisos do sistema. */}
+      {events.length > 0 && <EventDeck key={filter} events={events} childName={(e) => eventChild(e.studentIds)} />}
       {/* Uma folha só, como a agenda escolar: abas por filho no alto e um aviso por linha. */}
       <section className={s.board} aria-label="Lista de avisos">
         {home.children.length > 1 && (

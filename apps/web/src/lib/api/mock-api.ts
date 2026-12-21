@@ -48,6 +48,7 @@ import {
 } from './seed';
 import { createAgenda } from './mock-agenda';
 import { createFinance } from './mock-finance';
+import { schoolEvents } from './mock-events';
 import { createRegistry } from './mock-registry';
 import {
   ApiError,
@@ -437,7 +438,28 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
         const end = Date.parse(period.endsOn);
         const elapsed = Math.round(Math.min(1, Math.max(0, (Date.now() - start) / (end - start))) * 100);
         const teacherIds = [...new Set(classes.flatMap((c) => c.teacherIds))];
+        const sheets = classes.map((c) => ({ c, sheet: sheetFor(c.id, db.today) }));
+        const marks = sheets.filter(({ sheet }) => sheet.status === 'COMPLETED').flatMap(({ sheet }) => Object.values(sheet.entries).filter(Boolean));
+        const attendanceToday = {
+          date: db.today,
+          classes: classes.length,
+          done: sheets.filter(({ sheet }) => sheet.status === 'COMPLETED').length,
+          present: marks.filter((e) => e!.mark === 'PRESENT').length,
+          absent: marks.filter((e) => e!.mark !== 'PRESENT').length,
+          pending: sheets.filter(({ sheet }) => sheet.status !== 'COMPLETED').map(({ c }) => ({ classId: c.id, name: c.name })),
+        };
+        const familyEvents = schoolEvents
+          .filter((e) => (e.endsOn ?? e.startsOn) >= db.today)
+          .map(({ id, title, startsOn, endsOn, classIds }) => ({
+            id,
+            title,
+            startsOn,
+            endsOn,
+            audience: classIds ? db.classes.filter((c) => classIds.includes(c.id)).map((c) => c.name).join(', ') : 'Toda a escola',
+          }));
         return {
+          attendanceToday,
+          familyEvents,
           totals: { students: studs.length, teachers: teacherIds.length, classes: classes.length },
           byState,
           reportCardTotal: cards.length,
@@ -866,7 +888,17 @@ export function createMockApi({ getActor, latencyMs = [120, 280], seed, today }:
             latestReport: published.at(-1) ?? null,
           };
         });
-        return { guardianName: actorName(actor), children, notices: notices.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30) };
+        // Eventos especiais: só os que valem para os filhos da família e ainda não terminaram.
+        const events = schoolEvents
+          .filter((e) => (e.endsOn ?? e.startsOn) >= db.today)
+          .map(({ classIds, ...e }) => ({
+            ...e,
+            audience: classIds ? db.classes.filter((c) => classIds.includes(c.id)).map((c) => c.name).join(', ') : 'Toda a escola',
+            studentIds: children.filter((c) => !classIds || classIds.includes(c.student.classId)).map((c) => c.student.id),
+          }))
+          .filter((e) => e.studentIds.length > 0)
+          .sort((a, b) => a.startsOn.localeCompare(b.startsOn));
+        return { guardianName: actorName(actor), children, notices: notices.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30), events };
       }),
 
     getStudentAttendance: (studentId) =>

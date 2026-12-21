@@ -332,3 +332,105 @@ a.actRow:active { background: var(--color-accent-soft); }
   .stateText small { display: none; }
 }
 
+
+/* ---------- Resumo da escola: chamada, financeiro e agenda ---------- */
+.overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: stretch; }
+.overview3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ovCard { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding: var(--space-4) var(--space-5); border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-lift); }
+.ovHead { display: flex; align-items: center; gap: var(--space-2); }
+.ovHead h3 { flex: 1; min-width: 0; font: var(--text-body); font-weight: 700; }
+.ovIcon { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--radius-md); background: var(--color-accent-soft); color: var(--color-primary); }
+.ovLink { display: inline-flex; flex: none; align-items: center; gap: 2px; min-height: var(--tap-min); padding-inline: var(--space-2); border-radius: var(--radius-md); color: var(--color-primary); font: var(--text-body-sm); font-weight: 700; text-decoration: none; }
+.ovLink:hover { background: var(--color-accent-soft); }
+.ovBig { font: var(--text-body-sm); color: var(--color-text-muted); }
+.ovBig strong { display: block; font: var(--text-h2); font-weight: 800; color: var(--color-text); font-variant-numeric: tabular-nums; }
+.ovLine { font: var(--text-body-sm); font-weight: 600; }
+.ovNote { font: var(--text-body-sm); color: var(--color-text-muted); }
+.ovPending { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); font: var(--text-body-sm); color: var(--color-text-muted); }
+.ovPending ul { display: contents; list-style: none; }
+.ovPending a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-full); background: var(--color-warning-soft); color: var(--color-text); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.ovFacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; }
+.ovFacts > div { min-width: 0; padding: var(--space-2); border-radius: var(--radius-md); background: var(--color-surface-muted); }
+.ovFacts dt { font: var(--text-caption); color: var(--color-text-muted); }
+.ovFacts dd { margin: 2px 0 0; font: var(--text-body-sm); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ovFacts small { display: block; font: var(--text-caption); color: var(--color-text-muted); }
+.ovIn { color: var(--color-primary); }
+.ovOut { color: var(--color-danger); }
+.ovAgenda { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.ovAgenda li { display: flex; align-items: center; gap: var(--space-3); }
+.ovAgenda time { flex: none; min-width: 48px; padding: 4px 0; border-radius: var(--radius-md); background: var(--color-accent-soft); color: var(--color-primary); font: var(--text-caption); font-weight: 800; text-align: center; }
+.ovAgenda span { display: flex; flex-direction: column; min-width: 0; }
+.ovAgenda strong { font: var(--text-body-sm); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ovAgenda small { font: var(--text-caption); color: var(--color-text-muted); }
+.ovFamily { display: flex; flex-direction: column; gap: 4px; padding-top: var(--space-3); border-top: 1px solid var(--color-divider); font: var(--text-body-sm); }
+.ovFamily > span { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--color-text); }
+.ovFamily ul { margin: 0; padding: 0; list-style: none; }
+.ovFamily small { color: var(--color-text-muted); }
+
+/* Boletins resumidos: andamento ao lado das pendências; o resto abre em "Mais sobre os boletins". */
+.reportsRow { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.more { border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-lift); }
+.more > summary { display: flex; align-items: center; min-height: var(--tap-min); padding: var(--space-3) var(--space-5); font: var(--text-body); font-weight: 700; color: var(--color-primary); cursor: pointer; }
+.more > summary:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; border-radius: var(--radius-xl); }
+.moreBody { display: flex; flex-direction: column; gap: var(--space-4); padding: 0 var(--space-4) var(--space-4); }
+
+@container page (max-width: 1080px) {
+  .reportsRow { grid-template-columns: minmax(0, 1fr); }
+  .overview3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .overview3 > :last-child { grid-column: 1 / -1; }
+}
+@container page (max-width: 600px) {
+  .overview, .overview3 { grid-template-columns: minmax(0, 1fr); }
+  .ovCard { padding: var(--space-4); }
+  .moreBody { padding: 0 var(--space-2) var(--space-2); }
+}
+
+/* ---------- Computador: Painel repaginado (decisão do dono, 21/12/2026). Nada aqui alcança o celular. ---------- */
+@media (min-width: 768px) {
+  /* Quadro azul mais baixo, com os totais da escola à direita do título. */
+  .hero { min-height: 0; padding: var(--space-5) var(--space-6) var(--space-5) var(--space-8); }
+  .heroText { align-items: center; flex-wrap: wrap; row-gap: var(--space-4); }
+  .heroStats { display: flex; flex: none; margin: 0; }
+  .heroText .heroStats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; min-width: 7.5rem; padding: 0 var(--space-5); border-left: 1px solid rgb(255 255 255 / 0.2); opacity: 1; }
+  .heroStats > div:first-child { border-left: 0; }
+  .heroStats dt { color: var(--blue-200); font: var(--text-caption); font-weight: 600; white-space: nowrap; }
+  .heroStats dd { margin: 0; color: var(--white); font: 800 2rem/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .filterWrap { align-self: center; }
+  /* O anel da logo recua para a borda, atrás do botão de filtros, sem cruzar os números. */
+  .hero::before { right: -250px; }
+
+  /* Resumo: número no alto e detalhes presos ao pé, para os três cartões fecharem alinhados sem buraco no meio. */
+  .ovCard > :last-child:not(:nth-child(2)) { margin-top: auto; }
+  /* Turmas sem chamada em linhas (atalho direto) e o financeiro em extrato, em vez de chips e caixinhas. */
+  .ovPending { flex-direction: column; align-items: stretch; gap: var(--space-1); }
+  .ovPending ul { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; }
+  .ovPending a { justify-content: space-between; width: 100%; min-height: 40px; padding: 0 var(--space-3); border-radius: var(--radius-md); }
+  .ovPending a::after { content: '›'; color: var(--color-text-muted); font-size: 1.25rem; line-height: 1; }
+  .ovFacts { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .ovFacts > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: 0; }
+  .ovFacts > div:first-child { border-radius: var(--radius-md) var(--radius-md) 0 0; }
+  .ovFacts > div:last-child { border-radius: 0 0 var(--radius-md) var(--radius-md); }
+  .ovFacts > div + div { border-top: 1px solid var(--color-divider); }
+  .ovFacts dt { font: var(--text-body-sm); }
+  .ovFacts dd { margin: 0; font: var(--text-body); font-weight: 700; }
+  .ovFacts small { display: inline; margin-left: var(--space-1); }
+
+  /* Boletins e pendências com a mesma altura; o bloco de recados ocupa o cartão. */
+  .reportsRow { align-items: stretch; }
+  .pendCard { display: flex; flex-direction: column; }
+  .pendCard .sectionTitle { margin-bottom: var(--space-2); }
+  .pendCard .pad { flex: 1; display: grid; align-content: center; padding-top: var(--space-2); }
+  .padSheet .postit { min-height: 128px; }
+
+  /* "Mais sobre os boletins" aberto: professores e atividades lado a lado. */
+  .moreBody { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: start; }
+}
+/* Computador estreito (1024): os totais descem para uma linha própria, sob o título. */
+@container page (max-width: 900px) {
+  .heroStats { order: 3; flex-basis: 100%; }
+  .heroText .heroStats > div:first-child { padding-left: 0; }
+  .cal { align-self: flex-start; }
+}
+@container page (max-width: 1080px) {
+  .moreBody { grid-template-columns: minmax(0, 1fr); }
+}

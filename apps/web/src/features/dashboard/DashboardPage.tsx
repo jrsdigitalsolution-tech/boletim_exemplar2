@@ -28,6 +28,7 @@ import { PageHeader, QueryError } from '../../components/Page';
 import s from './Dashboard.module.css';
 import { viewTransitions } from '../../lib/view-transitions';
 import ProgressByClass from './ProgressByClassChart';
+import { SchoolOverview } from './SchoolOverview';
 
 const ALL = 'all';
 /** Ícone por tipo de pendência (leitura rápida, cor da categoria). */
@@ -110,6 +111,21 @@ export function DashboardPage() {
         )}
         <div className={s.heroText}>
           <PageHeader titleId="painel-titulo" title="Painel da escola" subtitle={ctx.data ? capitalize(formatLongDay(ctx.data.today)) : undefined} />
+          {/* Computador: os totais da escola ficam no próprio quadro azul (no celular, viram o widget abaixo). */}
+          {!isMobile && d && (
+            <dl className={s.heroStats}>
+              {[
+                ['Alunos matriculados', d.totals.students],
+                ['Professores ativos', d.totals.teachers],
+                ['Turmas', d.totals.classes],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
           {/* Filtros num ícone na linha do título; abre os campos em painel (no celular, meia tela a partir da base). */}
           <span className={s.filterWrap}>
             <IconButton
@@ -171,18 +187,35 @@ export function DashboardPage() {
         </LoadingRegion>
       ) : (
         <div className={s.content} data-stale={q.isPlaceholderData || undefined}>
-          <div className={s.kpis}>
-            <Card><Stat label={isMobile ? 'Alunos' : 'Alunos matriculados'} value={d.totals.students} icon={<GraduationCap size={18} aria-hidden />} /></Card>
-            <Card><Stat label={isMobile ? 'Professores' : 'Professores ativos'} value={d.totals.teachers} icon={<Users size={18} aria-hidden />} /></Card>
-            <Card><Stat label="Turmas" value={d.totals.classes} icon={<School size={18} aria-hidden />} /></Card>
+          {isMobile && (
+            <div className={s.kpis}>
+              <Card><Stat label="Alunos" value={d.totals.students} icon={<GraduationCap size={18} aria-hidden />} /></Card>
+              <Card><Stat label="Professores" value={d.totals.teachers} icon={<Users size={18} aria-hidden />} /></Card>
+              <Card><Stat label="Turmas" value={d.totals.classes} icon={<School size={18} aria-hidden />} /></Card>
+            </div>
+          )}
+
+          {/* Resumo geral da escola primeiro; os boletins vêm resumidos logo abaixo. */}
+          <SchoolOverview d={d} />
+
+          <div className={cx(s.columns, s.reportsRow)}>
+            <ReportsByState d={d} inProgress={inProgress} />
+              <Card className={s.pendCard}>
+                <h2 className={s.sectionTitle}>Pendências pedagógicas</h2>
+                {d.pendencies.length === 0 ? (
+                  <p className={s.note}>Nenhuma pendência no período selecionado.</p>
+                ) : (
+                  <PendencyPad items={d.pendencies} />
+                )}
+              </Card>
           </div>
 
-          <ReportsByState d={d} inProgress={inProgress} />
-
-          {/* Computador: sem o gráfico de preenchimento por turma (decisão do dono, 21/12/2026); o celular segue igual. */}
-          {isMobile ? (
-            <>
-              <div className={s.columns}>
+          {/* Detalhes dos boletins guardados num bloco que abre ao toque, para o resumo ficar curto. */}
+          <details className={s.more}>
+            <summary>Mais sobre os boletins</summary>
+            <div className={s.moreBody}>
+              {/* Computador: sem o gráfico de preenchimento por turma (decisão do dono, 21/12/2026). */}
+              {isMobile && (
             <Card className={s.chartCard}>
               <div className={s.cardHead}>
                 <h2 className={s.sectionTitle}>Preenchimento por turma</h2>
@@ -194,16 +227,7 @@ export function DashboardPage() {
               <ProgressByClass data={d.byClass} />
             </Card>
 
-            <Card>
-              <h2 className={s.sectionTitle}>Pendências pedagógicas</h2>
-              {d.pendencies.length === 0 ? (
-                <p className={s.note}>Nenhuma pendência no período selecionado.</p>
-              ) : (
-                <PendencyPad items={d.pendencies} />
               )}
-            </Card>
-              </div>
-              <div className={s.columns}>
             <Card padded={false}>
               <h2 className={s.sectionTitle} style={{ padding: 'var(--space-5) var(--space-5) 0' }}>
                 Acompanhamento por professor
@@ -278,96 +302,8 @@ export function DashboardPage() {
                 })}
               </ol>
             </Card>
-              </div>
-            </>
-          ) : (
-            <>
-            <Card padded={false}>
-              <h2 className={s.sectionTitle} style={{ padding: 'var(--space-5) var(--space-5) 0' }}>
-                Acompanhamento por professor
-              </h2>
-              {isMobile ? (
-                <ul className={cx(s.teacherList, s.ruled)}>
-                  {d.byTeacher.map((t) => (
-                    <li key={t.teacherId} className={s.teacherRow}>
-                      <Avatar name={t.name} seed={t.teacherId} size={36} />
-                      <span className={s.teacherBody}>
-                        <strong>{t.name}</strong>
-                        <span className={s.bar} aria-hidden>
-                          <span style={{ width: `${t.filledPercent}%` }} />
-                        </span>
-                        <span className="sr-only">{t.filledPercent}% preenchido</span>
-                      </span>
-                      <span className={s.teacherPct} aria-hidden>
-                        {t.filledPercent}%
-                      </span>
-                      {t.pending > 0 && (
-                        <span className={s.pendCount} title="Boletins com pendências">
-                          {t.pending}
-                          <span className="sr-only"> com pendências</span>
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-              <div className={s.ruled}>
-              <DataTable
-                caption="Preenchimento por professor"
-                rows={d.byTeacher}
-                rowKey={(r) => r.teacherId}
-                columns={[
-                  { key: 'name', header: 'Professor(a)', render: (r) => <strong>{r.name}</strong> },
-                  { key: 'classes', header: 'Turmas', render: (r) => r.classNames.join(', '), hideBelow: 'md' },
-                  { key: 'filled', header: 'Preenchido', align: 'end', render: (r) => `${r.filledPercent}%` },
-                  { key: 'pending', header: 'Com pendências', align: 'end', render: (r) => r.pending },
-                ]}
-              />
-              </div>
-              )}
-            </Card>
-              <div className={cx(s.columns, s.even)}>
-            <Card>
-              <h2 className={s.sectionTitle}>Pendências pedagógicas</h2>
-              {d.pendencies.length === 0 ? (
-                <p className={s.note}>Nenhuma pendência no período selecionado.</p>
-              ) : (
-                <PendencyPad items={d.pendencies} />
-              )}
-            </Card>
-            <Card>
-              <h2 className={s.sectionTitle}>Atividades recentes</h2>
-              <ol className={s.activity}>
-                {d.activities.map((a) => {
-                  const body = (
-                    <>
-                      <span className={s.actDot} aria-hidden />
-                      <span>
-                        {/* O nome da turma entre parênteses não quebra no meio ("Infantil 4 — Girassol"). */}
-                        {a.text.split(/(\([^)]*\))/).map((part, i) => (i % 2 ? <span key={i} className={s.nowrap}>{part}</span> : part))}
-                        <small>
-                          {a.actorName} · {formatRelative(a.at)}
-                        </small>
-                      </span>
-                    </>
-                  );
-                  return (
-                    <li key={a.id}>
-                      {a.href ? (
-                        <Link to={a.href} className={s.actRow} viewTransition={viewTransitions}>
-                          {body}
-                        </Link>
-                      ) : (
-                        <div className={s.actRow}>{body}</div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ol>
-            </Card>
-              </div>
-            </>
-          )}
+            </div>
+          </details>
         </div>
       )}
     </>
